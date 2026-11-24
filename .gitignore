@@ -1,0 +1,48 @@
+# Python bytecode and test/tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments and local configuration
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Editor and operating-system files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Local Codex/artifact runtime support
+.codex_artifact_runtime/
+
+# Generated archives
+*.zip
+*.7z
+*.tar
+*.tar.gz
+
+# Duplicate working bundle; the consolidated final report remains trackable
+/besttime_crypto_token_unlock_F1_F5_bundle_20261124/
+
+# Default ad-hoc script output when --out is not specified
+f3_binance_output/

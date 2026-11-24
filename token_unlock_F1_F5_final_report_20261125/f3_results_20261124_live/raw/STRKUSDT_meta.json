@@ -1,0 +1,102 @@
+{
+  "exchangeInfo_symbol_at_request_time": {
+    "baseAsset": "STRK",
+    "baseAssetPrecision": 8,
+    "contractType": "PERPETUAL",
+    "deliveryDate": 4133404800000,
+    "filters": [
+      {
+        "filterType": "PRICE_FILTER",
+        "maxPrice": "20",
+        "minPrice": "0.0000100",
+        "tickSize": "0.0000100"
+      },
+      {
+        "filterType": "LOT_SIZE",
+        "maxQty": "40000000",
+        "minQty": "0.1",
+        "stepSize": "0.1"
+      },
+      {
+        "filterType": "MARKET_LOT_SIZE",
+        "maxQty": "4000000",
+        "minQty": "0.1",
+        "stepSize": "0.1"
+      },
+      {
+        "filterType": "MAX_NUM_ORDERS",
+        "limit": 200
+      },
+      {
+        "filterType": "MIN_NOTIONAL",
+        "notional": "5"
+      },
+      {
+        "filterType": "PERCENT_PRICE",
+        "multiplierDecimal": "4",
+        "multiplierDown": "0.8500",
+        "multiplierUp": "1.1500"
+      },
+      {
+        "filterType": "POSITION_RISK_CONTROL",
+        "positionControlSide": "NONE"
+      }
+    ],
+    "liquidationFee": "0.015000",
+    "maintMarginPercent": "2.5000",
+    "marginAsset": "USDT",
+    "marketTakeBound": "0.15",
+    "maxMoveOrderLimit": 10000,
+    "onboardDate": 1708448400000,
+    "orderTypes": [
+      "LIMIT",
+      "MARKET",
+      "STOP",
+      "STOP_MARKET",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_MARKET",
+      "TRAILING_STOP_MARKET"
+    ],
+    "pair": "STRKUSDT",
+    "permissionSets": [
+      "GRID",
+      "COPY",
+      "DCA",
+      "PSB"
+    ],
+    "pricePrecision": 7,
+    "quantityPrecision": 1,
+    "quoteAsset": "USDT",
+    "quotePrecision": 8,
+    "requiredMarginPercent": "5.0000",
+    "status": "TRADING",
+    "symbol": "STRKUSDT",
+    "timeInForce": [
+      "GTC",
+      "IOC",
+      "FOK",
+      "GTX",
+      "GTD"
+    ],
+    "triggerProtect": "0.1500",
+    "underlyingSubType": [
+      "Layer-1",
+      "Crypto"
+    ],
+    "underlyingType": "COIN"
+  },
+  "first_historical_1h_kline": [
+    1708448400000,
+    "2.0880000",
+    "2.3410000",
+    "2.0074000",
+    "2.0359000",
+    "24269770.7",
+    1708451999999,
+    "51908113.69486000",
+    174136,
+    "11572959.9",
+    "24746372.55911000",
+    "0"
+  ]
+}

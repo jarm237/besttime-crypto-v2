@@ -1,0 +1,17 @@
+{
+  "artifacts": {
+    "ARBUSDT_funding": "fc03fbd8cf69dfafdc56ab3bd3081450b9f42584d6d9785e873bdfabb037af36",
+    "ARBUSDT_klines": "2998307d829490cf6b23172105c1eb0ad0e2d57b7e328fc4c588c6c0a9ea8e6e",
+    "ARBUSDT_metadata": "e85965081d7a78d1f8246ad3f4bd28405f4d1aea518ea48f3d31447026184776",
+    "STRKUSDT_funding": "4acf48ef7b0fc0c4194659265834703288c3a87afd2c7fca900c79f7a1791a37",
+    "STRKUSDT_klines": "0cce449d32725adf1a551068b5031d1c5d461daac65e4df076b92620533004f9",
+    "STRKUSDT_metadata": "e42c7dba2e81ab0b3cee43ffa15a121728cab7e7cc0d724b18ecdf40147eb488",
+    "WLDUSDT_funding": "014df86f7d3db8cf854dcf987e90c8e6f27c1f8f2daae13aef3d41896c298ebd",
+    "WLDUSDT_klines": "d3d3f2fb8a346b01919006cf92b2fb97019bc7c34d9cd03d4b606bcbde605064",
+    "WLDUSDT_metadata": "dade2cd3c781b924e33443dbb16934314bf9cf5123d323ab3a92390af84ccc64",
+    "summary_json": "b5a72d494d1141d8e56b124e01f31d8ba286ee30b5aeb821fa99a5b5c82e01d3"
+  },
+  "created_utc": "2026-11-24T13:50:50.982617+00:00",
+  "endpoint_base_url": "https://fapi.binance.com",
+  "requests": 10
+}

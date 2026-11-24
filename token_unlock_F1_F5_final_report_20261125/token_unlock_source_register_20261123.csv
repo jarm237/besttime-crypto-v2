@@ -1,0 +1,18 @@
+id,evidence_role,timestamp_or_period,url,limitation
+STRK_V1,Secondary original,2024-02-14T17:38:00Z,https://www.theblock.co/news/ecosystems/2024-02-14-core-contributors-investors-to-unlock-1-3-billion-of-starknet-tokens-just-two-months-after-it-becomes-tradable-277491,"Article has time, content immutable proof missing"
+STRK_V2,Secondary revision,2024-02-22T22:10:00Z,https://www.coindesk.com/tech/2024/02/22/starknets-strk-jumps-after-developer-starkware-agrees-to-delay-token-unlocks,"Updated March 8, so cannot assume as-of identical"
+WLD_V2,Primary announcement,2024-07-16 date only,https://world.org/blog/announcements/extended-lock-up-for-tfh-team-and-investors,"Primary statement, time unknown"
+WLD_V2_NEWS,Secondary revision,2024-07-16T14:03:00Z,https://www.theblock.co/news/markets/2024-07-16-worldcoin-token-jumps-20-with-unlock-for-early-contributors-starting-next-week-period-extended-305632,Published time is not necessarily first announcement
+ARB_V1,Primary announcement,2023-03-16 date only,https://blog.arbitrum.foundation/arbitrum-the-next-phase-of-decentralization/,"One-year cliff, monthly afterward"
+ARB_PRIOR_NUMERIC,Secondary contemporaneous,2023-08-16T06:12:00Z,https://www.coindesk.com/markets/2023/08/16/arbitrum-will-unlock-12b-arb-in-march-2024-token-unlocks,1.11B future March 16 2024; article originally published in 2023
+ARB_DOCS,Primary current,current version,https://docs.arbitrum.foundation/token-supply,Current docs not versioned as-of by default
+BINANCE_STRK_SPOT,Exchange listing,2024-02-20T13:00:00Z,https://www.binance.com/en-TR/support/announcement/detail/cb15311b17c440d0b0cf077a9b9979a3,Listing announced
+BINANCE_STRK_PERP,Exchange listing,2024-02-20T17:00:00Z,https://www.binance.com/en/support/announcement/detail/2bfb6f8dccf447ada57165b7e6a4cf1b,Perpetual listing announced
+BINANCE_WLD_SPOT,Exchange listing,2023-07-24T09:00:00Z,https://www.binance.com/en/square/post/845844,Exchange listing announcement
+BINANCE_WLD_PERP,Exchange listing,2023-07-24T12:00:00Z,https://www.binance.com/en/support/announcement/detail/cb44d15ae417474ab97cbdb37072f39f,Perpetual launch
+BINANCE_ARB_SPOT,Exchange listing,2023-03-23T17:00:00Z,https://www.binance.com/en/support/announcement/detail/c9cae13aa4ed405e97af29da3e509b46,Tentative actual launch time needs kline check
+BINANCE_ARB_PERP,Exchange listing,2023-03-23 ~17:15 UTC,https://www.binance.com/en/support/announcement/detail/2698359b2ceb45ff94365f060d616b88,Tentative 15 min after spot
+BINANCE_FUNDING_API,Official API documentation,current,https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-History,Historical fundingTime/rate source; raw responses not retrieved
+BINANCE_FUNDING_ARCHIVE,Official bulk-data specification,current,https://github.com/binance/binance-public-data,Monthly fundingRate ZIP spec available; ZIPs not downloaded
+DEFILLAMA_REMOVED,GitHub metadata,audit 2026-11-23,https://github.com/DefiLlama/emissions-adapters,"GitHub API returned 404, no maintained public repo verified"
+DEFILLAMA_FORK,GitHub metadata,audit 2026-11-23,https://github.com/0xnirmal/emissions-adapters,"Public fork exists, freshness not checked"

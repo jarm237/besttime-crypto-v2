@@ -1,0 +1,217 @@
+[
+  {
+    "fundingRate": "0.00075244",
+    "fundingTime": 1710028800000,
+    "markPrice": "2.09901337"
+  },
+  {
+    "fundingRate": "0.00079933",
+    "fundingTime": 1710057600000,
+    "markPrice": "2.11345711"
+  },
+  {
+    "fundingRate": "0.00048692",
+    "fundingTime": 1710086400000,
+    "markPrice": "2.05140000"
+  },
+  {
+    "fundingRate": "0.00052110",
+    "fundingTime": 1710115200000,
+    "markPrice": "2.06943626"
+  },
+  {
+    "fundingRate": "0.00058265",
+    "fundingTime": 1710144000000,
+    "markPrice": "2.08129716"
+  },
+  {
+    "fundingRate": "0.00067878",
+    "fundingTime": 1710172800000,
+    "markPrice": "2.05700000"
+  },
+  {
+    "fundingRate": "0.00089567",
+    "fundingTime": 1710201600000,
+    "markPrice": "2.08604708"
+  },
+  {
+    "fundingRate": "0.00065650",
+    "fundingTime": 1710230400000,
+    "markPrice": "2.01619972"
+  },
+  {
+    "fundingRate": "0.00053523",
+    "fundingTime": 1710259200000,
+    "markPrice": "2.00720000"
+  },
+  {
+    "fundingRate": "0.00054411",
+    "fundingTime": 1710288000000,
+    "markPrice": "2.01928783"
+  },
+  {
+    "fundingRate": "0.00070095",
+    "fundingTime": 1710316800001,
+    "markPrice": "2.17010000"
+  },
+  {
+    "fundingRate": "0.00062648",
+    "fundingTime": 1710345600000,
+    "markPrice": "2.14164618"
+  },
+  {
+    "fundingRate": "0.00050025",
+    "fundingTime": 1710374400001,
+    "markPrice": "2.11704260"
+  },
+  {
+    "fundingRate": "0.00071322",
+    "fundingTime": 1710403200000,
+    "markPrice": "2.06100000"
+  },
+  {
+    "fundingRate": "0.00067348",
+    "fundingTime": 1710432000000,
+    "markPrice": "1.98460000"
+  },
+  {
+    "fundingRate": "0.00060847",
+    "fundingTime": 1710460800000,
+    "markPrice": "2.01750000"
+  },
+  {
+    "fundingRate": "0.00035488",
+    "fundingTime": 1710489600000,
+    "markPrice": "1.93737426"
+  },
+  {
+    "fundingRate": "0.00022842",
+    "fundingTime": 1710518400000,
+    "markPrice": "1.88714028"
+  },
+  {
+    "fundingRate": "0.00025565",
+    "fundingTime": 1710547200000,
+    "markPrice": "1.88881250"
+  },
+  {
+    "fundingRate": "0.00032737",
+    "fundingTime": 1710576000000,
+    "markPrice": "1.92619899"
+  },
+  {
+    "fundingRate": "0.00016008",
+    "fundingTime": 1710604800000,
+    "markPrice": "1.85419692"
+  },
+  {
+    "fundingRate": "0.00014201",
+    "fundingTime": 1710633600000,
+    "markPrice": "1.75770000"
+  },
+  {
+    "fundingRate": "0.00010069",
+    "fundingTime": 1710662400000,
+    "markPrice": "1.66284297"
+  },
+  {
+    "fundingRate": "0.00020946",
+    "fundingTime": 1710691200000,
+    "markPrice": "1.73838302"
+  },
+  {
+    "fundingRate": "0.00013265",
+    "fundingTime": 1710720000000,
+    "markPrice": "1.73735486"
+  },
+  {
+    "fundingRate": "0.00030019",
+    "fundingTime": 1710748800000,
+    "markPrice": "1.69800000"
+  },
+  {
+    "fundingRate": "0.00025695",
+    "fundingTime": 1710777600001,
+    "markPrice": "1.66009978"
+  },
+  {
+    "fundingRate": "0.00039802",
+    "fundingTime": 1710806400000,
+    "markPrice": "1.62445839"
+  },
+  {
+    "fundingRate": "0.00022312",
+    "fundingTime": 1710835200000,
+    "markPrice": "1.53350000"
+  },
+  {
+    "fundingRate": "0.00017199",
+    "fundingTime": 1710864000001,
+    "markPrice": "1.63630000"
+  },
+  {
+    "fundingRate": "0.00018561",
+    "fundingTime": 1710892800000,
+    "markPrice": "1.62610000"
+  },
+  {
+    "fundingRate": "0.00021296",
+    "fundingTime": 1710921600004,
+    "markPrice": "1.65918586"
+  },
+  {
+    "fundingRate": "0.00012656",
+    "fundingTime": 1710950400000,
+    "markPrice": "1.64667212"
+  },
+  {
+    "fundingRate": "0.00028778",
+    "fundingTime": 1710979200000,
+    "markPrice": "1.74714388"
+  },
+  {
+    "fundingRate": "0.00018098",
+    "fundingTime": 1711008000000,
+    "markPrice": "1.74307371"
+  },
+  {
+    "fundingRate": "0.00022695",
+    "fundingTime": 1711036800000,
+    "markPrice": "1.73263407"
+  },
+  {
+    "fundingRate": "0.00031670",
+    "fundingTime": 1711065600000,
+    "markPrice": "1.68550000"
+  },
+  {
+    "fundingRate": "0.00022559",
+    "fundingTime": 1711094400000,
+    "markPrice": "1.68060228"
+  },
+  {
+    "fundingRate": "0.00013712",
+    "fundingTime": 1711123200000,
+    "markPrice": "1.60037036"
+  },
+  {
+    "fundingRate": "0.00021438",
+    "fundingTime": 1711152000000,
+    "markPrice": "1.60492647"
+  },
+  {
+    "fundingRate": "0.00017356",
+    "fundingTime": 1711180800000,
+    "markPrice": "1.60948014"
+  },
+  {
+    "fundingRate": "0.00020478",
+    "fundingTime": 1711209600000,
+    "markPrice": "1.62390000"
+  },
+  {
+    "fundingRate": "0.00021359",
+    "fundingTime": 1711238400000,
+    "markPrice": "1.59630000"
+  }
+]
