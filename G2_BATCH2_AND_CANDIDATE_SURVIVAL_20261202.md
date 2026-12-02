@@ -8,6 +8,8 @@
 **Reproducibility Verification:** One targeted rerun matched **every numerical field bit-for-bit** after excluding `metadata.generated_utc` (`ORIG_SHA256: a3d421bd...`, `RERUN_SHA256: 837ff671...`), and matched Batch 1 (`A0_mse`, `Early_A0_D0_mse`, `A0_brier`) identically.  
 **Data & Scope Caveats Preserved:** All `WF_VAL` (`2024-01-01`–`2025-12-31`, `8` quarterly expanding folds, exact label-interval overlap purging + `max(h, 7d)` embargo, `0` burned H1-2026 labels) results are **`QUASI_OOS`**, never G4 confirmation. Historical Binance Vision OI carries the **`ARCHIVE_NOT_NATIVE_VINTAGE`** caveat with locked conservative `-15m` causal lag (`create_time <= T - 15m`). **`Economic = NOT_EVALUATED`**, **`T1/G4 = NOT_STARTED`**, **`LIVE trading = PROHIBITED`**.
 
+> **Post-publication interpretation correction (2026-12-02):** The Batch 1 JSON records C6 `Q_0.05(1d)` Pinball loss decreasing from `0.0027572` (`B0`) to `0.0027357` (`B0+D0`), a relative improvement of approximately `0.78%` (`mean_loss_reduction = +0.00002155`). The earlier `+0.78%` table notation was directionally ambiguous and was incorrectly summarized as degradation. C6 nevertheless remains `NOT_SUPPORTED_IN_SCOPE` because `DM=+0.7723`, `p_one=0.21996`, and `d_HAC=+0.0286`. Raw JSON, the frozen contract, and the `NO_CANDIDATE_FOR_T1` decision are unchanged.
+
 ---
 
 ## 1. G2 Batch 2 Experiment Inventory
@@ -73,12 +75,12 @@ Locked G4 rules (unchanged): Holm–Bonferroni FWER **`α = 0.05`**, fixed **`18
 
 | Claim | Locked Model vs Comparator | Primary Target / Horizon / Metric | `WF_VAL` (`QUASI_OOS`) Result (`N=728`/`726`) | Observed `d_HAC` | G4 180d `MDE_80%` (`M=6` / `M=2` / `M=1`) | Implied 180d G4 Power (`M=6` / `M=2` / `M=1`) | Days/Blocks Needed for 80% Power (`M=6` / `M=1`) | Survival Verdict |
 |---|---|---|---|---:|---|---:|---:|---|
-| **C1** | `A0 + D0` vs `A0` | `r(1d)` / MSE | `+0.174%`, `DM=+0.690`, `p_one=0.2451` | `+0.0256` | `0.241 / 0.209 / 0.185` | `2.0% / 5.3% / 9.7%` | `15,975d / 9,434d` | **ELIMINATED (`NOT_SUPPORTED_IN_SCOPE`)** |
-| **C2** | `A0 + D0` vs `A0` | `y_dir(1d)` / Brier | `0.2511→0.2510`, `DM=+0.465`, `p_one=0.3209` | `+0.0172` | `0.241 / 0.209 / 0.185` | `1.5% / 4.2% / 7.9%` | `35,388d / 20,899d` | **ELIMINATED (`NOT_SUPPORTED_IN_SCOPE`)** |
-| **C3** | **I2** (`Basis×ΔOI`) vs add. | `r(1d)` / MSE | `+0.304%`, `DM=+0.490`, `p_one=0.3119` | `+0.0182` | `0.241 / 0.209 / 0.185` | `1.6% / 4.3% / 8.1%` | `31,606d / 18,665d` | **ELIMINATED (`NOT_SUPPORTED_IN_SCOPE`)** *(not swapped)* |
-| **C4** | `B0 + D0` vs `B0` | `RV(1d)` / **QLIKE** | **`-2.17%`, `DM=+2.414`, `p_one=0.00790`** *(BH `q=0.134`)* | **`+0.0895`** | `0.241 / 0.209 / 0.185` | **`11.6% / 22.4% / 32.8%`** | **`1,307d / 772d`** *(3.6y / 2.1y)* | **WF SIGNAL, BUT `INCONCLUSIVE_LOW_POWER` FOR 180d G4 (NOT ELIGIBLE FOR T1)** |
-| **C5** | `B0 + D0` vs `B0` | `RV(3d)` / **QLIKE** | **`-2.32%`, `DM=+1.804`, `p_one=0.03563`** *(BH `q=0.303`)* | **`+0.0669`** | `0.418 / 0.362 / 0.321` | **`3.0% / 7.5% / 13.0%`** | **`2,340 / 1,382` 3d-blocks** *(19.2y / 11.4y)* | **MARGINAL WF & `INCONCLUSIVE_LOW_POWER` FOR 180d G4 (NOT ELIGIBLE FOR T1)** |
-| **C6** | `B0 + D0` vs `B0` | `Q_0.05(1d)` / **Pinball** | `+0.78%`, `DM=+0.772`, `p_one=0.2200` *(cov `3.98%`)* | `+0.0286` | `0.241 / 0.209 / 0.185` | `2.2% / 5.7% / 10.4%` | `12,800d / 7,559d` | **ELIMINATED (`NOT_SUPPORTED_IN_SCOPE`)** |
+| **C1** | `A0 + D0` vs `A0` | `r(1d)` / MSE | loss improves `0.174%`, `DM=+0.690`, `p_one=0.2451` | `+0.0256` | `0.241 / 0.209 / 0.185` | `2.0% / 5.3% / 9.7%` | `15,975d / 9,434d` | **`NOT_SUPPORTED_IN_SCOPE`; NOT ELIGIBLE FOR THIS T1** |
+| **C2** | `A0 + D0` vs `A0` | `y_dir(1d)` / Brier | `0.251115→0.250954`, `DM=+0.465`, `p_one=0.3209` | `+0.0172` | `0.241 / 0.209 / 0.185` | `1.5% / 4.2% / 7.9%` | `35,388d / 20,899d` | **`NOT_SUPPORTED_IN_SCOPE`; NOT ELIGIBLE FOR THIS T1** |
+| **C3** | **I2** (`Basis×ΔOI`) vs add. | `r(1d)` / MSE | loss improves `0.304%`, `DM=+0.490`, `p_one=0.3119` | `+0.0182` | `0.241 / 0.209 / 0.185` | `1.6% / 4.3% / 8.1%` | `31,606d / 18,665d` | **`NOT_SUPPORTED_IN_SCOPE`; NOT ELIGIBLE FOR THIS T1** *(not swapped)* |
+| **C4** | `B0 + D0` vs `B0` | `RV(1d)` / **QLIKE** | **loss improves `2.17%`, `DM=+2.414`, `p_one=0.00790`** *(BH `q=0.134`)* | **`+0.0895`** | `0.241 / 0.209 / 0.185` | **`11.6% / 22.4% / 32.8%`** | **`1,307d / 772d`** *(3.6y / 2.1y)* | **WF SIGNAL, BUT `INCONCLUSIVE_LOW_POWER` FOR 180d G4 (NOT ELIGIBLE FOR T1)** |
+| **C5** | `B0 + D0` vs `B0` | `RV(3d)` / **QLIKE** | **loss improves `2.32%`, `DM=+1.804`, `p_one=0.03563`** *(BH `q=0.303`)* | **`+0.0669`** | `0.418 / 0.362 / 0.321` | **`3.0% / 7.5% / 13.0%`** | **`2,340 / 1,382` 3d-blocks** *(19.2y / 11.4y)* | **MARGINAL WF & `INCONCLUSIVE_LOW_POWER` FOR 180d G4 (NOT ELIGIBLE FOR T1)** |
+| **C6** | `B0 + D0` vs `B0` | `Q_0.05(1d)` / **Pinball** | **loss improves `0.78%`**, `0.0027572→0.0027357`, `DM=+0.772`, `p_one=0.2200` *(cov `3.98%`)* | `+0.0286` | `0.241 / 0.209 / 0.185` | `2.2% / 5.7% / 10.4%` | `12,800d / 7,559d` | **`NOT_SUPPORTED_IN_SCOPE`; NOT ELIGIBLE FOR THIS T1** |
 
 ---
 
@@ -97,8 +99,8 @@ RESEARCH_SUPPORTED_CONFIRMATORY_CLAIMS: []
 ```
 
 ### Why `NO_CANDIDATE_FOR_T1` is the Only Methodologically Honest Decision
-1. **Four claims (`C1, C2, C3, C6`) failed `WF_VAL` outright** (`p_one = 0.220–0.321`, `d_HAC = 0.017–0.029`) and are permanently eliminated (`NOT_SUPPORTED_IN_SCOPE`) without replacement.
-2. **The only two claims showing positive `QUASI_OOS WF_VAL` loss reduction (`C4`: `RV(1d)` QLIKE, `p_one = 0.0079`; `C5`: `RV(3d)` QLIKE, `p_one = 0.0356`) are severely underpowered for the locked 180-day G4 stopping rule:**
+1. **Four claims (`C1, C2, C3, C6`) were not supported on `WF_VAL`** (`p_one = 0.220–0.321`, `d_HAC = 0.017–0.029`) and are therefore not eligible for T1 in this frozen research cycle (`NOT_SUPPORTED_IN_SCOPE`) without replacement. This is not evidence that the underlying scientific hypotheses are universally false.
+2. **The only two claims showing statistically suggestive `QUASI_OOS WF_VAL` loss reduction (`C4`: `RV(1d)` QLIKE, `p_one = 0.0079`; `C5`: `RV(3d)` QLIKE, `p_one = 0.0356`) are severely underpowered for the locked 180-day G4 stopping rule:**
    - Even if `C1, C2, C3, C6` are pruned and **only `C4`** (`M = 1`) is sealed for 180 days, `d_HAC = 0.0895` is **2.1× below** `MDE_80% = 0.185`, giving only **`32.8%` power** (and **`11.6%`** under `M = 6` / **`22.4%`** under `M = 2`), requiring `2.1–3.6` years of forward daily data for 80% power.
    - `C5` has only **`3.0%`–`13.0%` power** in `N = 60` non-overlapping `3d` blocks (requiring `11.4–19.2` years for 80% power).
    - Opening a 180-day G4 Lockbox for `C4`/`C5` would be designing a prospective experiment with a **67%–97% ex-ante probability of `INCONCLUSIVE_LOW_POWER`**, while frozen G0 §5 strictly forbids extending the 180-day stop, swapping `C4`/`C5` to `B0_Funding` (`d = 0.111`, still only `44%` power at `M=1` / `18.6%` at `M=6`), or retuning to rescue the experiment.
