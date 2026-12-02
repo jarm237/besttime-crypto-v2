@@ -1,0 +1,334 @@
+{
+  "github_issue_491": {
+    "status": 200,
+    "title": "[UM futures metrics] Silent create_time labeling change on 2026-06-25 (end-of-period -> start-of-period), duplicate 00:00 label across consecutive daily files",
+    "state": "open",
+    "created_at": "2026-08-24T06:24:47Z",
+    "updated_at": "2026-11-20T08:51:44Z",
+    "author": "adebrief",
+    "author_association": "NONE",
+    "body": "### Summary\n\nThe USD-M futures `metrics` daily archives silently changed their `create_time` labeling convention at **2026-06-25 00:00 UTC**, from *end-of-period* labels to *start-of-period* labels. The change shifts the meaning of every row by 5 minutes, applies to all six data columns, and is not mentioned in any changelog or README. The REST API documentation for the corresponding `/futures/data/*` endpoints still describes `timestamp` as *\"End time of the period\"*, which no longer matches observed behavior.\n\n### What changed\n\n| | before 2026-06-25 | from 2026-06-25 |\n|---|---|---|\n| daily zip label range | `00:05:00` \u2026 `00:00:00` next day | `00:00:00` \u2026 `23:55:00` |\n| stock columns (`sum_open_interest`, `sum_open_interest_value`, `count_toptrader_long_short_ratio`, `sum_toptrader_long_short_ratio`, `count_long_short_ratio`) at `create_time=T` | snapshot taken **at T** | snapshot taken **at T+5min** |\n| `sum_taker_long_short_vol_ratio` at `create_time=T` | flow over **[T\u22125min, T)** | flow over **[T, T+5min)** |\n\nThe new labeling matches the convention the COIN-M metrics archives have used all along (CM daily zips are labeled `00:00 \u2026 23:55` at least back to 2025), so this looks like a UM\u2192CM harmonization \u2014 possibly related to the CM-UM integration effective 2026-06-30 \u2014 but we found no announcement covering the metrics archives.\n\n### Evidence\n\n**1. Label-set flip at the day boundary (trivially reproducible):**\n\n```python\nimport io, zipfile, urllib.request, pandas as pd\ndef labels(day):\n    u = f\"https://data.binance.vision/data/futures/um/daily/metrics/BTCUSDT/BTCUSDT-metrics-{day}.zip\"\n    z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(u).read()))\n    d = pd.read_csv(io.BytesIO(z.read(z.namelist()[0])))\n    ct = pd.to_datetime(d.create_time)\n    return ct.min(), ct.max(), len(d)\n\nprint(labels(\"2026-06-24\"))   # ('2026-06-24 00:05:00', '2026-06-25 00:00:00', 288)  <- old\nprint(labels(\"2026-06-25\"))   # ('2026-06-25 00:00:00', '2026-06-25 23:55:00', 288)  <- new\n```\n\nBecause the 06-24 file is end-labeled and the 06-25 file is start-labeled, **both files contain a row labeled `2026-06-25 00:00:00`, with different values** \u2014 the old file's row is the snapshot at 00:00, the new file's row is the snapshot at 00:05. We checked 180 symbols: in \u2265127/129 symbols with both files present, the two same-labeled rows differ in every column by exactly the magnitude of one normal 5-minute step (they would be identical if the column's convention had not changed).\n\n**2. Taker column content, verified against public aggTrades.** `sum_taker_long_short_vol_ratio` can be reconstructed from the public aggTrades archives (taker buy volume / taker sell volume over a 5-minute window). Scanning window offsets:\n\n- 2024-06, 2025-06, and every month through 2026-06-20: archive row `T` matches the window **[T\u22125min, T)** with r = 0.998\u20131.000; the [T, T+5min) window gives r \u2248 0.0\u20130.2.\n- From 2026-06-25 on: archive row `T` matches **[T, T+5min)** with r = 0.998\u20131.000, a",
+    "comments": [
+      {
+        "author": "mah1104ahm",
+        "author_association": "NONE",
+        "created_at": "2026-10-19T15:45:00Z",
+        "body": "Follow-up evidence request, 19 October 2026. We are reusing this issue rather than opening a duplicate. These are public historical market-data observations; no account records or trading access are requested.\n\nCould Binance clarify the effective timestamp/version semantics for the following **AERGOUSDT USD-M metrics** records, or publish corrected objects and old/new SHA-256 checksums? These cases do not coincide with the June 25 transition alleged in this issue, so we have not applied that proposed shift.\n\n**Four off-grid observations (UTC):**\n\n- [AERGOUSDT-metrics-2026-01-06.zip](https://data.binance.vision/data/futures/um/daily/metrics/AERGOUSDT/AERGOUSDT-metrics-2026-01-06.zip) \u2014 SHA-256 `cd95a32779f351c1ccaf142c45123da42796c349751d3906687dfed9349d00c5`; [publisher checksum](https://data.binance.vision/data/futures/um/daily/metrics/AERGOUSDT/AERGOUSDT-metrics-2026-01-06.zip.CHECKSUM); CSV line 32 (header included), timestamp `2026-01-06 02:35:02`.\n- [AERGOUSDT-metrics-2026-01-20.zip](https://data.binance.vision/data/futures/um/daily/metrics/AERGOUSDT/AERGOUSDT-metrics-2026-01-20.zip) \u2014 SHA-256 `bcf874b41cd030efd052ecd09c6507c1c26036e2e696c33f1a78cf277696276d`; [publisher checksum](https://data.binance.vision/data/futures/um/daily/metrics/AERGOUSDT/AERGOUSDT-metrics-2026-01-20.zip.CHECKSUM); CSV line 246 (header included), timestamp `2026-01-20 20:25:02`.\n- [AERGOUSDT-metrics-2026-01-22.zip](https://data.binance.vision/data/futures/um/daily/metrics/AERGOUSDT/AERGOUSDT-met"
+      },
+      {
+        "author": "Kradepon",
+        "author_association": "NONE",
+        "created_at": "2026-11-20T08:51:44Z",
+        "body": "The convention flipped back. From the **2026-11-16** daily files on, UM futures metrics `create_time` labels the bucket **END** again. This time the label set is still `00:00:00 \u2026 23:55:00`, the same as a start-of-period file, so the \"which edge is present\" heuristic no longer tells the two apart.\n\n**Evidence** (BTCUSDT and ETHUSDT; the same method shows 10-20 \u2192 11-15 at offset 0 for BTCUSDT): I matched `sum_taker_long_short_vol_ratio` against `taker_buy_volume / (volume \u2212 taker_buy_volume)` of the 5m klines.\n\n- In every hour of 2026-11-15, the row labelled `T` matches the kline that opens at `T`.\n- In every hour from 2026-11-16 00:00 UTC on, the row labelled `T` matches the kline that opens at `T \u2212 5m`.\n- The 11-16 file's `2026-11-16 00:00:00` row is byte-identical to the 11-15 file's `2026-11-15 23:55:00` row. It is the same bucket, labelled twice.\n- `sum_open_interest` shows the same thing. Since 11-16, the Vision row at `T` equals REST `openInterestHist` at `timestamp = T`, where REST stamps the end of the period. Before 11-16 the Vision row at `T` equalled REST at `T + 5m`.\n\nREST `/futures/data/*` did not change.\n\nCould you document which convention `create_time` follows? Even better would be a fixed convention, with corrected files and new checksums for the days that deviate. Until then, consumers have to infer the convention per file from the data.\n"
+      }
+    ]
+  },
+  "boundaries": {
+    "total_files": 2282,
+    "non_standard_time_bounds_count": 3,
+    "non_standard_time_bounds_sample": [
+      {
+        "date": "2021-02-19",
+        "first": "2021-02-19 00:00:00",
+        "last": "2021-02-19 20:00:00",
+        "rows": 218
+      },
+      {
+        "date": "2021-02-20",
+        "first": "2021-02-20 01:20:00",
+        "last": "2021-02-20 23:55:00",
+        "rows": 272
+      },
+      {
+        "date": "2024-02-16",
+        "first": "2024-02-16 00:00:00",
+        "last": "2024-02-16 13:30:00",
+        "rows": 163
+      }
+    ],
+    "boundary_2355_to_0000_exact_dups": [
+      {
+        "prev_day": "2025-09-30",
+        "curr_day": "2025-10-01",
+        "oi": 88526.435,
+        "oiv": 10091013241.2845
+      },
+      {
+        "prev_day": "2026-11-15",
+        "curr_day": "2026-11-16",
+        "oi": 93524.206,
+        "oiv": 6108658756.000196
+      }
+    ],
+    "within_day_adjacent_exact_dups_by_year": {
+      "2021": 10,
+      "2026": 18
+    }
+  },
+  "implied_price_alignment": [
+    {
+      "date": "2021-06-15",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 0.0,
+      "median_err_bps_at_Tplus5m_start_of_period": 13.543,
+      "median_err_bps_at_Tminus5m": 13.4247,
+      "mean_err_bps_at_T": 0.2577,
+      "mean_err_bps_at_Tplus5m": 17.0007,
+      "inferred_labeling": "END_OF_PERIOD (snapshot at T)"
+    },
+    {
+      "date": "2022-06-15",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 0.6192,
+      "median_err_bps_at_Tplus5m_start_of_period": 26.9744,
+      "median_err_bps_at_Tminus5m": 26.3634,
+      "mean_err_bps_at_T": 1.2746,
+      "mean_err_bps_at_Tplus5m": 39.2587,
+      "inferred_labeling": "END_OF_PERIOD (snapshot at T)"
+    },
+    {
+      "date": "2023-06-15",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 0.0,
+      "median_err_bps_at_Tplus5m_start_of_period": 6.3908,
+      "median_err_bps_at_Tminus5m": 6.4555,
+      "mean_err_bps_at_T": 0.068,
+      "mean_err_bps_at_Tplus5m": 8.0541,
+      "inferred_labeling": "END_OF_PERIOD (snapshot at T)"
+    },
+    {
+      "date": "2024-03-15",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 0.0,
+      "median_err_bps_at_Tplus5m_start_of_period": 18.5264,
+      "median_err_bps_at_Tminus5m": 18.5872,
+      "mean_err_bps_at_T": 0.2171,
+      "mean_err_bps_at_Tplus5m": 26.0814,
+      "inferred_labeling": "END_OF_PERIOD (snapshot at T)"
+    },
+    {
+      "date": "2024-09-15",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 0.0,
+      "median_err_bps_at_Tplus5m_start_of_period": 4.231,
+      "median_err_bps_at_Tminus5m": 4.1282,
+      "mean_err_bps_at_T": 0.0398,
+      "mean_err_bps_at_Tplus5m": 6.2807,
+      "inferred_labeling": "END_OF_PERIOD (snapshot at T)"
+    },
+    {
+      "date": "2025-01-15",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 0.0,
+      "median_err_bps_at_Tplus5m_start_of_period": 7.4833,
+      "median_err_bps_at_Tminus5m": 7.5703,
+      "mean_err_bps_at_T": 0.1201,
+      "mean_err_bps_at_Tplus5m": 10.4291,
+      "inferred_labeling": "END_OF_PERIOD (snapshot at T)"
+    },
+    {
+      "date": "2025-07-15",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 0.0093,
+      "median_err_bps_at_Tplus5m_start_of_period": 9.2253,
+      "median_err_bps_at_Tminus5m": 9.2189,
+      "mean_err_bps_at_T": 0.204,
+      "mean_err_bps_at_Tplus5m": 11.7126,
+      "inferred_labeling": "END_OF_PERIOD (snapshot at T)"
+    },
+    {
+      "date": "2025-08-02",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 0.001,
+      "median_err_bps_at_Tplus5m_start_of_period": 4.9232,
+      "median_err_bps_at_Tminus5m": 4.9629,
+      "mean_err_bps_at_T": 0.0699,
+      "mean_err_bps_at_Tplus5m": 5.9959,
+      "inferred_labeling": "END_OF_PERIOD (snapshot at T)"
+    },
+    {
+      "date": "2025-08-03",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 3.6104,
+      "median_err_bps_at_Tplus5m_start_of_period": 0.0,
+      "median_err_bps_at_Tminus5m": 5.1592,
+      "mean_err_bps_at_T": 4.7636,
+      "mean_err_bps_at_Tplus5m": 0.0041,
+      "inferred_labeling": "START_OF_PERIOD (snapshot at T+5m)"
+    },
+    {
+      "date": "2025-09-30",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 5.2382,
+      "median_err_bps_at_Tplus5m_start_of_period": 0.0,
+      "median_err_bps_at_Tminus5m": 6.9694,
+      "mean_err_bps_at_T": 6.325,
+      "mean_err_bps_at_Tplus5m": 0.0437,
+      "inferred_labeling": "START_OF_PERIOD (snapshot at T+5m)"
+    },
+    {
+      "date": "2025-10-01",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 0.0084,
+      "median_err_bps_at_Tplus5m_start_of_period": 5.5501,
+      "median_err_bps_at_Tminus5m": 5.5376,
+      "mean_err_bps_at_T": 0.1343,
+      "mean_err_bps_at_Tplus5m": 7.0646,
+      "inferred_labeling": "END_OF_PERIOD (snapshot at T)"
+    },
+    {
+      "date": "2025-10-02",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 0.0083,
+      "median_err_bps_at_Tplus5m_start_of_period": 5.8164,
+      "median_err_bps_at_Tminus5m": 5.9111,
+      "mean_err_bps_at_T": 0.1314,
+      "mean_err_bps_at_Tplus5m": 7.2226,
+      "inferred_labeling": "END_OF_PERIOD (snapshot at T)"
+    },
+    {
+      "date": "2025-10-15",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 7.4375,
+      "median_err_bps_at_Tplus5m_start_of_period": 0.0,
+      "median_err_bps_at_Tminus5m": 11.8997,
+      "mean_err_bps_at_T": 9.9446,
+      "mean_err_bps_at_Tplus5m": 0.017,
+      "inferred_labeling": "START_OF_PERIOD (snapshot at T+5m)"
+    },
+    {
+      "date": "2025-12-15",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 8.0268,
+      "median_err_bps_at_Tplus5m_start_of_period": 0.0,
+      "median_err_bps_at_Tminus5m": 10.6154,
+      "mean_err_bps_at_T": 11.0539,
+      "mean_err_bps_at_Tplus5m": 0.0005,
+      "inferred_labeling": "START_OF_PERIOD (snapshot at T+5m)"
+    },
+    {
+      "date": "2026-03-15",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 4.6713,
+      "median_err_bps_at_Tplus5m_start_of_period": 0.0,
+      "median_err_bps_at_Tminus5m": 7.13,
+      "mean_err_bps_at_T": 7.0692,
+      "mean_err_bps_at_Tplus5m": 0.0028,
+      "inferred_labeling": "START_OF_PERIOD (snapshot at T+5m)"
+    },
+    {
+      "date": "2026-06-23",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 6.4065,
+      "median_err_bps_at_Tplus5m_start_of_period": 0.0,
+      "median_err_bps_at_Tminus5m": 9.6193,
+      "mean_err_bps_at_T": 8.3339,
+      "mean_err_bps_at_Tplus5m": 0.0,
+      "inferred_labeling": "START_OF_PERIOD (snapshot at T+5m)"
+    },
+    {
+      "date": "2026-06-24",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 7.903,
+      "median_err_bps_at_Tplus5m_start_of_period": 0.0,
+      "median_err_bps_at_Tminus5m": 10.2273,
+      "mean_err_bps_at_T": 11.1017,
+      "mean_err_bps_at_Tplus5m": 0.0083,
+      "inferred_labeling": "START_OF_PERIOD (snapshot at T+5m)"
+    },
+    {
+      "date": "2026-06-25",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 7.578,
+      "median_err_bps_at_Tplus5m_start_of_period": 0.0,
+      "median_err_bps_at_Tminus5m": 10.8721,
+      "mean_err_bps_at_T": 13.3287,
+      "mean_err_bps_at_Tplus5m": 0.034,
+      "inferred_labeling": "START_OF_PERIOD (snapshot at T+5m)"
+    },
+    {
+      "date": "2026-06-26",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 9.1295,
+      "median_err_bps_at_Tplus5m_start_of_period": 0.0,
+      "median_err_bps_at_Tminus5m": 13.7685,
+      "mean_err_bps_at_T": 13.6825,
+      "mean_err_bps_at_Tplus5m": 0.0001,
+      "inferred_labeling": "START_OF_PERIOD (snapshot at T+5m)"
+    },
+    {
+      "date": "2026-09-15",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 6.8322,
+      "median_err_bps_at_Tplus5m_start_of_period": 0.0,
+      "median_err_bps_at_Tminus5m": 9.297,
+      "mean_err_bps_at_T": 10.0991,
+      "mean_err_bps_at_Tplus5m": 0.0002,
+      "inferred_labeling": "START_OF_PERIOD (snapshot at T+5m)"
+    },
+    {
+      "date": "2026-11-14",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 10.223,
+      "median_err_bps_at_Tplus5m_start_of_period": 0.0,
+      "median_err_bps_at_Tminus5m": 13.8648,
+      "mean_err_bps_at_T": 14.5711,
+      "mean_err_bps_at_Tplus5m": 0.0,
+      "inferred_labeling": "START_OF_PERIOD (snapshot at T+5m)"
+    },
+    {
+      "date": "2026-11-15",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 11.5851,
+      "median_err_bps_at_Tplus5m_start_of_period": 0.0,
+      "median_err_bps_at_Tminus5m": 16.5768,
+      "mean_err_bps_at_T": 15.9423,
+      "mean_err_bps_at_Tplus5m": 0.0,
+      "inferred_labeling": "START_OF_PERIOD (snapshot at T+5m)"
+    },
+    {
+      "date": "2026-11-16",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 0.0309,
+      "median_err_bps_at_Tplus5m_start_of_period": 10.6047,
+      "median_err_bps_at_Tminus5m": 10.739,
+      "mean_err_bps_at_T": 0.3015,
+      "mean_err_bps_at_Tplus5m": 12.8168,
+      "inferred_labeling": "END_OF_PERIOD (snapshot at T)"
+    },
+    {
+      "date": "2026-11-17",
+      "source_5m": "markPriceKlines",
+      "n_bars": 287,
+      "median_err_bps_at_T_end_of_period": 0.0178,
+      "median_err_bps_at_Tplus5m_start_of_period": 7.5984,
+      "median_err_bps_at_Tminus5m": 7.835,
+      "mean_err_bps_at_T": 0.29,
+      "mean_err_bps_at_Tplus5m": 11.7328,
+      "inferred_labeling": "END_OF_PERIOD (snapshot at T)"
+    }
+  ]
+}

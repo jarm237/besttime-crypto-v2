@@ -1,0 +1,137 @@
+{
+  "schema": "besttime-crypto/g1-core-evidence-verification/v1",
+  "generated_utc": "2026-12-01T18:53:06.494732+00:00",
+  "scope": "Bounded G1 evidence verification only; no non-core inventory and no G2.",
+  "input_snapshot": {
+    "files": 3126,
+    "aggregate_sha256": "9d78d1c605d98a96a9f5a0646b2241be4eb345a77c8e5672351db76d528730c1"
+  },
+  "cached_summary_matches_repository_manifest": {
+    "part1": true,
+    "part2": true
+  },
+  "spot": {
+    "1h": {
+      "files": 141,
+      "rows": 81301,
+      "unique_timestamps": 81301,
+      "duplicate_rows": 0,
+      "conflicting_duplicates": 0,
+      "headers": 0,
+      "unsorted_files": 0,
+      "ohlc_violations": 0,
+      "bad_numeric_rows": 0,
+      "common_expected": 54768,
+      "common_observed": 54749,
+      "common_coverage_pct": 99.965308
+    },
+    "8h": {
+      "files": 141,
+      "rows": 10176,
+      "unique_timestamps": 10176,
+      "duplicate_rows": 0,
+      "conflicting_duplicates": 0,
+      "headers": 0,
+      "unsorted_files": 0,
+      "ohlc_violations": 0,
+      "bad_numeric_rows": 0,
+      "common_expected": 6846,
+      "common_observed": 6846,
+      "common_coverage_pct": 100.0
+    },
+    "1d": {
+      "files": 141,
+      "rows": 3393,
+      "unique_timestamps": 3393,
+      "duplicate_rows": 0,
+      "conflicting_duplicates": 0,
+      "headers": 0,
+      "unsorted_files": 0,
+      "ohlc_violations": 0,
+      "bad_numeric_rows": 0,
+      "common_expected": 2282,
+      "common_observed": 2282,
+      "common_coverage_pct": 100.0
+    }
+  },
+  "um_perp_1h": {
+    "files": 112,
+    "rows": 60624,
+    "unique_timestamps": 60624,
+    "duplicate_rows": 0,
+    "conflicting_duplicates": 0,
+    "headers": 88,
+    "unsorted_files": 0,
+    "ohlc_violations": 0,
+    "bad_numeric_rows": 0,
+    "common_expected": 54768,
+    "common_observed": 54768,
+    "common_coverage_pct": 100.0
+  },
+  "funding": {
+    "files": 83,
+    "rows": 7578,
+    "unique_timestamps": 7578,
+    "duplicate_rows": 0,
+    "conflicting_duplicates": 0,
+    "interval_column": {
+      "8": 7578
+    },
+    "observed_diff_hours": {
+      "8.0": 4124,
+      "8.000001": 816,
+      "7.999999": 808,
+      "8.000003": 286,
+      "7.999998": 462,
+      "8.000004": 156,
+      "7.999996": 156,
+      "8.000002": 370,
+      "7.999997": 191,
+      "8.000005": 43,
+      "7.999995": 66,
+      "8.00001": 1,
+      "7.999987": 1,
+      "8.000008": 3,
+      "7.999991": 6,
+      "8.000006": 27,
+      "8.000007": 20,
+      "7.999993": 6,
+      "7.999994": 25,
+      "8.000012": 1,
+      "7.999989": 2,
+      "8.000009": 2,
+      "8.000013": 2,
+      "7.999992": 3
+    },
+    "common_observed": 6846,
+    "common_expected": 6846
+  },
+  "perp_spot_common_pairs": 54749,
+  "mark_index_common_pairs": 54336,
+  "mark_index_common_expected": 54768,
+  "open_interest": {
+    "files": 2282,
+    "rows": 731837,
+    "unique_timestamps": 656582,
+    "duplicate_rows": 75255,
+    "conflicting_duplicates": 0,
+    "nonpositive_rows": 499,
+    "headers": 2282,
+    "backward_order_files": 683,
+    "non_strict_order_files": 946,
+    "common_5m_expected": 657216,
+    "common_5m_observed": 656582,
+    "common_5m_coverage_pct": 99.903532,
+    "common_hour_expected": 54768,
+    "common_hour_observed": 54724,
+    "common_hour_coverage_pct": 99.919661
+  },
+  "rest_oi_parity_post_shift": {
+    "window_start_utc": "2026-11-16T00:00:00Z",
+    "window_end_utc": "2026-11-30T23:55:00Z",
+    "rest_rows": 4320,
+    "matched": 4320,
+    "exact": 4320,
+    "max_abs_oi_btc": 0.0
+  }
+}

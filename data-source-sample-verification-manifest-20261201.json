@@ -1,0 +1,1182 @@
+{
+    "manifest_schema":  "besttime-crypto/source-sample-verification/v1",
+    "generated_utc":  "2026-12-01T12:53:05.5029409Z",
+    "run_started_utc":  "2026-12-01T12:51:26.9025543Z",
+    "host":  {
+                 "powershell":  "5.1.26100.9818",
+                 "os":  "Microsoft Windows NT 10.0.26200.0"
+             },
+    "scope_note":  "One-off reproducibility audit. This is not a collector or production pipeline.",
+    "evidence_semantics":  {
+                               "execution":  "LOCAL_REPRODUCED_WITH_MANIFEST",
+                               "independence":  "Not an independent third-party reproduction.",
+                               "checksum":  "Integrity of the retrieved publisher object, not historical immutability or PIT."
+                           },
+    "tests":  {
+                  "binance_spot":  {
+                                       "evidence_vector":  "execution=LOCAL_REPRODUCED_WITH_MANIFEST | docs=VERIFIED | coverage=TWO_MONTH_SAMPLE | PIT=UNPROVEN | license=DOC_ONLY",
+                                       "documentation_urls":  [
+                                                                  "https://github.com/binance/binance-public-data/",
+                                                                  "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md"
+                                                              ],
+                                       "files":  [
+                                                     {
+                                                         "name":  "BTCUSDT-1d-2024-12",
+                                                         "download":  {
+                                                                          "url":  "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-12.zip",
+                                                                          "retrieved_started_utc":  "2026-12-01T12:51:26.9440120Z",
+                                                                          "retrieved_completed_utc":  "2026-12-01T12:51:40.9062924Z",
+                                                                          "http_status":  200,
+                                                                          "bytes":  2218,
+                                                                          "sha256":  "82ec90210f492694b9d01722f97f579108ee787968b8485b53d736ea735700da",
+                                                                          "headers":  {
+                                                                                          "Connection":  "keep-alive",
+                                                                                          "x-amz-server-side-encryption":  "AES256",
+                                                                                          "X-Cache":  "Miss from cloudfront",
+                                                                                          "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                          "X-Amz-Cf-Id":  "mK_tvYqsLZiCfQcu50P5R6AkP5yhQCCHAtipN7G61YR-f30l4uCtVA==",
+                                                                                          "Accept-Ranges":  "bytes",
+                                                                                          "Date":  "Tue, 01 Dec 2026 12:51:39 GMT",
+                                                                                          "ETag":  "\"1c9deca41b9c553f02b9faad1351bd15\"",
+                                                                                          "Server":  "AmazonS3",
+                                                                                          "Via":  "1.1 5a190a7bdb51d5a22678673db5252eca.cloudfront.net (CloudFront)",
+                                                                                          "Content-Length":  "2218",
+                                                                                          "Content-Type":  "application/zip",
+                                                                                          "Last-Modified":  "Wed, 08 Jan 2025 00:50:27 GMT"
+                                                                                      }
+                                                                      },
+                                                         "checksum_download":  {
+                                                                                   "url":  "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-12.zip.CHECKSUM",
+                                                                                   "retrieved_started_utc":  "2026-12-01T12:51:40.9995783Z",
+                                                                                   "retrieved_completed_utc":  "2026-12-01T12:51:42.4244163Z",
+                                                                                   "http_status":  200,
+                                                                                   "bytes":  88,
+                                                                                   "sha256":  "6bcfb157f3058010bc0331caa2e0039f9593c91fcee335474ca246363d4e4a90",
+                                                                                   "headers":  {
+                                                                                                   "Connection":  "keep-alive",
+                                                                                                   "x-amz-server-side-encryption":  "AES256",
+                                                                                                   "X-Cache":  "Miss from cloudfront",
+                                                                                                   "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                                   "X-Amz-Cf-Id":  "YP4rxm_8c5UVYb4nHacj1tzn4e6trCNiH84wqdgHLE5hmyGBfOCBHA==",
+                                                                                                   "Accept-Ranges":  "bytes",
+                                                                                                   "Date":  "Tue, 01 Dec 2026 12:51:41 GMT",
+                                                                                                   "ETag":  "\"71e047e90de6d1f86c2cdf8a7d517df9\"",
+                                                                                                   "Server":  "AmazonS3",
+                                                                                                   "Via":  "1.1 6022bb323fb48a35e094f75b24f513ae.cloudfront.net (CloudFront)",
+                                                                                                   "Content-Length":  "88",
+                                                                                                   "Content-Type":  "application/zip",
+                                                                                                   "Last-Modified":  "Wed, 08 Jan 2025 00:50:27 GMT"
+                                                                                               }
+                                                                               },
+                                                         "publisher_checksum_text":  "82ec90210f492694b9d01722f97f579108ee787968b8485b53d736ea735700da  BTCUSDT-1d-2024-12.zip",
+                                                         "publisher_hash":  "82ec90210f492694b9d01722f97f579108ee787968b8485b53d736ea735700da",
+                                                         "checksum_match":  true,
+                                                         "content":  {
+                                                                         "member":  "BTCUSDT-1d-2024-12.csv",
+                                                                         "header":  null,
+                                                                         "rows":  31,
+                                                                         "first_data":  "1733011200000,96407.99000000,97836.00000000,95693.88000000,97185.18000000,16938.60452000,1733097599999,1641327626.60622060,3342200,8114.89569000,786489040.19363780,0",
+                                                                         "last_data":  "1735603200000,92792.05000000,96250.00000000,92033.73000000,93576.00000000,19612.03389000,1735689599999,1845718801.92270400,3347847,9687.96775000,911716321.60540200,0"
+                                                                     }
+                                                     },
+                                                     {
+                                                         "name":  "BTCUSDT-1d-2025-01",
+                                                         "download":  {
+                                                                          "url":  "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-01.zip",
+                                                                          "retrieved_started_utc":  "2026-12-01T12:51:42.4898756Z",
+                                                                          "retrieved_completed_utc":  "2026-12-01T12:51:49.8930425Z",
+                                                                          "http_status":  200,
+                                                                          "bytes":  2254,
+                                                                          "sha256":  "3a3eb1b723d944deb4dbef5ae361bbe39340a17fe987fe22e397ef03dca268d2",
+                                                                          "headers":  {
+                                                                                          "Connection":  "keep-alive",
+                                                                                          "x-amz-server-side-encryption":  "AES256",
+                                                                                          "X-Cache":  "Miss from cloudfront",
+                                                                                          "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                          "X-Amz-Cf-Id":  "lINQsdlbd3KY20bz4M2lOXRsHpAdMapLIApoo12ShQTKtpdSKflGSw==",
+                                                                                          "Accept-Ranges":  "bytes",
+                                                                                          "Date":  "Tue, 01 Dec 2026 12:51:48 GMT",
+                                                                                          "ETag":  "\"c9a534b37ca3b782d4fa209ab53cac1b\"",
+                                                                                          "Server":  "AmazonS3",
+                                                                                          "Via":  "1.1 ac954d42cf396d13569e0e2df9df4202.cloudfront.net (CloudFront)",
+                                                                                          "Content-Length":  "2254",
+                                                                                          "Content-Type":  "application/zip",
+                                                                                          "Last-Modified":  "Sat, 08 Feb 2025 12:19:52 GMT"
+                                                                                      }
+                                                                      },
+                                                         "checksum_download":  {
+                                                                                   "url":  "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-01.zip.CHECKSUM",
+                                                                                   "retrieved_started_utc":  "2026-12-01T12:51:49.9068352Z",
+                                                                                   "retrieved_completed_utc":  "2026-12-01T12:52:09.7779250Z",
+                                                                                   "http_status":  200,
+                                                                                   "bytes":  88,
+                                                                                   "sha256":  "05d0a547d855337e21458aac72e9586949f164dd8e7b5c9390832c70cf1f8b9c",
+                                                                                   "headers":  {
+                                                                                                   "Connection":  "keep-alive",
+                                                                                                   "x-amz-server-side-encryption":  "AES256",
+                                                                                                   "X-Cache":  "Miss from cloudfront",
+                                                                                                   "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                                   "X-Amz-Cf-Id":  "2uUNTuiyuuiNuL_qjKZUy0yuvMxOr6htft8DznrnfgpIPAidTmF_ag==",
+                                                                                                   "Accept-Ranges":  "bytes",
+                                                                                                   "Date":  "Tue, 01 Dec 2026 12:52:08 GMT",
+                                                                                                   "ETag":  "\"b72e03c312ac55cbf1eb2c2597b707e7\"",
+                                                                                                   "Server":  "AmazonS3",
+                                                                                                   "Via":  "1.1 eb38a57cf10af82896458c1cb0970702.cloudfront.net (CloudFront)",
+                                                                                                   "Content-Length":  "88",
+                                                                                                   "Content-Type":  "application/zip",
+                                                                                                   "Last-Modified":  "Sat, 08 Feb 2025 12:19:52 GMT"
+                                                                                               }
+                                                                               },
+                                                         "publisher_checksum_text":  "3a3eb1b723d944deb4dbef5ae361bbe39340a17fe987fe22e397ef03dca268d2  BTCUSDT-1d-2025-01.zip",
+                                                         "publisher_hash":  "3a3eb1b723d944deb4dbef5ae361bbe39340a17fe987fe22e397ef03dca268d2",
+                                                         "checksum_match":  true,
+                                                         "content":  {
+                                                                         "member":  "BTCUSDT-1d-2025-01.csv",
+                                                                         "header":  null,
+                                                                         "rows":  31,
+                                                                         "first_data":  "1735689600000000,93576.00000000,95151.15000000,92888.00000000,94591.79000000,10373.32613000,1735775999999999,975444194.13799830,1516556,5347.73648000,502914035.64059070,0",
+                                                                         "last_data":  "1738281600000000,104722.94000000,106012.00000000,101560.00000000,102429.56000000,21983.18193000,1738367999999999,2282174002.19521760,4331904,10697.39968000,1111485874.12928450,0"
+                                                                     }
+                                                     }
+                                                 ]
+                                   },
+                  "binance_futures":  {
+                                          "evidence_vector":  "execution=LOCAL_REPRODUCED_WITH_MANIFEST | docs=VERIFIED | coverage=FIVE_FILE_SAMPLE | PIT=UNPROVEN | license=DOC_ONLY",
+                                          "documentation_urls":  [
+                                                                     "https://github.com/binance/binance-public-data/",
+                                                                     "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md"
+                                                                 ],
+                                          "files":  [
+                                                        {
+                                                            "name":  "BTCUSDT-fundingRate-2025-01",
+                                                            "download":  {
+                                                                             "url":  "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-01.zip",
+                                                                             "retrieved_started_utc":  "2026-12-01T12:52:09.7874185Z",
+                                                                             "retrieved_completed_utc":  "2026-12-01T12:52:10.2362246Z",
+                                                                             "http_status":  200,
+                                                                             "bytes":  825,
+                                                                             "sha256":  "df725010d55458866eb5a47e9ee708c6796c9d7e77b14c38342cea11f381815e",
+                                                                             "headers":  {
+                                                                                             "Connection":  "keep-alive",
+                                                                                             "x-amz-server-side-encryption":  "AES256",
+                                                                                             "X-Cache":  "Miss from cloudfront",
+                                                                                             "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                             "X-Amz-Cf-Id":  "l5GZ2-H9rAZ5s98zXOCRTRUwSy-gLcFYoil2PJM1NGgtOgtkWUjiUg==",
+                                                                                             "Accept-Ranges":  "bytes",
+                                                                                             "Date":  "Tue, 01 Dec 2026 12:52:09 GMT",
+                                                                                             "ETag":  "\"4fd4114380875c1ea8a32019977f951a\"",
+                                                                                             "Server":  "AmazonS3",
+                                                                                             "Via":  "1.1 3856a1dbb9f9665c4341c8aac1769a86.cloudfront.net (CloudFront)",
+                                                                                             "Content-Length":  "825",
+                                                                                             "Content-Type":  "binary/octet-stream",
+                                                                                             "Last-Modified":  "Sun, 16 Feb 2025 12:52:38 GMT"
+                                                                                         }
+                                                                         },
+                                                            "checksum_download":  {
+                                                                                      "url":  "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-01.zip.CHECKSUM",
+                                                                                      "retrieved_started_utc":  "2026-12-01T12:52:10.2397374Z",
+                                                                                      "retrieved_completed_utc":  "2026-12-01T12:52:11.8966193Z",
+                                                                                      "http_status":  200,
+                                                                                      "bytes":  98,
+                                                                                      "sha256":  "c22e5703d426e3c3dbb2352109a6912c4ee41f0f7026c201202e5939f784c246",
+                                                                                      "headers":  {
+                                                                                                      "Connection":  "keep-alive",
+                                                                                                      "x-amz-server-side-encryption":  "AES256",
+                                                                                                      "X-Cache":  "Miss from cloudfront",
+                                                                                                      "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                                      "X-Amz-Cf-Id":  "YScNs_bDxrtp08N0IPVc07rurqDSv63hFBqf2U8UyxXXSTA5sEn28g==",
+                                                                                                      "Accept-Ranges":  "bytes",
+                                                                                                      "Date":  "Tue, 01 Dec 2026 12:52:10 GMT",
+                                                                                                      "ETag":  "\"dd0673e96e87e078a6541a9064b06800\"",
+                                                                                                      "Server":  "AmazonS3",
+                                                                                                      "Via":  "1.1 3856a1dbb9f9665c4341c8aac1769a86.cloudfront.net (CloudFront)",
+                                                                                                      "Content-Length":  "98",
+                                                                                                      "Content-Type":  "binary/octet-stream",
+                                                                                                      "Last-Modified":  "Sun, 16 Feb 2025 12:52:38 GMT"
+                                                                                                  }
+                                                                                  },
+                                                            "publisher_checksum_text":  "df725010d55458866eb5a47e9ee708c6796c9d7e77b14c38342cea11f381815e  BTCUSDT-fundingRate-2025-01.zip",
+                                                            "publisher_hash":  "df725010d55458866eb5a47e9ee708c6796c9d7e77b14c38342cea11f381815e",
+                                                            "checksum_match":  true,
+                                                            "content":  {
+                                                                            "member":  "BTCUSDT-fundingRate-2025-01.csv",
+                                                                            "header":  "calc_time,funding_interval_hours,last_funding_rate",
+                                                                            "rows":  93,
+                                                                            "first_data":  "1735689600015,8,0.00010000",
+                                                                            "last_data":  "1738339200000,8,0.00010000"
+                                                                        }
+                                                        },
+                                                        {
+                                                            "name":  "BTCUSDT-markPrice-1d-2025-01",
+                                                            "download":  {
+                                                                             "url":  "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1d/BTCUSDT-1d-2025-01.zip",
+                                                                             "retrieved_started_utc":  "2026-12-01T12:52:11.9106408Z",
+                                                                             "retrieved_completed_utc":  "2026-12-01T12:52:13.8884934Z",
+                                                                             "http_status":  200,
+                                                                             "bytes":  1307,
+                                                                             "sha256":  "7af56f18af094cd4938267aa12c117e40be52e8d396e8a5cda7e3adf6c6b7556",
+                                                                             "headers":  {
+                                                                                             "Connection":  "keep-alive",
+                                                                                             "x-amz-server-side-encryption":  "AES256",
+                                                                                             "X-Cache":  "Miss from cloudfront",
+                                                                                             "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                             "X-Amz-Cf-Id":  "Cehgt8EOSyKBoyilSph9lC41ciHuWxA0P4JpfRVMvRnHyEqbMs-mrg==",
+                                                                                             "Accept-Ranges":  "bytes",
+                                                                                             "Date":  "Tue, 01 Dec 2026 12:52:12 GMT",
+                                                                                             "ETag":  "\"3b15788dc22f6dc1777cfd9da37b4d71\"",
+                                                                                             "Server":  "AmazonS3",
+                                                                                             "Via":  "1.1 2f22f693b376287cbeeca63787bdca22.cloudfront.net (CloudFront)",
+                                                                                             "Content-Length":  "1307",
+                                                                                             "Content-Type":  "binary/octet-stream",
+                                                                                             "Last-Modified":  "Mon, 17 Feb 2025 13:30:28 GMT"
+                                                                                         }
+                                                                         },
+                                                            "checksum_download":  {
+                                                                                      "url":  "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1d/BTCUSDT-1d-2025-01.zip.CHECKSUM",
+                                                                                      "retrieved_started_utc":  "2026-12-01T12:52:13.9032724Z",
+                                                                                      "retrieved_completed_utc":  "2026-12-01T12:52:14.8578172Z",
+                                                                                      "http_status":  200,
+                                                                                      "bytes":  89,
+                                                                                      "sha256":  "b1d8c55301e75f5cf4bd9bbf29e0ca8193901589ecdb5ab04f9f8429a52e2c63",
+                                                                                      "headers":  {
+                                                                                                      "Connection":  "keep-alive",
+                                                                                                      "x-amz-server-side-encryption":  "AES256",
+                                                                                                      "X-Cache":  "Miss from cloudfront",
+                                                                                                      "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                                      "X-Amz-Cf-Id":  "8ageQyHVBp21qAH4U6amLO9XhVLwCnX3oka2tIUpT-jAgBt2Z1zeYg==",
+                                                                                                      "Accept-Ranges":  "bytes",
+                                                                                                      "Date":  "Tue, 01 Dec 2026 12:52:13 GMT",
+                                                                                                      "ETag":  "\"1a38ad9fec0b449a1eec3f79fc657a72\"",
+                                                                                                      "Server":  "AmazonS3",
+                                                                                                      "Via":  "1.1 a5e35f69230117219c20bfd5440b9464.cloudfront.net (CloudFront)",
+                                                                                                      "Content-Length":  "89",
+                                                                                                      "Content-Type":  "binary/octet-stream",
+                                                                                                      "Last-Modified":  "Mon, 17 Feb 2025 13:30:28 GMT"
+                                                                                                  }
+                                                                                  },
+                                                            "publisher_checksum_text":  "7af56f18af094cd4938267aa12c117e40be52e8d396e8a5cda7e3adf6c6b7556  BTCUSDT-1d-2025-01.zip",
+                                                            "publisher_hash":  "7af56f18af094cd4938267aa12c117e40be52e8d396e8a5cda7e3adf6c6b7556",
+                                                            "checksum_match":  true,
+                                                            "content":  {
+                                                                            "member":  "BTCUSDT-1d-2025-01.csv",
+                                                                            "header":  "open_time,open,high,low,close,volume,close_time,quote_volume,count,taker_buy_volume,taker_buy_quote_volume,ignore",
+                                                                            "rows":  31,
+                                                                            "first_data":  "1735689600000,93549.66175177,95147.32489759,92911,94581,0,1735775999999,0,86400,0,0,0",
+                                                                            "last_data":  "1738281600000,104677,105991.38153374,101531.74745926,102379.80000000,0,1738367999999,0,86400,0,0,0"
+                                                                        }
+                                                        },
+                                                        {
+                                                            "name":  "BTCUSDT-indexPrice-1d-2025-01",
+                                                            "download":  {
+                                                                             "url":  "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1d/BTCUSDT-1d-2025-01.zip",
+                                                                             "retrieved_started_utc":  "2026-12-01T12:52:14.8674920Z",
+                                                                             "retrieved_completed_utc":  "2026-12-01T12:52:15.2696612Z",
+                                                                             "http_status":  200,
+                                                                             "bytes":  1413,
+                                                                             "sha256":  "c87a9b42e300951899a57e72eade094c130fad3d71bd95e255605c423b562ed3",
+                                                                             "headers":  {
+                                                                                             "Connection":  "keep-alive",
+                                                                                             "x-amz-server-side-encryption":  "AES256",
+                                                                                             "X-Cache":  "Miss from cloudfront",
+                                                                                             "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                             "X-Amz-Cf-Id":  "5IpZw0wyYaAHTxKRpatSWPc4d2hyHNr9QCE4X-sjN0Ef4GAzPRHtkA==",
+                                                                                             "Accept-Ranges":  "bytes",
+                                                                                             "Date":  "Tue, 01 Dec 2026 12:52:14 GMT",
+                                                                                             "ETag":  "\"1a07f9811bf6c3d4900ba823407aa1b7\"",
+                                                                                             "Server":  "AmazonS3",
+                                                                                             "Via":  "1.1 0193add7c77304dd76a64a58fa182cda.cloudfront.net (CloudFront)",
+                                                                                             "Content-Length":  "1413",
+                                                                                             "Content-Type":  "binary/octet-stream",
+                                                                                             "Last-Modified":  "Mon, 17 Feb 2025 13:39:58 GMT"
+                                                                                         }
+                                                                         },
+                                                            "checksum_download":  {
+                                                                                      "url":  "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1d/BTCUSDT-1d-2025-01.zip.CHECKSUM",
+                                                                                      "retrieved_started_utc":  "2026-12-01T12:52:15.2726638Z",
+                                                                                      "retrieved_completed_utc":  "2026-12-01T12:52:15.6772898Z",
+                                                                                      "http_status":  200,
+                                                                                      "bytes":  89,
+                                                                                      "sha256":  "71c8c76a8468cde042f3d71d571b3d191b3ebf174f3dbe2b9bdafa0d3a353263",
+                                                                                      "headers":  {
+                                                                                                      "Connection":  "keep-alive",
+                                                                                                      "x-amz-server-side-encryption":  "AES256",
+                                                                                                      "X-Cache":  "Miss from cloudfront",
+                                                                                                      "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                                      "X-Amz-Cf-Id":  "A18AA6wZfYGkkjjRGr42iJLVlKsf3_qZtyMGRvn5DVPOhHXVftQkEw==",
+                                                                                                      "Accept-Ranges":  "bytes",
+                                                                                                      "Date":  "Tue, 01 Dec 2026 12:52:14 GMT",
+                                                                                                      "ETag":  "\"1914bf5f78aa9401011d36cf1907f1f1\"",
+                                                                                                      "Server":  "AmazonS3",
+                                                                                                      "Via":  "1.1 1e33484e4b6de268f66ad525d3987a5c.cloudfront.net (CloudFront)",
+                                                                                                      "Content-Length":  "89",
+                                                                                                      "Content-Type":  "binary/octet-stream",
+                                                                                                      "Last-Modified":  "Mon, 17 Feb 2025 13:39:58 GMT"
+                                                                                                  }
+                                                                                  },
+                                                            "publisher_checksum_text":  "c87a9b42e300951899a57e72eade094c130fad3d71bd95e255605c423b562ed3  BTCUSDT-1d-2025-01.zip",
+                                                            "publisher_hash":  "c87a9b42e300951899a57e72eade094c130fad3d71bd95e255605c423b562ed3",
+                                                            "checksum_match":  true,
+                                                            "content":  {
+                                                                            "member":  "BTCUSDT-1d-2025-01.csv",
+                                                                            "header":  "open_time,open,high,low,close,volume,close_time,quote_volume,count,taker_buy_volume,taker_buy_quote_volume,ignore",
+                                                                            "rows":  31,
+                                                                            "first_data":  "1735689600000,93576.02234043,95150.16063830,92922.68893617,94590.20702128,0,1735775999999,0,86400,0,0,0",
+                                                                            "last_data":  "1738281600000,104722.23822222,105991.33422222,101575.68155556,102426.14777778,0,1738367999999,0,86400,0,0,0"
+                                                                        }
+                                                        },
+                                                        {
+                                                            "name":  "BTCUSD_250328-kline-1d-2025-01",
+                                                            "download":  {
+                                                                             "url":  "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250328/1d/BTCUSD_250328-1d-2025-01.zip",
+                                                                             "retrieved_started_utc":  "2026-12-01T12:52:15.6878078Z",
+                                                                             "retrieved_completed_utc":  "2026-12-01T12:52:16.1200986Z",
+                                                                             "http_status":  200,
+                                                                             "bytes":  1884,
+                                                                             "sha256":  "d8698321f2be162266d3795a74e162f27672fc2701955d228bb6d052127a0236",
+                                                                             "headers":  {
+                                                                                             "Connection":  "keep-alive",
+                                                                                             "x-amz-server-side-encryption":  "AES256",
+                                                                                             "X-Cache":  "Miss from cloudfront",
+                                                                                             "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                             "X-Amz-Cf-Id":  "jm8boEoynub3eXjNAf-LB2Hzd43y0PK1HLSR9s78X9FMONZSn8Ywhw==",
+                                                                                             "Accept-Ranges":  "bytes",
+                                                                                             "Date":  "Tue, 01 Dec 2026 12:52:14 GMT",
+                                                                                             "ETag":  "\"3dc9b13ec90bd13c47355a52924df7a4\"",
+                                                                                             "Server":  "AmazonS3",
+                                                                                             "Via":  "1.1 1e33484e4b6de268f66ad525d3987a5c.cloudfront.net (CloudFront)",
+                                                                                             "Content-Length":  "1884",
+                                                                                             "Content-Type":  "binary/octet-stream",
+                                                                                             "Last-Modified":  "Mon, 17 Feb 2025 12:36:53 GMT"
+                                                                                         }
+                                                                         },
+                                                            "checksum_download":  {
+                                                                                      "url":  "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250328/1d/BTCUSD_250328-1d-2025-01.zip.CHECKSUM",
+                                                                                      "retrieved_started_utc":  "2026-12-01T12:52:16.1326224Z",
+                                                                                      "retrieved_completed_utc":  "2026-12-01T12:52:16.3487819Z",
+                                                                                      "http_status":  200,
+                                                                                      "bytes":  95,
+                                                                                      "sha256":  "a01f744fb3cd8eab8e2e34cf817feec95ccf8501e9583238a73fa55f983f94d4",
+                                                                                      "headers":  {
+                                                                                                      "Connection":  "keep-alive",
+                                                                                                      "x-amz-server-side-encryption":  "AES256",
+                                                                                                      "X-Cache":  "Miss from cloudfront",
+                                                                                                      "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                                      "X-Amz-Cf-Id":  "fORQYVU2PbjpJbfGOdeyZTV1jcR3N_9ZJd8mF1GnETYGWplJsCXL2A==",
+                                                                                                      "Accept-Ranges":  "bytes",
+                                                                                                      "Date":  "Tue, 01 Dec 2026 12:52:15 GMT",
+                                                                                                      "ETag":  "\"26d279c34a72d19faeb0637973496ee7\"",
+                                                                                                      "Server":  "AmazonS3",
+                                                                                                      "Via":  "1.1 2d0b666ffb58adacd21e0fda2d92f594.cloudfront.net (CloudFront)",
+                                                                                                      "Content-Length":  "95",
+                                                                                                      "Content-Type":  "binary/octet-stream",
+                                                                                                      "Last-Modified":  "Mon, 17 Feb 2025 12:36:53 GMT"
+                                                                                                  }
+                                                                                  },
+                                                            "publisher_checksum_text":  "d8698321f2be162266d3795a74e162f27672fc2701955d228bb6d052127a0236  BTCUSD_250328-1d-2025-01.zip",
+                                                            "publisher_hash":  "d8698321f2be162266d3795a74e162f27672fc2701955d228bb6d052127a0236",
+                                                            "checksum_match":  true,
+                                                            "content":  {
+                                                                            "member":  "BTCUSD_250328-1d-2025-01.csv",
+                                                                            "header":  "open_time,open,high,low,close,volume,close_time,quote_volume,count,taker_buy_volume,taker_buy_quote_volume,ignore",
+                                                                            "rows":  31,
+                                                                            "first_data":  "1735689600000,96738.1,98465.4,96052.9,97904.2,206908,1735775999999,213.26098501,9672,103678,106.83553039,0",
+                                                                            "last_data":  "1738281600000,106308.0,107766.3,103241.0,104139.0,903117,1738367999999,855.57351839,31052,339978,321.69565669,0"
+                                                                        }
+                                                        },
+                                                        {
+                                                            "name":  "BTCUSDT-metrics-2025-01-01",
+                                                            "download":  {
+                                                                             "url":  "https://data.binance.vision/data/futures/um/daily/metrics/BTCUSDT/BTCUSDT-metrics-2025-01-01.zip",
+                                                                             "retrieved_started_utc":  "2026-12-01T12:52:16.3548828Z",
+                                                                             "retrieved_completed_utc":  "2026-12-01T12:52:19.7854690Z",
+                                                                             "http_status":  200,
+                                                                             "bytes":  11478,
+                                                                             "sha256":  "3077a3f3cd3f100fa5822941d66d8e105d914694e347176a3bf2d3a6617567a8",
+                                                                             "headers":  {
+                                                                                             "Connection":  "keep-alive",
+                                                                                             "x-amz-server-side-encryption":  "AES256",
+                                                                                             "X-Cache":  "Miss from cloudfront",
+                                                                                             "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                             "X-Amz-Cf-Id":  "rpuvnA-Z1Tn-FVVDwQTvf5G-dEdIVmKk8U57LdKSbsMcIfFy_htQ8Q==",
+                                                                                             "Accept-Ranges":  "bytes",
+                                                                                             "Date":  "Tue, 01 Dec 2026 12:52:18 GMT",
+                                                                                             "ETag":  "\"73b576b20fda41c8eaa14abdcd381e54\"",
+                                                                                             "Server":  "AmazonS3",
+                                                                                             "Via":  "1.1 56fe76df17d517b5162582867106ce62.cloudfront.net (CloudFront)",
+                                                                                             "Content-Length":  "11478",
+                                                                                             "Content-Type":  "binary/octet-stream",
+                                                                                             "Last-Modified":  "Thu, 26 Nov 2026 03:19:00 GMT"
+                                                                                         }
+                                                                         },
+                                                            "checksum_download":  {
+                                                                                      "url":  "https://data.binance.vision/data/futures/um/daily/metrics/BTCUSDT/BTCUSDT-metrics-2025-01-01.zip.CHECKSUM",
+                                                                                      "retrieved_started_utc":  "2026-12-01T12:52:19.7976607Z",
+                                                                                      "retrieved_completed_utc":  "2026-12-01T12:52:20.2273654Z",
+                                                                                      "http_status":  200,
+                                                                                      "bytes":  97,
+                                                                                      "sha256":  "63f8bc5f9368d58ff1ed65897128b7c655ad3f265b221b463cdb24a9df2fa967",
+                                                                                      "headers":  {
+                                                                                                      "Connection":  "keep-alive",
+                                                                                                      "x-amz-server-side-encryption":  "AES256",
+                                                                                                      "X-Cache":  "Miss from cloudfront",
+                                                                                                      "X-Amz-Cf-Pop":  "SGN50-P4",
+                                                                                                      "X-Amz-Cf-Id":  "jqSpLyioB2waEbdTB-l2Ge8wasg3x96t3bqaQqrDHsBBM3siQYwIig==",
+                                                                                                      "Accept-Ranges":  "bytes",
+                                                                                                      "Date":  "Tue, 01 Dec 2026 12:52:19 GMT",
+                                                                                                      "ETag":  "\"e37114fab630a4e33bf530b889bcc688\"",
+                                                                                                      "Server":  "AmazonS3",
+                                                                                                      "Via":  "1.1 adf4b2e5d43749d16f0d673d7aab2728.cloudfront.net (CloudFront)",
+                                                                                                      "Content-Length":  "97",
+                                                                                                      "Content-Type":  "binary/octet-stream",
+                                                                                                      "Last-Modified":  "Thu, 26 Nov 2026 03:19:00 GMT"
+                                                                                                  }
+                                                                                  },
+                                                            "publisher_checksum_text":  "3077a3f3cd3f100fa5822941d66d8e105d914694e347176a3bf2d3a6617567a8  BTCUSDT-metrics-2025-01-01.zip",
+                                                            "publisher_hash":  "3077a3f3cd3f100fa5822941d66d8e105d914694e347176a3bf2d3a6617567a8",
+                                                            "checksum_match":  true,
+                                                            "content":  {
+                                                                            "member":  "BTCUSDT-metrics-2025-01-01.csv",
+                                                                            "header":  "create_time,symbol,sum_open_interest,sum_open_interest_value,count_toptrader_long_short_ratio,sum_toptrader_long_short_ratio,count_long_short_ratio,sum_taker_long_short_vol_ratio",
+                                                                            "rows":  288,
+                                                                            "first_data":  "2025-01-01 00:35:00,BTCUSDT,91327.1500000000000000,8572678650.7700000000000000,1.84441239,2.09919800,1.87250194,1.12646100",
+                                                                            "last_data":  "2025-01-01 00:00:00,BTCUSDT,91237.3470000000000000,8535222950.9788680000000000,1.81014938,2.11348500,1.82188174,1.16934000"
+                                                                        }
+                                                        }
+                                                    ],
+                                          "metrics_5m_invariant":  {
+                                                                       "expected_5m_rows_for_utc_day":  288,
+                                                                       "rows":  288,
+                                                                       "unique_timestamps":  288,
+                                                                       "first_sorted":  "2025-01-01T00:00:00.0000000",
+                                                                       "last_sorted":  "2025-01-01T23:55:00.0000000",
+                                                                       "non_5m_gap_count":  0,
+                                                                       "file_order_is_chronological":  false
+                                                                   }
+                                      },
+                  "tardis":  {
+                                 "evidence_vector":  "execution=LOCAL_REPRODUCED_WITH_MANIFEST | docs=VERIFIED | coverage=ONE_DAY_SAMPLE | PIT=CAPTURE_TIME_ONLY | license=DOC_ONLY",
+                                 "documentation_urls":  [
+                                                            "https://docs.tardis.dev/downloadable-csv-files/overview",
+                                                            "https://docs.tardis.dev/historical-data-details/binance"
+                                                        ],
+                                 "download":  {
+                                                  "url":  "https://datasets.tardis.dev/v1/binance/trades/2019/12/01/BTCUSDT.csv.gz",
+                                                  "retrieved_started_utc":  "2026-12-01T12:52:20.3069110Z",
+                                                  "retrieved_completed_utc":  "2026-12-01T12:52:26.2187354Z",
+                                                  "http_status":  200,
+                                                  "bytes":  6669039,
+                                                  "sha256":  "6a6a2bf2cb8a609f8f2ba4b264d6f3bb31dd3c8b39f93644a87f53e83202e258",
+                                                  "headers":  {
+                                                                  "x-amz-id-2":  "QlCDQMa8Qi7UzRNz+mjisZ6mah/by3gMFFpi1fF8BUUb7ARiW1mcSXAfvbt+gXy8NS9puoy5rWdC",
+                                                                  "x-amz-request-id":  "C23A02CC9E9B7737:A",
+                                                                  "x-wasabi-cm-reference-id":  "1796129540 A11-U19.prod1.ashburn 6790756627:65541221:4",
+                                                                  "Accept-Ranges":  "bytes",
+                                                                  "Cache-Control":  "public, max-age=155520000, immutable",
+                                                                  "Date":  "Tue, 01 Dec 2026 12:52:21 GMT",
+                                                                  "ETag":  "\"f7e5676fde021190b82756ec62074a89\"",
+                                                                  "Server":  "WasabiS3/8.1.394-2026-10-30-fdbea752db",
+                                                                  "Content-Length":  "6669039",
+                                                                  "Content-Type":  "text/csv",
+                                                                  "Last-Modified":  "Tue, 21 Apr 2020 13:49:57 GMT"
+                                                              }
+                                              },
+                                 "content":  {
+                                                 "header":  "exchange,symbol,timestamp,local_timestamp,id,side,price,amount",
+                                                 "rows":  420562,
+                                                 "first_data":  "binance,BTCUSDT,1575158403572000,1575158403820370,211646077,sell,7540.78,0.039741",
+                                                 "last_data":  "binance,BTCUSDT,1575244799868000,1575244799991952,212066638,buy,7390.89,0.311417",
+                                                 "non_monotonic_local_timestamp_count":  0,
+                                                 "interpretation":  "Ordering sanity check only; not a completeness test."
+                                             }
+                             },
+                  "defillama_stablecoins":  {
+                                                "evidence_vector":  "execution=LOCAL_REPRODUCED_WITH_MANIFEST | docs=VERIFIED | coverage=RESPONSE_DATE_GRID_ONLY | PIT=UNPROVEN | license=UNREVIEWED",
+                                                "documentation_urls":  [
+                                                                           "https://api-docs.defillama.com/"
+                                                                       ],
+                                                "downloads":  [
+                                                                  {
+                                                                      "url":  "https://stablecoins.llama.fi/stablecoins?includePrices=true",
+                                                                      "retrieved_started_utc":  "2026-12-01T12:52:28.1373841Z",
+                                                                      "retrieved_completed_utc":  "2026-12-01T12:52:29.1618913Z",
+                                                                      "http_status":  200,
+                                                                      "bytes":  591122,
+                                                                      "sha256":  "3cb43a5cf36265c95726dc1883ce84e1d0a4ba69f686f1199694f73d6cec5ebd",
+                                                                      "headers":  {
+                                                                                      "Transfer-Encoding":  "chunked",
+                                                                                      "Connection":  "keep-alive",
+                                                                                      "access-control-allow-methods":  "GET,PUT,POST,DELETE,OPTIONS",
+                                                                                      "access-control-allow-origin":  "*",
+                                                                                      "vary":  "Accept-Encoding",
+                                                                                      "Age":  "125",
+                                                                                      "cf-cache-status":  "HIT",
+                                                                                      "CF-RAY":  "a6323aa82fe0ff92-SIN",
+                                                                                      "Cache-Control":  "public, max-age=300",
+                                                                                      "Date":  "Tue, 01 Dec 2026 12:52:27 GMT",
+                                                                                      "ETag":  "W/\"6b0eb351-90512\"",
+                                                                                      "Server":  "cloudflare",
+                                                                                      "Content-Type":  "application/json; charset=utf-8",
+                                                                                      "Last-Modified":  "Tue, 01 Dec 2026 11:45:21 GMT"
+                                                                                  }
+                                                                  },
+                                                                  {
+                                                                      "url":  "https://stablecoins.llama.fi/stablecoinchains",
+                                                                      "retrieved_started_utc":  "2026-12-01T12:52:29.3497098Z",
+                                                                      "retrieved_completed_utc":  "2026-12-01T12:52:29.5823466Z",
+                                                                      "http_status":  200,
+                                                                      "bytes":  20702,
+                                                                      "sha256":  "661a96b9ce0f16726787893f925cce75cf229e2dc9e854ddee8ae6d2eeb51c75",
+                                                                      "headers":  {
+                                                                                      "Transfer-Encoding":  "chunked",
+                                                                                      "Connection":  "keep-alive",
+                                                                                      "access-control-allow-methods":  "GET,PUT,POST,DELETE,OPTIONS",
+                                                                                      "access-control-allow-origin":  "*",
+                                                                                      "vary":  "Accept-Encoding",
+                                                                                      "Age":  "115",
+                                                                                      "cf-cache-status":  "HIT",
+                                                                                      "CF-RAY":  "a6323aad2a895faf-SIN",
+                                                                                      "Cache-Control":  "public, max-age=300",
+                                                                                      "Date":  "Tue, 01 Dec 2026 12:52:28 GMT",
+                                                                                      "ETag":  "W/\"6b0eb31d-50de\"",
+                                                                                      "Server":  "cloudflare",
+                                                                                      "Content-Type":  "application/json; charset=utf-8",
+                                                                                      "Last-Modified":  "Tue, 01 Dec 2026 11:44:29 GMT"
+                                                                                  }
+                                                                  },
+                                                                  {
+                                                                      "url":  "https://stablecoins.llama.fi/stablecoincharts/all",
+                                                                      "retrieved_started_utc":  "2026-12-01T12:52:29.5980084Z",
+                                                                      "retrieved_completed_utc":  "2026-12-01T12:52:30.1678174Z",
+                                                                      "http_status":  200,
+                                                                      "bytes":  1378891,
+                                                                      "sha256":  "24b6ddaa1ac25e8c7b1385c0a465d783ec8138d27426f1764f7076dd71dec4bd",
+                                                                      "headers":  {
+                                                                                      "Transfer-Encoding":  "chunked",
+                                                                                      "Connection":  "keep-alive",
+                                                                                      "access-control-allow-methods":  "GET,PUT,POST,DELETE,OPTIONS",
+                                                                                      "access-control-allow-origin":  "*",
+                                                                                      "vary":  "Accept-Encoding",
+                                                                                      "Age":  "55",
+                                                                                      "cf-cache-status":  "HIT",
+                                                                                      "CF-RAY":  "a6323aaebe19b39e-SIN",
+                                                                                      "Cache-Control":  "public, max-age=300",
+                                                                                      "Date":  "Tue, 01 Dec 2026 12:52:28 GMT",
+                                                                                      "ETag":  "W/\"6b0eb326-150a4b\"",
+                                                                                      "Server":  "cloudflare",
+                                                                                      "Content-Type":  "application/json; charset=utf-8",
+                                                                                      "Last-Modified":  "Tue, 01 Dec 2026 11:44:38 GMT"
+                                                                                  }
+                                                                  },
+                                                                  {
+                                                                      "url":  "https://stablecoins.llama.fi/stablecoin/1",
+                                                                      "retrieved_started_utc":  "2026-12-01T12:52:30.4227136Z",
+                                                                      "retrieved_completed_utc":  "2026-12-01T12:52:34.3072342Z",
+                                                                      "http_status":  200,
+                                                                      "bytes":  22237697,
+                                                                      "sha256":  "228479db52d70ceebf0f6e3a9bf36371fd71b995bcd154cb0a92a1cc8ea574a9",
+                                                                      "headers":  {
+                                                                                      "Transfer-Encoding":  "chunked",
+                                                                                      "Connection":  "keep-alive",
+                                                                                      "access-control-allow-methods":  "GET,PUT,POST,DELETE,OPTIONS",
+                                                                                      "access-control-allow-origin":  "*",
+                                                                                      "vary":  "Accept-Encoding",
+                                                                                      "cf-cache-status":  "REVALIDATED",
+                                                                                      "CF-RAY":  "a6323ab3de9cfd83-SIN",
+                                                                                      "Cache-Control":  "public, max-age=300",
+                                                                                      "Date":  "Tue, 01 Dec 2026 12:52:30 GMT",
+                                                                                      "ETag":  "W/\"6b0eb31e-1535201\"",
+                                                                                      "Server":  "cloudflare",
+                                                                                      "Content-Type":  "application/json; charset=utf-8",
+                                                                                      "Last-Modified":  "Tue, 01 Dec 2026 11:44:30 GMT"
+                                                                                  }
+                                                                  }
+                                                              ],
+                                                "summary":  {
+                                                                "stablecoin_response_count":  470,
+                                                                "chain_response_count":  217,
+                                                                "global_chart_rows":  3290,
+                                                                "global_chart_first_date":  "2017-11-29",
+                                                                "global_chart_last_date":  "2026-12-01",
+                                                                "global_chart_non_daily_gap_count":  0,
+                                                                "tether_ethereum_rows":  3290,
+                                                                "interpretation":  "Response-shape and date-grid verification only; not underlying chain completeness."
+                                                            }
+                                            },
+                  "coinmetrics_community":  {
+                                                "evidence_vector":  "execution=LOCAL_REPRODUCED_WITH_MANIFEST | docs=VERIFIED | coverage=TWO_METRIC_SAMPLE | PIT=UNPROVEN | license=DOC_ONLY",
+                                                "documentation_urls":  [
+                                                                           "https://docs.coinmetrics.io/getting-started",
+                                                                           "https://docs.coinmetrics.io/network-data/network-data-overview/addresses"
+                                                                       ],
+                                                "downloads":  [
+                                                                  {
+                                                                      "url":  "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc\u0026metrics=AdrActCnt,TxCnt\u0026frequency=1d\u0026start_time=2015-01-01\u0026end_time=2015-01-10\u0026page_size=100",
+                                                                      "retrieved_started_utc":  "2026-12-01T12:52:42.5622331Z",
+                                                                      "retrieved_completed_utc":  "2026-12-01T12:52:43.5692095Z",
+                                                                      "http_status":  200,
+                                                                      "bytes":  943,
+                                                                      "sha256":  "8139afab4a322b4fe3cf9dcf7b428f18be711c1bcf6a67fe03d6200cf5ea6c2d",
+                                                                      "headers":  {
+                                                                                      "Transfer-Encoding":  "chunked",
+                                                                                      "Connection":  "keep-alive",
+                                                                                      "X-Content-Type-Options":  "nosniff",
+                                                                                      "access-control-allow-origin":  "*",
+                                                                                      "access-control-expose-headers":  "x-ratelimit-limit, x-ratelimit-remaining, x-ratelimit-reset, x-ratelimit-plan",
+                                                                                      "x-ratelimit-plan":  "download",
+                                                                                      "x-ratelimit-limit":  "6000, 6000;w=20;comment=\"sliding window\"",
+                                                                                      "x-ratelimit-remaining":  "5999",
+                                                                                      "x-ratelimit-reset":  "20",
+                                                                                      "Strict-Transport-Security":  "max-age=31536000; includeSubDomains",
+                                                                                      "Vary":  "Accept-Encoding",
+                                                                                      "cf-cache-status":  "DYNAMIC",
+                                                                                      "CF-RAY":  "a6323b00fa2e08e5-HKG",
+                                                                                      "alt-svc":  "h3=\":443\"; ma=86400",
+                                                                                      "Cache-Control":  "no-cache",
+                                                                                      "Date":  "Tue, 01 Dec 2026 12:52:42 GMT",
+                                                                                      "Server":  "cloudflare",
+                                                                                      "Content-Type":  "application/json",
+                                                                                      "Expires":  "Thu, 01 Jan 1970 00:00:00 GMT"
+                                                                                  }
+                                                                  },
+                                                                  {
+                                                                      "url":  "https://community-api.coinmetrics.io/v4/catalog-all/assets?assets=btc",
+                                                                      "retrieved_started_utc":  "2026-12-01T12:52:43.5822266Z",
+                                                                      "retrieved_completed_utc":  "2026-12-01T12:52:55.2988120Z",
+                                                                      "http_status":  200,
+                                                                      "bytes":  6301714,
+                                                                      "sha256":  "3c743fd102415e15eefb3d28023b55123d70bd6cd8ed905b57d079634702e2e3",
+                                                                      "headers":  {
+                                                                                      "Transfer-Encoding":  "chunked",
+                                                                                      "Connection":  "keep-alive",
+                                                                                      "X-Content-Type-Options":  "nosniff",
+                                                                                      "access-control-allow-origin":  "*",
+                                                                                      "access-control-expose-headers":  "x-ratelimit-limit, x-ratelimit-remaining, x-ratelimit-reset, x-ratelimit-plan",
+                                                                                      "x-ratelimit-plan":  "download",
+                                                                                      "x-ratelimit-limit":  "6000, 6000;w=20;comment=\"sliding window\"",
+                                                                                      "x-ratelimit-remaining":  "5999",
+                                                                                      "x-ratelimit-reset":  "20",
+                                                                                      "Strict-Transport-Security":  "max-age=31536000; includeSubDomains",
+                                                                                      "Vary":  "Accept-Encoding",
+                                                                                      "cf-cache-status":  "DYNAMIC",
+                                                                                      "CF-RAY":  "a6323b0609427231-HKG",
+                                                                                      "alt-svc":  "h3=\":443\"; ma=86400",
+                                                                                      "Cache-Control":  "no-cache",
+                                                                                      "Date":  "Tue, 01 Dec 2026 12:52:52 GMT",
+                                                                                      "Server":  "cloudflare",
+                                                                                      "Content-Type":  "application/json",
+                                                                                      "Expires":  "Thu, 01 Jan 1970 00:00:00 GMT"
+                                                                                  }
+                                                                  }
+                                                              ],
+                                                "summary":  {
+                                                                "sample_rows":  10,
+                                                                "sample_first":  {
+                                                                                     "asset":  "btc",
+                                                                                     "time":  "2015-01-01T00:00:00.000000000Z",
+                                                                                     "AdrActCnt":  "145765",
+                                                                                     "TxCnt":  "60177"
+                                                                                 },
+                                                                "sample_last":  {
+                                                                                    "asset":  "btc",
+                                                                                    "time":  "2015-01-10T00:00:00.000000000Z",
+                                                                                    "AdrActCnt":  "274443",
+                                                                                    "TxCnt":  "106342"
+                                                                                },
+                                                                "btc_catalog_entry_count":  1312,
+                                                                "selected_metric_entitlements":  [
+                                                                                                     {
+                                                                                                         "metric":  "AdrActCnt",
+                                                                                                         "frequency":  "1d",
+                                                                                                         "min_time":  "2009-01-03T00:00:00.000000000Z",
+                                                                                                         "max_time":  "2026-11-30T00:00:00.000000000Z",
+                                                                                                         "community":  true
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "metric":  "TxCnt",
+                                                                                                         "frequency":  "1d",
+                                                                                                         "min_time":  "2009-01-03T00:00:00.000000000Z",
+                                                                                                         "max_time":  "2026-11-30T00:00:00.000000000Z",
+                                                                                                         "community":  true
+                                                                                                     }
+                                                                                                 ],
+                                                                "interpretation":  "Catalog entry count is not a count of Community-entitled metrics."
+                                                            }
+                                            },
+                  "fred_alfred":  {
+                                      "evidence_vector":  "execution=LOCAL_REPRODUCED_WITH_MANIFEST | docs=VERIFIED | coverage=ONE_OBSERVATION_TWO_VINTAGES | PIT=DATE_LEVEL | license=SERIES_SPECIFIC",
+                                      "documentation_urls":  [
+                                                                 "https://fred.stlouisfed.org/docs/api/fred/realtime_period.html",
+                                                                 "https://fred.stlouisfed.org/docs/api/api_key.html",
+                                                                 "https://fred.stlouisfed.org/docs/api/terms_of_use.html"
+                                                             ],
+                                      "downloads":  [
+                                                        {
+                                                            "url":  "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=GDP\u0026cosd=2023-07-01\u0026coed=2023-07-01\u0026vintage_date=2023-10-26",
+                                                            "retrieved_started_utc":  "2026-12-01T12:52:55.7081042Z",
+                                                            "retrieved_completed_utc":  "2026-12-01T12:52:59.1151900Z",
+                                                            "http_status":  200,
+                                                            "bytes":  51,
+                                                            "sha256":  "4e05ac1710a6535cfa3291281d91dfa200178e17ba6160a9611af57f3c19c7fa",
+                                                            "headers_raw":  "HTTP/1.1 200 OK\r\nContent-Type: application/csv\r\nServer: Apache\r\ncontent-disposition: attachment; filename=\"GDP_20231026.csv\"\r\nLast-Modified: Thu, 26 Oct 2023 12:55:01 GMT\r\nContent-Length: 51\r\nCache-Control: public, max-age=600\r\nExpires: Tue, 01 Dec 2026 13:02:57 GMT\r\nDate: Tue, 01 Dec 2026 12:52:57 GMT\r\nConnection: keep-alive\r\nAlt-Svc: h3=\":443\"; ma=93600\r\nStrict-Transport-Security: max-age=86400\r\nX-location: cfs\r\nSet-Cookie: _abck=081F612298353167289700DB90C14990~-1~YAAQXh4SAq8b49OhAQAAoFuqMRFs/+1OrMpfSug4uLgxLR8TT6cx9phS1rsGYStKIIu8hkq7TDcn6H8imiiOjVqS1kBr0h+Zm//qvVsC2b85N7HgcUChvv7YJ57R60NbWHXPMSrHbrtdzlTsP+UYU+eCzwl3nG0DCnN0fYoXKnZWxgQkdpui/XISRiQZ6bSYAMsIXZB8WBJK4Rn50Ewg7ZwM14PO6vJVqOFZqpAcy0jdYyRYkD+37n/twqBA04XM2EnbvBGXGZXI+sg9YNPwL3Px+ITEDt7HLLr1kzEXNU1qlFjMZGzVpJX8/PWEgFfxTLGC47hUKLzjrYVfQroPra7bEaAMUloaCsxjjV3YwdDCP//udUARwMKNfxU8i5hYvnyEX5QVNABlvLmgPL1f3NAo1SkyqRlBtwVg4qiEI0TwLxkF6wN2uU+l4j3MHPHLe/C9NqPAO/+q~-1~-1~-1~-1~-1; Domain=.stlouisfed.org; Path=/; Expires=Wed, 01 Dec 2027 12:52:57 GMT; Max-Age=31536000; Secure\r\nSet-Cookie: bm_sz=92594B1EEC91DF1A77AE95DEED83AE9A~YAAQXh4SArAb49OhAQAAoFuqMQKQH9crCv6oxU51sv/oO/SILhUH+FjPazs3bTeuTul2d59ESfqCysD03NPS3N2X0K4WKFqhBll2ZeIIqvliTVOYEcr8ypzdpYKSFto17lLwZI4N6SKALxLoBYNvd8RUqYQ/ntcxxu81agi2Kz4lmmClE+7wsQIXaX9IH+pmm4YN2jIysM0CH9QUGzJVLJ9WDZFj/K1zvcoEToDG5tXbSjjagVDOt7YclPG0JXXR/FC6vWjC8kDi3lXigvNzcMeVFhfv/eogt196mgVmh32FlzAEarkG6muS4N9j2gryu8t0v2IZstVqRo0tkJTblmqyXMavkQ0dMRE3arjjAzFx~4471090~4277828; Domain=.stlouisfed.org; Path=/; Expires=Tue, 01 Dec 2026 16:52:57 GMT; Max-Age=14400"
+                                                        },
+                                                        {
+                                                            "url":  "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=GDP\u0026cosd=2023-07-01\u0026coed=2023-07-01\u0026vintage_date=2026-12-01",
+                                                            "retrieved_started_utc":  "2026-12-01T12:52:59.1324252Z",
+                                                            "retrieved_completed_utc":  "2026-12-01T12:53:01.3399911Z",
+                                                            "http_status":  200,
+                                                            "bytes":  51,
+                                                            "sha256":  "adc0a3837887b99feaaac958e6c62e58621d23079f11b304663f170589bfe849",
+                                                            "headers_raw":  "HTTP/1.1 200 OK\r\nContent-Type: application/csv\r\nServer: Apache\r\ncontent-disposition: attachment; filename=\"GDP_20261201.csv\"\r\nLast-Modified: Wed, 25 Nov 2026 13:57:17 GMT\r\nContent-Length: 51\r\nCache-Control: public, max-age=600\r\nExpires: Tue, 01 Dec 2026 13:02:59 GMT\r\nDate: Tue, 01 Dec 2026 12:52:59 GMT\r\nConnection: keep-alive\r\nAlt-Svc: h3=\":443\"; ma=93600\r\nStrict-Transport-Security: max-age=86400\r\nX-location: cfs\r\nSet-Cookie: _abck=97954967A6AAA2C6F8B08FEB43CF19BB~-1~YAAQXh4SAtYd49OhAQAAk2OqMRH0oTSTrj2Gd3KESdZ0uq1jJGQoqO99pdpFsuNS51nO3ioz0ssVAinMC0wLsW2lGqqJYrwWeYdAT7hmWmguVE590b+htJ2iXaCz9lax3Pgi4QHvggjCTyhBBcsYw4u2AWHngggPO8ULs6Ta3WTdkBn6yBOc6h7p5k3A0EM8otilZqyqudR1c5Bpnwm9kw1r4OTp6cQrRuLE0gesh9w6s1UoDBbn+dTs+ZGTxgChdzn/Fk/fM1MIgBo3nbmm07XCJpcPhXeg221+lJ0NyvPem+swjLU6FhimyfRdqJL/bnhgbuyyqDEwfnvzugYRNt1kYwQwzQ2ZHBKUD++KRArE1ruWA6HYMGIlM+rwW8Cchxug+1ccMjYGXIEzPzSZ9CnP2u3nw6X+Y/EaNETJ+Tyyr4Hg4IpB8FRWx3dOiU8Oq2yhanbYHx82~-1~-1~-1~-1~-1; Domain=.stlouisfed.org; Path=/; Expires=Wed, 01 Dec 2027 12:52:59 GMT; Max-Age=31536000; Secure\r\nSet-Cookie: bm_sz=AE11D3367BEF0A51F98C67361BFBF79B~YAAQXh4SAtcd49OhAQAAk2OqMQIGm3ps1avyMT8TCk7L8fdYqna+GjxwhU7OgdFs4FQ5votlujHae0StaCjmQbGY/IKmQer2E+hEBxIAQEIuauRpZAyiDZjX7ir+dMc62+GVED+xzMIcQfKnBUzDXd2HU+7O1FXVbwG4wYqlPNwZRKKxdNn83/G9W3kjJhijFobvlmAAn3yLVMxJi8Xv3OTMMaXBceHLhyulrkkAcJZZcCBqKzLCvQ9jJNiWmPb/+nsb5YlBnBby0HjuiMErglgGJ82NfEu1jv4wNNTOOCTwUmnyrjyFE5wKGCU+N2WDWdrPGImxo98QUNowL+uRsyQau7Bc7lxlFpdv1Re3zBju~4602169~3224629; Domain=.stlouisfed.org; Path=/; Expires=Tue, 01 Dec 2026 16:52:59 GMT; Max-Age=14400"
+                                                        }
+                                                    ],
+                                      "summary":  {
+                                                      "observation_date":  "2023-07-01",
+                                                      "vintage_2023_10_26_value":  "27623.543",
+                                                      "vintage_2026_12_01_value":  "28064.032",
+                                                      "interpretation":  "Revision evidence. Bias follows only for use cases requiring ex-ante information."
+                                                  }
+                                  },
+                  "wikimedia_pageviews":  {
+                                              "evidence_vector":  "execution=LOCAL_REPRODUCED_WITH_MANIFEST | docs=VERIFIED | coverage=TWO_DATE_WINDOWS_ONE_TITLE | PIT=API_HISTORY_ONLY | license=DOC_ONLY",
+                                              "documentation_urls":  [
+                                                                         "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/concepts/page-views.html",
+                                                                         "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/getting-started.html"
+                                                                     ],
+                                              "requests":  [
+                                                               {
+                                                                   "name":  "bitcoin-user-2015",
+                                                                   "download":  {
+                                                                                    "url":  "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/user/Bitcoin/daily/2015070100/2015070300",
+                                                                                    "retrieved_started_utc":  "2026-12-01T12:53:01.3674815Z",
+                                                                                    "retrieved_completed_utc":  "2026-12-01T12:53:01.9192798Z",
+                                                                                    "http_status":  200,
+                                                                                    "bytes":  444,
+                                                                                    "sha256":  "91fd098bc037ccbab9a0a9cfb82de72514b5dffbb819cecbef188e859fb51b95",
+                                                                                    "headers":  {
+                                                                                                    "content-security-policy":  "default-src \u0027none\u0027; frame-ancestors \u0027none\u0027",
+                                                                                                    "access-control-allow-origin":  "*",
+                                                                                                    "access-control-allow-methods":  "GET,HEAD",
+                                                                                                    "access-control-allow-headers":  "accept, content-type, content-length, cache-control, accept-language, api-user-agent, if-match, if-modified-since, if-none-match, dnt, accept-encoding",
+                                                                                                    "access-control-expose-headers":  "etag",
+                                                                                                    "x-content-type-options":  "nosniff",
+                                                                                                    "x-frame-options":  "SAMEORIGIN",
+                                                                                                    "referrer-policy":  "origin-when-cross-origin",
+                                                                                                    "x-xss-protection":  "1; mode=block",
+                                                                                                    "age":  "0",
+                                                                                                    "x-cache":  "cp5017 miss, cp5017 miss",
+                                                                                                    "x-cache-status":  "miss",
+                                                                                                    "strict-transport-security":  "max-age=106384710; includeSubDomains; preload",
+                                                                                                    "report-to":  "{ \"group\": \"wm_nel\", \"max_age\": 604800, \"endpoints\": [{ \"url\": \"https://intake-logging.wikimedia.org/v1/events?stream=w3c.reportingapi.network_error\u0026schema_uri=/w3c/reportingapi/network_error/1.0.0\" }] }",
+                                                                                                    "nel":  "{ \"report_to\": \"wm_nel\", \"max_age\": 604800, \"failure_fraction\": 0.05, \"success_fraction\": 0.0}",
+                                                                                                    "Accept-Ranges":  "bytes",
+                                                                                                    "Cache-Control":  "max-age=14400, s-maxage=14400",
+                                                                                                    "Date":  "Tue, 01 Dec 2026 12:53:00 GMT",
+                                                                                                    "ETag":  "W/\"20-da39a3ee5e6b4b0d3255bfef95601890afd80709\"",
+                                                                                                    "Set-Cookie":  "WMF-Last-Access=01-Dec-2026;Path=/;HttpOnly;secure;Expires=Sat, 02 Jan 2027 12:00:00 GMT,WMF-Last-Access-Global=01-Dec-2026;Path=/;Domain=.wikimedia.org;HttpOnly;secure;Expires=Sat, 02 Jan 2027 12:00:00 GMT,GeoIP=VN:SG:Ho_Chi_Minh_City:10.82:106.63:v4; Path=/; secure; Domain=.wikimedia.org,NetworkProbeLimit=0.001;Path=/;Secure;SameSite=None;Max-Age=3600",
+                                                                                                    "Server":  "ATS/9.2.16",
+                                                                                                    "x-client-ip":  "117.5.142.99",
+                                                                                                    "x-request-id":  "fca663f8-9c83-4a1b-ad2b-ecedf487588b",
+                                                                                                    "x-analytics":  "",
+                                                                                                    "server-timing":  "cache;desc=\"miss\", host;desc=\"cp5017\",co_id;desc=\"48510BFCD3F9D43E9F0AEF2E7085E1CD2112C92A\"",
+                                                                                                    "Content-Length":  "444",
+                                                                                                    "Content-Type":  "application/json; charset=utf-8"
+                                                                                                }
+                                                                                },
+                                                                   "response_summary":  {
+                                                                                            "rows":  3,
+                                                                                            "items":  [
+                                                                                                          {
+                                                                                                              "project":  "en.wikipedia",
+                                                                                                              "article":  "Bitcoin",
+                                                                                                              "granularity":  "daily",
+                                                                                                              "timestamp":  "2015070100",
+                                                                                                              "access":  "all-access",
+                                                                                                              "agent":  "user",
+                                                                                                              "views":  12957
+                                                                                                          },
+                                                                                                          {
+                                                                                                              "project":  "en.wikipedia",
+                                                                                                              "article":  "Bitcoin",
+                                                                                                              "granularity":  "daily",
+                                                                                                              "timestamp":  "2015070200",
+                                                                                                              "access":  "all-access",
+                                                                                                              "agent":  "user",
+                                                                                                              "views":  9802
+                                                                                                          },
+                                                                                                          {
+                                                                                                              "project":  "en.wikipedia",
+                                                                                                              "article":  "Bitcoin",
+                                                                                                              "granularity":  "daily",
+                                                                                                              "timestamp":  "2015070300",
+                                                                                                              "access":  "all-access",
+                                                                                                              "agent":  "user",
+                                                                                                              "views":  8307
+                                                                                                          }
+                                                                                                      ]
+                                                                                        }
+                                                               },
+                                                               {
+                                                                   "name":  "bitcoin-user-2026",
+                                                                   "download":  {
+                                                                                    "url":  "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/user/Bitcoin/daily/2026110100/2026110300",
+                                                                                    "retrieved_started_utc":  "2026-12-01T12:53:01.9988824Z",
+                                                                                    "retrieved_completed_utc":  "2026-12-01T12:53:02.4144730Z",
+                                                                                    "http_status":  200,
+                                                                                    "bytes":  443,
+                                                                                    "sha256":  "cce5736874a73de39da165a7148eecdc89f821f444cf266203cc30bda77e81e9",
+                                                                                    "headers":  {
+                                                                                                    "content-security-policy":  "default-src \u0027none\u0027; frame-ancestors \u0027none\u0027",
+                                                                                                    "access-control-allow-origin":  "*",
+                                                                                                    "access-control-allow-methods":  "GET,HEAD",
+                                                                                                    "access-control-allow-headers":  "accept, content-type, content-length, cache-control, accept-language, api-user-agent, if-match, if-modified-since, if-none-match, dnt, accept-encoding",
+                                                                                                    "access-control-expose-headers":  "etag",
+                                                                                                    "x-content-type-options":  "nosniff",
+                                                                                                    "x-frame-options":  "SAMEORIGIN",
+                                                                                                    "referrer-policy":  "origin-when-cross-origin",
+                                                                                                    "x-xss-protection":  "1; mode=block",
+                                                                                                    "age":  "0",
+                                                                                                    "x-cache":  "cp5017 miss, cp5017 miss",
+                                                                                                    "x-cache-status":  "miss",
+                                                                                                    "strict-transport-security":  "max-age=106384710; includeSubDomains; preload",
+                                                                                                    "report-to":  "{ \"group\": \"wm_nel\", \"max_age\": 604800, \"endpoints\": [{ \"url\": \"https://intake-logging.wikimedia.org/v1/events?stream=w3c.reportingapi.network_error\u0026schema_uri=/w3c/reportingapi/network_error/1.0.0\" }] }",
+                                                                                                    "nel":  "{ \"report_to\": \"wm_nel\", \"max_age\": 604800, \"failure_fraction\": 0.05, \"success_fraction\": 0.0}",
+                                                                                                    "Accept-Ranges":  "bytes",
+                                                                                                    "Cache-Control":  "max-age=14400, s-maxage=14400",
+                                                                                                    "Date":  "Tue, 01 Dec 2026 12:53:01 GMT",
+                                                                                                    "ETag":  "W/\"20-da39a3ee5e6b4b0d3255bfef95601890afd80709\"",
+                                                                                                    "Set-Cookie":  "WMF-Last-Access=01-Dec-2026;Path=/;HttpOnly;secure;Expires=Sat, 02 Jan 2027 12:00:00 GMT,WMF-Last-Access-Global=01-Dec-2026;Path=/;Domain=.wikimedia.org;HttpOnly;secure;Expires=Sat, 02 Jan 2027 12:00:00 GMT,GeoIP=VN:SG:Ho_Chi_Minh_City:10.82:106.63:v4; Path=/; secure; Domain=.wikimedia.org,NetworkProbeLimit=0.001;Path=/;Secure;SameSite=None;Max-Age=3600",
+                                                                                                    "Server":  "ATS/9.2.16",
+                                                                                                    "x-client-ip":  "117.5.142.99",
+                                                                                                    "x-request-id":  "ea83abb4-6a3a-40ba-a538-ddd71c0ff745",
+                                                                                                    "x-analytics":  "",
+                                                                                                    "server-timing":  "cache;desc=\"miss\", host;desc=\"cp5017\",co_id;desc=\"FB4A0D8E7C6A744366ED4945A7BAA43631A81996\"",
+                                                                                                    "Content-Length":  "443",
+                                                                                                    "Content-Type":  "application/json; charset=utf-8"
+                                                                                                }
+                                                                                },
+                                                                   "response_summary":  {
+                                                                                            "rows":  3,
+                                                                                            "items":  [
+                                                                                                          {
+                                                                                                              "project":  "en.wikipedia",
+                                                                                                              "article":  "Bitcoin",
+                                                                                                              "granularity":  "daily",
+                                                                                                              "timestamp":  "2026110100",
+                                                                                                              "access":  "all-access",
+                                                                                                              "agent":  "user",
+                                                                                                              "views":  4107
+                                                                                                          },
+                                                                                                          {
+                                                                                                              "project":  "en.wikipedia",
+                                                                                                              "article":  "Bitcoin",
+                                                                                                              "granularity":  "daily",
+                                                                                                              "timestamp":  "2026110200",
+                                                                                                              "access":  "all-access",
+                                                                                                              "agent":  "user",
+                                                                                                              "views":  5206
+                                                                                                          },
+                                                                                                          {
+                                                                                                              "project":  "en.wikipedia",
+                                                                                                              "article":  "Bitcoin",
+                                                                                                              "granularity":  "daily",
+                                                                                                              "timestamp":  "2026110300",
+                                                                                                              "access":  "all-access",
+                                                                                                              "agent":  "user",
+                                                                                                              "views":  3751
+                                                                                                          }
+                                                                                                      ]
+                                                                                        }
+                                                               },
+                                                               {
+                                                                   "name":  "bitcoin-automated-2026",
+                                                                   "download":  {
+                                                                                    "url":  "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/automated/Bitcoin/daily/2026110100/2026110300",
+                                                                                    "retrieved_started_utc":  "2026-12-01T12:53:02.4240089Z",
+                                                                                    "retrieved_completed_utc":  "2026-12-01T12:53:02.8405352Z",
+                                                                                    "http_status":  200,
+                                                                                    "bytes":  458,
+                                                                                    "sha256":  "3a780e5d947d05e09de2c45287ca299025d57a5c85c355a11dfb307dde4d894b",
+                                                                                    "headers":  {
+                                                                                                    "content-security-policy":  "default-src \u0027none\u0027; frame-ancestors \u0027none\u0027",
+                                                                                                    "access-control-allow-origin":  "*",
+                                                                                                    "access-control-allow-methods":  "GET,HEAD",
+                                                                                                    "access-control-allow-headers":  "accept, content-type, content-length, cache-control, accept-language, api-user-agent, if-match, if-modified-since, if-none-match, dnt, accept-encoding",
+                                                                                                    "access-control-expose-headers":  "etag",
+                                                                                                    "x-content-type-options":  "nosniff",
+                                                                                                    "x-frame-options":  "SAMEORIGIN",
+                                                                                                    "referrer-policy":  "origin-when-cross-origin",
+                                                                                                    "x-xss-protection":  "1; mode=block",
+                                                                                                    "age":  "0",
+                                                                                                    "x-cache":  "cp5017 miss, cp5017 miss",
+                                                                                                    "x-cache-status":  "miss",
+                                                                                                    "strict-transport-security":  "max-age=106384710; includeSubDomains; preload",
+                                                                                                    "report-to":  "{ \"group\": \"wm_nel\", \"max_age\": 604800, \"endpoints\": [{ \"url\": \"https://intake-logging.wikimedia.org/v1/events?stream=w3c.reportingapi.network_error\u0026schema_uri=/w3c/reportingapi/network_error/1.0.0\" }] }",
+                                                                                                    "nel":  "{ \"report_to\": \"wm_nel\", \"max_age\": 604800, \"failure_fraction\": 0.05, \"success_fraction\": 0.0}",
+                                                                                                    "Accept-Ranges":  "bytes",
+                                                                                                    "Cache-Control":  "max-age=14400, s-maxage=14400",
+                                                                                                    "Date":  "Tue, 01 Dec 2026 12:53:01 GMT",
+                                                                                                    "ETag":  "W/\"20-da39a3ee5e6b4b0d3255bfef95601890afd80709\"",
+                                                                                                    "Set-Cookie":  "WMF-Last-Access=01-Dec-2026;Path=/;HttpOnly;secure;Expires=Sat, 02 Jan 2027 12:00:00 GMT,WMF-Last-Access-Global=01-Dec-2026;Path=/;Domain=.wikimedia.org;HttpOnly;secure;Expires=Sat, 02 Jan 2027 12:00:00 GMT,GeoIP=VN:SG:Ho_Chi_Minh_City:10.82:106.63:v4; Path=/; secure; Domain=.wikimedia.org,NetworkProbeLimit=0.001;Path=/;Secure;SameSite=None;Max-Age=3600",
+                                                                                                    "Server":  "ATS/9.2.16",
+                                                                                                    "x-client-ip":  "117.5.142.99",
+                                                                                                    "x-request-id":  "ddef1b8d-7d44-48e4-8332-9b445678ba1b",
+                                                                                                    "x-analytics":  "",
+                                                                                                    "server-timing":  "cache;desc=\"miss\", host;desc=\"cp5017\",co_id;desc=\"650C389462B39F31A086EF1630BDBDAC06A2D61F\"",
+                                                                                                    "Content-Length":  "458",
+                                                                                                    "Content-Type":  "application/json; charset=utf-8"
+                                                                                                }
+                                                                                },
+                                                                   "response_summary":  {
+                                                                                            "rows":  3,
+                                                                                            "items":  [
+                                                                                                          {
+                                                                                                              "project":  "en.wikipedia",
+                                                                                                              "article":  "Bitcoin",
+                                                                                                              "granularity":  "daily",
+                                                                                                              "timestamp":  "2026110100",
+                                                                                                              "access":  "all-access",
+                                                                                                              "agent":  "automated",
+                                                                                                              "views":  3140
+                                                                                                          },
+                                                                                                          {
+                                                                                                              "project":  "en.wikipedia",
+                                                                                                              "article":  "Bitcoin",
+                                                                                                              "granularity":  "daily",
+                                                                                                              "timestamp":  "2026110200",
+                                                                                                              "access":  "all-access",
+                                                                                                              "agent":  "automated",
+                                                                                                              "views":  6587
+                                                                                                          },
+                                                                                                          {
+                                                                                                              "project":  "en.wikipedia",
+                                                                                                              "article":  "Bitcoin",
+                                                                                                              "granularity":  "daily",
+                                                                                                              "timestamp":  "2026110300",
+                                                                                                              "access":  "all-access",
+                                                                                                              "agent":  "automated",
+                                                                                                              "views":  3261
+                                                                                                          }
+                                                                                                      ]
+                                                                                        }
+                                                               },
+                                                               {
+                                                                   "name":  "bitcoin-cryptocurrency-redirect-user-2026",
+                                                                   "download":  {
+                                                                                    "url":  "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/user/Bitcoin_(cryptocurrency)/daily/2026110100/2026110300",
+                                                                                    "retrieved_started_utc":  "2026-12-01T12:53:02.8500510Z",
+                                                                                    "retrieved_completed_utc":  "2026-12-01T12:53:03.2675735Z",
+                                                                                    "http_status":  200,
+                                                                                    "bytes":  327,
+                                                                                    "sha256":  "b7ad31932749254201b93eb2aafd5474626fba9cb8dd649ccad14ff00668fa56",
+                                                                                    "headers":  {
+                                                                                                    "content-security-policy":  "default-src \u0027none\u0027; frame-ancestors \u0027none\u0027",
+                                                                                                    "access-control-allow-origin":  "*",
+                                                                                                    "access-control-allow-methods":  "GET,HEAD",
+                                                                                                    "access-control-allow-headers":  "accept, content-type, content-length, cache-control, accept-language, api-user-agent, if-match, if-modified-since, if-none-match, dnt, accept-encoding",
+                                                                                                    "access-control-expose-headers":  "etag",
+                                                                                                    "x-content-type-options":  "nosniff",
+                                                                                                    "x-frame-options":  "SAMEORIGIN",
+                                                                                                    "referrer-policy":  "origin-when-cross-origin",
+                                                                                                    "x-xss-protection":  "1; mode=block",
+                                                                                                    "age":  "0",
+                                                                                                    "x-cache":  "cp5017 miss, cp5017 miss",
+                                                                                                    "x-cache-status":  "miss",
+                                                                                                    "strict-transport-security":  "max-age=106384710; includeSubDomains; preload",
+                                                                                                    "report-to":  "{ \"group\": \"wm_nel\", \"max_age\": 604800, \"endpoints\": [{ \"url\": \"https://intake-logging.wikimedia.org/v1/events?stream=w3c.reportingapi.network_error\u0026schema_uri=/w3c/reportingapi/network_error/1.0.0\" }] }",
+                                                                                                    "nel":  "{ \"report_to\": \"wm_nel\", \"max_age\": 604800, \"failure_fraction\": 0.05, \"success_fraction\": 0.0}",
+                                                                                                    "Accept-Ranges":  "bytes",
+                                                                                                    "Cache-Control":  "max-age=14400, s-maxage=14400",
+                                                                                                    "Date":  "Tue, 01 Dec 2026 12:53:02 GMT",
+                                                                                                    "ETag":  "W/\"20-da39a3ee5e6b4b0d3255bfef95601890afd80709\"",
+                                                                                                    "Set-Cookie":  "WMF-Last-Access=01-Dec-2026;Path=/;HttpOnly;secure;Expires=Sat, 02 Jan 2027 12:00:00 GMT,WMF-Last-Access-Global=01-Dec-2026;Path=/;Domain=.wikimedia.org;HttpOnly;secure;Expires=Sat, 02 Jan 2027 12:00:00 GMT,GeoIP=VN:SG:Ho_Chi_Minh_City:10.82:106.63:v4; Path=/; secure; Domain=.wikimedia.org,NetworkProbeLimit=0.001;Path=/;Secure;SameSite=None;Max-Age=3600",
+                                                                                                    "Server":  "ATS/9.2.16",
+                                                                                                    "x-client-ip":  "117.5.142.99",
+                                                                                                    "x-request-id":  "8ad8abaa-4abb-4661-8428-ae5f53db2695",
+                                                                                                    "x-analytics":  "",
+                                                                                                    "server-timing":  "cache;desc=\"miss\", host;desc=\"cp5017\",co_id;desc=\"4776797CA963FF92C03C4C48929CA01D194E5211\"",
+                                                                                                    "Content-Length":  "327",
+                                                                                                    "Content-Type":  "application/json; charset=utf-8"
+                                                                                                }
+                                                                                },
+                                                                   "response_summary":  {
+                                                                                            "rows":  2,
+                                                                                            "items":  [
+                                                                                                          {
+                                                                                                              "project":  "en.wikipedia",
+                                                                                                              "article":  "Bitcoin_(cryptocurrency)",
+                                                                                                              "granularity":  "daily",
+                                                                                                              "timestamp":  "2026110100",
+                                                                                                              "access":  "all-access",
+                                                                                                              "agent":  "user",
+                                                                                                              "views":  0
+                                                                                                          },
+                                                                                                          {
+                                                                                                              "project":  "en.wikipedia",
+                                                                                                              "article":  "Bitcoin_(cryptocurrency)",
+                                                                                                              "granularity":  "daily",
+                                                                                                              "timestamp":  "2026110300",
+                                                                                                              "access":  "all-access",
+                                                                                                              "agent":  "user",
+                                                                                                              "views":  0
+                                                                                                          }
+                                                                                                      ]
+                                                                                        }
+                                                               },
+                                                               {
+                                                                   "name":  "bitcoin-cryptocurrency-redirect-resolution",
+                                                                   "download":  {
+                                                                                    "url":  "https://en.wikipedia.org/w/api.php?action=query\u0026titles=Bitcoin%20(cryptocurrency)\u0026redirects=1\u0026format=json\u0026formatversion=2",
+                                                                                    "retrieved_started_utc":  "2026-12-01T12:53:03.2790918Z",
+                                                                                    "retrieved_completed_utc":  "2026-12-01T12:53:03.7606605Z",
+                                                                                    "http_status":  200,
+                                                                                    "bytes":  152,
+                                                                                    "sha256":  "6b5ce8df8f37a3736795062992ada9dd9e851bfbd62f5441607d7445e7ff1622",
+                                                                                    "headers":  {
+                                                                                                    "x-content-type-options":  "nosniff",
+                                                                                                    "x-experiment-enrollments":  "image-carousel-retest-v2=carousel-captions-only;",
+                                                                                                    "content-security-policy":  "default-src \u0027self\u0027; script-src \u0027none\u0027; object-src \u0027none\u0027",
+                                                                                                    "x-frame-options":  "DENY",
+                                                                                                    "age":  "0",
+                                                                                                    "x-cache":  "cp5017 miss, cp5017 pass",
+                                                                                                    "x-cache-status":  "pass",
+                                                                                                    "strict-transport-security":  "max-age=106384710; includeSubDomains; preload",
+                                                                                                    "report-to":  "{ \"group\": \"wm_nel\", \"max_age\": 604800, \"endpoints\": [{ \"url\": \"https://intake-logging.wikimedia.org/v1/events?stream=w3c.reportingapi.network_error\u0026schema_uri=/w3c/reportingapi/network_error/1.0.0\" }] }",
+                                                                                                    "nel":  "{ \"report_to\": \"wm_nel\", \"max_age\": 604800, \"failure_fraction\": 0.05, \"success_fraction\": 0.0}",
+                                                                                                    "Accept-Ranges":  "bytes",
+                                                                                                    "Cache-Control":  "must-revalidate, max-age=0, private",
+                                                                                                    "Date":  "Tue, 01 Dec 2026 12:53:02 GMT",
+                                                                                                    "Set-Cookie":  "WMF-Last-Access=01-Dec-2026;Path=/;HttpOnly;secure;Expires=Sat, 02 Jan 2027 12:00:00 GMT,WMF-Last-Access-Global=01-Dec-2026;Path=/;Domain=.wikipedia.org;HttpOnly;secure;Expires=Sat, 02 Jan 2027 12:00:00 GMT,GeoIP=VN:SG:Ho_Chi_Minh_City:10.82:106.63:v4; Path=/; secure; Domain=.wikipedia.org,NetworkProbeLimit=0.001;Path=/;Secure;SameSite=None;Max-Age=3600,WMF-Uniq=cmB_dSyFWklkIgGta9CWnAQpAAAAAFvdfHXu7h9tddAbDoQ2T1WMmbPEB9tKmlcv;Domain=.wikipedia.org;Path=/;HttpOnly;secure;SameSite=None;Expires=Wed, 01 Dec 2027 00:00:00 GMT",
+                                                                                                    "Server":  "mw-api-ext.eqiad.migration-549ccbf575-r97vf",
+                                                                                                    "x-client-ip":  "117.5.142.99",
+                                                                                                    "vary":  "Accept-Encoding,X-Subdomain,Treat-as-Untrusted,X-Forwarded-Proto,Cookie,Authorization,User-Agent",
+                                                                                                    "x-request-id":  "9950c5e0-9778-42a8-96b0-997bbf81b6c1",
+                                                                                                    "x-analytics":  "",
+                                                                                                    "server-timing":  "WMF-Uniq;desc=\"image-carousel-retest-v2=carousel-captions-only;\",co_id;desc=\"0EBDF8457630DFAE68603DFE4B6A8C73B94DCEF7\"",
+                                                                                                    "Content-Length":  "152",
+                                                                                                    "content-disposition":  "inline; filename=api-result.json",
+                                                                                                    "Content-Type":  "application/json; charset=utf-8"
+                                                                                                }
+                                                                                },
+                                                                   "response_summary":  {
+                                                                                            "batchcomplete":  true,
+                                                                                            "query":  {
+                                                                                                          "redirects":  [
+                                                                                                                            {
+                                                                                                                                "from":  "Bitcoin (cryptocurrency)",
+                                                                                                                                "to":  "Bitcoin"
+                                                                                                                            }
+                                                                                                                        ],
+                                                                                                          "pages":  [
+                                                                                                                        {
+                                                                                                                            "pageid":  28249265,
+                                                                                                                            "ns":  0,
+                                                                                                                            "title":  "Bitcoin"
+                                                                                                                        }
+                                                                                                                    ]
+                                                                                                      }
+                                                                                        }
+                                                               }
+                                                           ],
+                                              "interpretation":  "user means user-classified traffic, not proven human or investor attention."
+                                          },
+                  "cftc_tff":  {
+                                   "evidence_vector":  "execution=LOCAL_REPRODUCED_WITH_MANIFEST | docs=VERIFIED | coverage=FILE_DATE_RANGE_VERIFIED | PIT=REPORT_DATE_ONLY | license=PUBLIC_SOURCE_DOC_ONLY",
+                                   "documentation_urls":  [
+                                                              "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+                                                              "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+                                                              "https://www.cftc.gov/PressRoom/PressReleases/9316-26"
+                                                          ],
+                                   "download":  {
+                                                    "url":  "https://www.cftc.gov/files/dea/history/fut_fin_txt_2026.zip",
+                                                    "retrieved_started_utc":  "2026-12-01T12:53:03.7646637Z",
+                                                    "retrieved_completed_utc":  "2026-12-01T12:53:04.3310278Z",
+                                                    "http_status":  200,
+                                                    "bytes":  678579,
+                                                    "sha256":  "5f398744289c8f5755b55086433a604efc171c4b13bdd4261953dcc28c4f5729",
+                                                    "headers":  {
+                                                                    "Connection":  "keep-alive",
+                                                                    "x-request-id":  "v-e1249b7c-ecfc-11f1-934e-076aa2d5bf4d",
+                                                                    "x-ah-environment":  "prod",
+                                                                    "x-frame-options":  "SAMEORIGIN",
+                                                                    "Age":  "58954",
+                                                                    "x-cache":  "MISS",
+                                                                    "cf-cache-status":  "HIT",
+                                                                    "Server-Timing":  "cfCacheStatus;desc=\"HIT\",cfEdge;dur=12,cfOrigin;dur=0",
+                                                                    "Strict-Transport-Security":  "max-age=15552000; includeSubDomains",
+                                                                    "CF-RAY":  "a6323b85fbac0ee0-HKG",
+                                                                    "Accept-Ranges":  "bytes",
+                                                                    "Cache-Control":  "public, max-age=3600",
+                                                                    "Date":  "Tue, 01 Dec 2026 12:53:03 GMT",
+                                                                    "Set-Cookie":  "__cf_bm=3wglOAYUfzgJ2SLcBinK8zgpeIscJvtCwOyenCtDotg-1796129583.0356941-1.0.1.1-tDN61MdH8FcWjWhygmfWoXYjmG6cSjlEyj1.puWiamkY6.X.hBj3eof.DINQriNmCT71oO7RszixoYBT6djHsRVo5cA8P7yRnrI5dm6V1Yk.htj_J3tbBqHMfRwaxTeC; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=cftc.gov; Expires=Tue, 01 Dec 2026 13:23:03 GMT",
+                                                                    "Server":  "cloudflare",
+                                                                    "Via":  "varnish",
+                                                                    "Content-Length":  "678579",
+                                                                    "Content-Type":  "application/zip",
+                                                                    "Last-Modified":  "Mon, 30 Nov 2026 20:27:12 GMT"
+                                                                }
+                                                },
+                                   "summary":  {
+                                                   "report_family":  "Traders in Financial Futures - Futures Only",
+                                                   "rows":  4210,
+                                                   "distinct_report_dates":  47,
+                                                   "first_report_date":  "2026-01-06",
+                                                   "last_report_date":  "2026-11-24",
+                                                   "bitcoin_related_rows":  217,
+                                                   "bitcoin_market_count":  5,
+                                                   "bitcoin_by_market":  [
+                                                                             {
+                                                                                 "market":  "MICRO BITCOIN - CHICAGO MERCANTILE EXCHANGE",
+                                                                                 "rows":  47,
+                                                                                 "distinct_report_dates":  47,
+                                                                                 "first_report_date":  "2026-01-06",
+                                                                                 "last_report_date":  "2026-11-24",
+                                                                                 "report_types":  [
+                                                                                                      "FutOnly"
+                                                                                                  ]
+                                                                             },
+                                                                             {
+                                                                                 "market":  "Nano Bitcoin  - COINBASE DERIVATIVES, LLC",
+                                                                                 "rows":  47,
+                                                                                 "distinct_report_dates":  47,
+                                                                                 "first_report_date":  "2026-01-06",
+                                                                                 "last_report_date":  "2026-11-24",
+                                                                                 "report_types":  [
+                                                                                                      "FutOnly"
+                                                                                                  ]
+                                                                             },
+                                                                             {
+                                                                                 "market":  "NANO BITCOIN PERP STYLE - COINBASE DERIVATIVES, LLC",
+                                                                                 "rows":  47,
+                                                                                 "distinct_report_dates":  47,
+                                                                                 "first_report_date":  "2026-01-06",
+                                                                                 "last_report_date":  "2026-11-24",
+                                                                                 "report_types":  [
+                                                                                                      "FutOnly"
+                                                                                                  ]
+                                                                             },
+                                                                             {
+                                                                                 "market":  "BITCOIN CASH PERP STYLE - COINBASE DERIVATIVES, LLC",
+                                                                                 "rows":  29,
+                                                                                 "distinct_report_dates":  29,
+                                                                                 "first_report_date":  "2026-01-13",
+                                                                                 "last_report_date":  "2026-11-24",
+                                                                                 "report_types":  [
+                                                                                                      "FutOnly"
+                                                                                                  ]
+                                                                             },
+                                                                             {
+                                                                                 "market":  "BITCOIN - CHICAGO MERCANTILE EXCHANGE",
+                                                                                 "rows":  47,
+                                                                                 "distinct_report_dates":  47,
+                                                                                 "first_report_date":  "2026-01-06",
+                                                                                 "last_report_date":  "2026-11-24",
+                                                                                 "report_types":  [
+                                                                                                      "FutOnly"
+                                                                                                  ]
+                                                                             }
+                                                                         ],
+                                                   "verification_scope":  "FILE_DATE_RANGE_VERIFIED only; not market-universe completeness or release-time PIT."
+                                               }
+                               }
+              }
+}
