@@ -1,0 +1,614 @@
+{
+  "metadata": {
+    "generated_utc": "2026-12-02T06:08:45.041523+00:00",
+    "g0_contract": "G0_CONTRACT_v2.1a_FINAL_20261202.md",
+    "g0_contract_sha256": "bf131c0c07966120ab3fa6b92dbe5647f15797df7b9bbfda2bd4624ca32079bf",
+    "g0_freeze_commit": "f1ceda87e2adf29893b5845bc3d5d91167a1d942",
+    "g2_batch": "BATCH_2_R02_R03_R06",
+    "wf_val_window": "2024-01-01T00:00:00Z .. 2025-12-31T23:59:59Z (8 quarterly expanding folds)",
+    "burned_h1_2026_excluded": true,
+    "oi_causal_rule": "create_time <= T - 15m (locked conservative causal lag; ARCHIVE_NOT_NATIVE_VINTAGE)",
+    "economic_status": "NOT_EVALUATED",
+    "g4_lockbox_touched": false,
+    "live_trading_authorized": false
+  },
+  "experiment_counts": {
+    "R02_interaction_pairs": 6,
+    "R02_wf_models_evaluated": 12,
+    "R03_causal_regime_checks": 1,
+    "R06_fixed_late_fusion_targets": 2,
+    "R06_wf_models_evaluated": 6,
+    "total_batch2_wf_models": 18,
+    "total_batch2_primary_tests": 9
+  },
+  "R02_prespecified_interactions": {
+    "I1": {
+      "name": "Funding x dOI",
+      "g4_claim": null,
+      "overlap_note": "Partially overlaps I6; not independent discovery",
+      "horizon": "1d",
+      "target": "y_ret_1d",
+      "primary_metric": "MSE",
+      "wf_val_n": 728,
+      "hac_lag": 1,
+      "comparator_mse": 0.00062592,
+      "interaction_mse": 0.0006224,
+      "rel_mse_reduction_pct": 0.5617,
+      "dm_hac": {
+        "n": 728,
+        "mean_loss_reduction": 3.52e-06,
+        "dm_stat": 1.1534,
+        "p_one_sided": 0.12438,
+        "p_two_sided": 0.24875,
+        "hac_effect_d": 0.0427
+      },
+      "cw_diag": {
+        "cw_stat": 1.5419,
+        "cw_p_one_sided": 0.06155
+      },
+      "fold_inter_coefs": [
+        -0.002364,
+        -0.00302,
+        -0.002919,
+        -0.002758,
+        -0.002738,
+        -0.002589,
+        -0.002582,
+        -0.002571
+      ],
+      "mean_inter_coef": -0.002693,
+      "fold_lambdas_comp": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ],
+      "fold_lambdas_cand": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ]
+    },
+    "I2": {
+      "name": "Perp-Spot Basis x dOI",
+      "g4_claim": "C3",
+      "overlap_note": "None (fixed as G4 Claim C3)",
+      "horizon": "1d",
+      "target": "y_ret_1d",
+      "primary_metric": "MSE",
+      "wf_val_n": 728,
+      "hac_lag": 1,
+      "comparator_mse": 0.00062552,
+      "interaction_mse": 0.00062362,
+      "rel_mse_reduction_pct": 0.3037,
+      "dm_hac": {
+        "n": 728,
+        "mean_loss_reduction": 1.9e-06,
+        "dm_stat": 0.4904,
+        "p_one_sided": 0.31191,
+        "p_two_sided": 0.62382,
+        "hac_effect_d": 0.0182
+      },
+      "cw_diag": {
+        "cw_stat": 1.2638,
+        "cw_p_one_sided": 0.10316
+      },
+      "fold_inter_coefs": [
+        -0.002586,
+        -0.00292,
+        -0.002612,
+        -0.002459,
+        -0.002347,
+        -0.002154,
+        -0.002181,
+        -0.002161
+      ],
+      "mean_inter_coef": -0.002427,
+      "fold_lambdas_comp": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ],
+      "fold_lambdas_cand": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ]
+    },
+    "I3": {
+      "name": "dOI x Prior Price Return",
+      "g4_claim": null,
+      "overlap_note": "None",
+      "horizon": "1d",
+      "target": "y_ret_1d",
+      "primary_metric": "MSE",
+      "wf_val_n": 728,
+      "hac_lag": 1,
+      "comparator_mse": 0.00062489,
+      "interaction_mse": 0.00062895,
+      "rel_mse_reduction_pct": -0.6495,
+      "dm_hac": {
+        "n": 728,
+        "mean_loss_reduction": -4.06e-06,
+        "dm_stat": -2.0981,
+        "p_one_sided": 0.98205,
+        "p_two_sided": 0.03589,
+        "hac_effect_d": -0.0778
+      },
+      "cw_diag": {
+        "cw_stat": -1.749,
+        "cw_p_one_sided": 0.95985
+      },
+      "fold_inter_coefs": [
+        -0.002136,
+        -0.001872,
+        -0.001323,
+        -0.001062,
+        -0.000993,
+        -0.00098,
+        -0.000948,
+        -0.000901
+      ],
+      "mean_inter_coef": -0.001277,
+      "fold_lambdas_comp": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ],
+      "fold_lambdas_cand": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ]
+    },
+    "I4": {
+      "name": "Funding x Lagged RV",
+      "g4_claim": null,
+      "overlap_note": "None",
+      "horizon": "3d",
+      "target": "y_rv_3d",
+      "primary_metric": "QLIKE",
+      "wf_val_n": 726,
+      "hac_lag": 4,
+      "comparator_qlike": 0.209789,
+      "interaction_qlike": 0.20877,
+      "rel_qlike_reduction_pct": 0.4857,
+      "comparator_ln_rv_mse": 0.482299,
+      "interaction_ln_rv_mse": 0.478828,
+      "dm_hac": {
+        "n": 726,
+        "mean_loss_reduction": 0.00101898,
+        "dm_stat": 2.0048,
+        "p_one_sided": 0.02249,
+        "p_two_sided": 0.04498,
+        "hac_effect_d": 0.0744
+      },
+      "fold_inter_coefs": [
+        -0.006601,
+        -0.048917,
+        -0.049775,
+        -0.049139,
+        -0.05267,
+        -0.051919,
+        -0.055964,
+        -0.068095
+      ],
+      "mean_inter_coef": -0.047885,
+      "fold_lambdas_comp": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        0.1
+      ],
+      "fold_lambdas_cand": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        0.1
+      ]
+    },
+    "I5": {
+      "name": "Spot/Perp Vol Ratio x Basis",
+      "g4_claim": null,
+      "overlap_note": "None",
+      "horizon": "3d",
+      "target": "y_ret_3d",
+      "primary_metric": "MSE",
+      "wf_val_n": 726,
+      "hac_lag": 4,
+      "comparator_mse": 0.00174858,
+      "interaction_mse": 0.00175171,
+      "rel_mse_reduction_pct": -0.1791,
+      "dm_hac": {
+        "n": 726,
+        "mean_loss_reduction": -3.13e-06,
+        "dm_stat": -0.1842,
+        "p_one_sided": 0.57306,
+        "p_two_sided": 0.85387,
+        "hac_effect_d": -0.0068
+      },
+      "cw_diag": {
+        "cw_stat": 0.4988,
+        "cw_p_one_sided": 0.30896
+      },
+      "fold_inter_coefs": [
+        0.005214,
+        0.004469,
+        0.004766,
+        0.004836,
+        0.005803,
+        0.005371,
+        0.005133,
+        0.005034
+      ],
+      "mean_inter_coef": 0.005078,
+      "fold_lambdas_comp": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "fold_lambdas_cand": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ]
+    },
+    "I6": {
+      "name": "Funding Residual x dOI",
+      "g4_claim": null,
+      "overlap_note": "Partially overlaps I1; not independent discovery",
+      "horizon": "1d",
+      "target": "y_ret_1d",
+      "primary_metric": "MSE",
+      "wf_val_n": 728,
+      "hac_lag": 1,
+      "comparator_mse": 0.00062558,
+      "interaction_mse": 0.00062476,
+      "rel_mse_reduction_pct": 0.1302,
+      "dm_hac": {
+        "n": 728,
+        "mean_loss_reduction": 8.1e-07,
+        "dm_stat": 0.7309,
+        "p_one_sided": 0.23243,
+        "p_two_sided": 0.46487,
+        "hac_effect_d": 0.0271
+      },
+      "cw_diag": {
+        "cw_stat": 1.0016,
+        "cw_p_one_sided": 0.15827
+      },
+      "fold_inter_coefs": [
+        -0.000773,
+        -0.001433,
+        -0.001572,
+        -0.001485,
+        -0.001648,
+        -0.001652,
+        -0.001594,
+        -0.001548
+      ],
+      "mean_inter_coef": -0.001463,
+      "fold_lambdas_comp": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ],
+      "fold_lambdas_cand": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ]
+    }
+  },
+  "R02_exploratory_bh_fdr": [
+    {
+      "id": "I1",
+      "p_one_sided": 0.12438,
+      "bh_q": 0.37314
+    },
+    {
+      "id": "I2",
+      "p_one_sided": 0.31191,
+      "bh_q": 0.46787
+    },
+    {
+      "id": "I3",
+      "p_one_sided": 0.98205,
+      "bh_q": 0.98205
+    },
+    {
+      "id": "I4",
+      "p_one_sided": 0.02249,
+      "bh_q": 0.13494
+    },
+    {
+      "id": "I5",
+      "p_one_sided": 0.57306,
+      "bh_q": 0.68767
+    },
+    {
+      "id": "I6",
+      "p_one_sided": 0.23243,
+      "bh_q": 0.46486
+    }
+  ],
+  "R03_causal_regime": {
+    "regime_definition": "HIGH_VOL = 1[RV_7d(t) > Q_0.70_train(RV_7d)] strictly causal per expanding fold",
+    "wf_val_n": 728,
+    "fold_q70_thresholds": {
+      "2024Q1": 0.00776581,
+      "2024Q2": 0.00769641,
+      "2024Q3": 0.00759393,
+      "2024Q4": 0.00750575,
+      "2025Q1": 0.00727239,
+      "2025Q2": 0.00727239,
+      "2025Q3": 0.00707496,
+      "2025Q4": 0.00661031
+    },
+    "HIGH_VOL": {
+      "raw_n": 109,
+      "share_pct": 14.97,
+      "raw_contiguous_runs": 15,
+      "episodes_separated_ge_7d": 14,
+      "episode_dates": [
+        [
+          "2024-01-12",
+          "2024-01-17"
+        ],
+        [
+          "2024-03-06",
+          "2024-03-27"
+        ],
+        [
+          "2024-04-14",
+          "2024-04-23"
+        ],
+        [
+          "2024-05-03",
+          "2024-05-08"
+        ],
+        [
+          "2024-07-09",
+          "2024-07-11"
+        ],
+        [
+          "2024-08-06",
+          "2024-08-19"
+        ],
+        [
+          "2024-11-14",
+          "2024-11-20"
+        ],
+        [
+          "2024-12-11",
+          "2024-12-12"
+        ],
+        [
+          "2024-12-24",
+          "2024-12-25"
+        ],
+        [
+          "2025-01-21",
+          "2025-01-27"
+        ],
+        [
+          "2025-02-07",
+          "2025-02-09"
+        ],
+        [
+          "2025-03-03",
+          "2025-03-17"
+        ],
+        [
+          "2025-04-08",
+          "2025-04-16"
+        ],
+        [
+          "2025-11-22",
+          "2025-11-27"
+        ]
+      ],
+      "hac_eff_n_C1_mse_diff": 109.0,
+      "hac_eff_n_C4_qlike_diff": 104.39
+    },
+    "LOW_VOL": {
+      "raw_n": 619,
+      "share_pct": 85.03,
+      "raw_contiguous_runs": 16,
+      "episodes_separated_ge_7d": 12,
+      "episode_dates": [
+        [
+          "2024-01-01",
+          "2024-01-11"
+        ],
+        [
+          "2024-01-18",
+          "2024-03-05"
+        ],
+        [
+          "2024-03-13",
+          "2024-03-15"
+        ],
+        [
+          "2024-03-28",
+          "2024-04-13"
+        ],
+        [
+          "2024-04-24",
+          "2024-05-02"
+        ],
+        [
+          "2024-05-09",
+          "2024-08-05"
+        ],
+        [
+          "2024-08-20",
+          "2024-11-13"
+        ],
+        [
+          "2024-11-21",
+          "2025-01-20"
+        ],
+        [
+          "2025-01-28",
+          "2025-03-02"
+        ],
+        [
+          "2025-03-18",
+          "2025-04-07"
+        ],
+        [
+          "2025-04-17",
+          "2025-11-21"
+        ],
+        [
+          "2025-11-28",
+          "2025-12-30"
+        ]
+      ],
+      "hac_eff_n_C1_mse_diff": 619.0,
+      "hac_eff_n_C4_qlike_diff": 607.69
+    },
+    "power_gate": {
+      "required_episodes_ge_7d_per_state": 15,
+      "required_hac_eff_n_per_state": 150,
+      "passes_episodes": false,
+      "passes_neff_c1": false,
+      "passes_neff_c4": false,
+      "passes_power_floor": false
+    },
+    "r03_verdict": "INCONCLUSIVE_LOW_POWER",
+    "regime_tests": "WITHHELD_INCONCLUSIVE_LOW_POWER_PER_FROZEN_G0_RULE"
+  },
+  "R06_fixed_late_fusion": {
+    "model_verification": {
+      "A0_model": "Price-only Ridge/L2-Logistic on 11 A0_COLS",
+      "D0_model": "Derivatives-only Ridge/L2-Logistic on 3 D0_COLS (fund_24h, basis_ps, d_oi_24h)",
+      "fusion_rule": "Fixed 0.5 * y_hat_A0 + 0.5 * y_hat_D0 (zero weight tuning)",
+      "forecast_corr_A0_D0_return": -0.0004,
+      "forecast_corr_A0_D0_dir": 0.3138
+    },
+    "wf_val_n": 728,
+    "horizon": "1d",
+    "return_mse": {
+      "A0_mse": 0.00062634,
+      "D0_only_mse": 0.00061968,
+      "Early_A0_D0_mse": 0.00062525,
+      "LateFusion_05_05_mse": 0.00062195,
+      "oos_r2_LF_vs_A0": 0.00701,
+      "dm_hac_LF_vs_A0": {
+        "n": 728,
+        "mean_loss_reduction": 4.39e-06,
+        "dm_stat": 2.126,
+        "p_one_sided": 0.01675,
+        "p_two_sided": 0.03351,
+        "hac_effect_d": 0.0788
+      },
+      "dm_hac_D0_vs_A0": {
+        "n": 728,
+        "mean_loss_reduction": 6.66e-06,
+        "dm_stat": 1.6277,
+        "p_one_sided": 0.0518,
+        "p_two_sided": 0.10359,
+        "hac_effect_d": 0.0603
+      },
+      "dm_hac_LF_vs_Early": {
+        "n": 728,
+        "mean_loss_reduction": 3.3e-06,
+        "dm_stat": 1.7304,
+        "p_one_sided": 0.04178,
+        "p_two_sided": 0.08357,
+        "hac_effect_d": 0.0641
+      }
+    },
+    "direction_brier_logloss": {
+      "A0_brier": 0.251115,
+      "D0_only_brier": 0.250358,
+      "Early_A0_D0_brier": 0.250954,
+      "LateFusion_05_05_brier": 0.250389,
+      "A0_logloss": 0.69539,
+      "LateFusion_05_05_logloss": 0.693929,
+      "dm_hac_brier_LF_vs_A0": {
+        "n": 728,
+        "mean_loss_reduction": 0.00072642,
+        "dm_stat": 1.0963,
+        "p_one_sided": 0.13648,
+        "p_two_sided": 0.27295,
+        "hac_effect_d": 0.0406
+      },
+      "dm_hac_logloss_LF_vs_A0": {
+        "n": 728,
+        "mean_loss_reduction": 0.00146134,
+        "dm_stat": 1.092,
+        "p_one_sided": 0.13741,
+        "p_two_sided": 0.27483,
+        "hac_effect_d": 0.0405
+      },
+      "dm_hac_brier_D0_vs_A0": {
+        "n": 728,
+        "mean_loss_reduction": 0.00075785,
+        "dm_stat": 0.5739,
+        "p_one_sided": 0.28301,
+        "p_two_sided": 0.56603,
+        "hac_effect_d": 0.0213
+      }
+    }
+  }
+}
