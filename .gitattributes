@@ -1,0 +1,6 @@
+/README.md text eol=lf
+/BUILD_MANIFEST_SHA256.txt text eol=lf
+/NATIVE_PIT_COLLECTOR_*.md text eol=lf
+/pit_collector/*.py text eol=lf
+/tests/*.py text eol=lf
+/pyproject.toml text eol=lf
