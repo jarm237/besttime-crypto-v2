@@ -1,0 +1,104 @@
+{
+  "frozen_models": {
+    "1d": {
+      "artifact_sha256": "342b3568d9286064c7c0eafaabbf7f6111db5d2c64a783a79657e6feab55d4ea",
+      "frozen_training_end_utc": "2023-12-30T00:05:00.000Z",
+      "frozen_training_start_utc": "2020-02-01T00:05:00.000Z",
+      "model_fingerprint": "6233a7b58ae16a3128b3b59b0cd730d11e61049456bc7d6c9c9c81e2d4d25cc6",
+      "model_version": "B2_Pure_HAR_RV_v1.0",
+      "n_train_rows": 1429
+    },
+    "3d": {
+      "artifact_sha256": "047b7e5b87e7284850984c7059491d36a3556b5ee7b6f90174f8a4f4e0a160b7",
+      "frozen_training_end_utc": "2023-12-28T00:05:00.000Z",
+      "frozen_training_start_utc": "2020-02-01T00:05:00.000Z",
+      "model_fingerprint": "ff16bac590c427f9c58ade7f9643cb10955eb6199217987cf534e39603aff84a",
+      "model_version": "B2_Pure_HAR_RV_v1.0",
+      "n_train_rows": 1427
+    }
+  },
+  "generated_at_utc": "2026-12-09T20:35:26.952Z",
+  "locked_pre_evaluation_policy": {
+    "delayed_execution_check": "00:10:00.000Z bar OPEN (+5m delay check)",
+    "economic_policy_name": "CAUSAL_VOLATILITY_MANAGED_LONG_ONLY_BTC",
+    "execution_timestamp": "00:05:00.000Z bar OPEN (strictly after 00:00Z cutoff and <00:05Z forecast commit)",
+    "formula": "w_t = clip(sigma_target_daily / sqrt(rv_hat_t), 0.0, 1.0)",
+    "friction_grid_one_way_bps": [
+      0.0,
+      5.0,
+      10.0,
+      20.0
+    ],
+    "primary_friction_one_way_bps": 10.0,
+    "sigma_target_annualized_pct": 51.7708,
+    "sigma_target_calibration_source": "2020-02-01..2023-12-30 training median daily sqrt(rv_1d) ONLY (zero 2024-2026 data)",
+    "sigma_target_daily": 0.027098094113034953,
+    "trend_regime_thresholds_30d_ret": {
+      "bear_lt": -0.05,
+      "bull_gt": 0.05
+    },
+    "vol_regime_threshold_rv30d": 0.0010744539866979139,
+    "w_max": 1.0
+  },
+  "manifest_sha256": "f6136cbfb6c3d70d95f5b1cb21e626f0fa334d4024310ed29189422484aac4a7",
+  "overall_historical_oos_classification": {
+    "clean": false,
+    "reason": "All pre-2026-12 BTCUSDT historical data is registered QUASI_OOS or BURNED in G0_EXPOSURE_REGISTER_20261202.csv and relies on PIT_RECONSTRUCTED exchange archives (ARCHIVE_NOT_NATIVE_VINTAGE). 2020-2023 is in-sample training/DEV; 2024-01..2026-11 is genuinely post-training for frozen B2_Pure_HAR_RV (never fitted on 2024-2026), making it high-value empirical diagnostic evidence, but ineligible as clean promotion OOS. Phase F new candidate research is therefore triggered immediately.",
+    "status": "DIAGNOSTIC_ONLY",
+    "use_for_promotion": false
+  },
+  "source_commit": "fd9ccaf8ad61b057ed04fd81a600035c1ef7428d",
+  "trigger_phase_f_new_candidate_research": true,
+  "windows": [
+    {
+      "clean": false,
+      "contamination": "IN_SAMPLE_TRAINING_AND_N5_N8_BASELINE_SELECTION",
+      "end_utc": "2023-12-31T00:05:00.000Z",
+      "oos_status": "DIAGNOSTIC_ONLY",
+      "pit_class": "PIT_RECONSTRUCTED",
+      "start_utc": "2020-02-01T00:05:00.000Z",
+      "use_for_promotion": false,
+      "window_id": "2020_2023_IN_SAMPLE_TRAIN_DEV"
+    },
+    {
+      "clean": false,
+      "contamination": "POST_TRAINING_FOR_FROZEN_B2_BUT_EXPOSED_AS_G0_V2_1A_WF_VAL_AND_QUASI_OOS_IN_EXPOSURE_REGISTER",
+      "end_utc": "2025-12-31T00:05:00.000Z",
+      "oos_status": "DIAGNOSTIC_ONLY",
+      "pit_class": "PIT_RECONSTRUCTED",
+      "start_utc": "2024-01-01T00:05:00.000Z",
+      "use_for_promotion": false,
+      "window_id": "2024_2025_POST_TRAIN_G0_QUASI_OOS"
+    },
+    {
+      "clean": false,
+      "contamination": "EXPLICITLY_MARKED_BURNED_INELIGIBLE_NO_RETUNING_IN_G0_EXPOSURE_REGISTER_20261202",
+      "end_utc": "2026-07-31T00:05:00.000Z",
+      "oos_status": "DIAGNOSTIC_ONLY",
+      "pit_class": "PIT_RECONSTRUCTED",
+      "start_utc": "2026-01-01T00:05:00.000Z",
+      "use_for_promotion": false,
+      "window_id": "2026_01_07_POST_TRAIN_G0_BURNED"
+    },
+    {
+      "clean": false,
+      "contamination": "NEVER_MODELED_IN_G0_OR_N5_N8_BUT_PRE_FREEZE_INDIRECT_EXPOSURE_AND_PIT_RECONSTRUCTED",
+      "end_utc": "2026-11-30T00:05:00.000Z",
+      "oos_status": "DIAGNOSTIC_ONLY",
+      "pit_class": "PIT_RECONSTRUCTED",
+      "start_utc": "2026-08-01T00:05:00.000Z",
+      "use_for_promotion": false,
+      "window_id": "2026_08_11_POST_TRAIN_PRE_FREEZE_UNMODELED"
+    },
+    {
+      "clean": true,
+      "contamination": "NONE_PENDING_FIRST_FORWARD_SLOT",
+      "end_utc": "OPEN_PROSPECTIVE",
+      "oos_status": "OOS_ELIGIBLE",
+      "pit_class": "PIT_VERIFIED",
+      "start_utc": "2026-12-10T00:02:00.000Z",
+      "use_for_promotion": true,
+      "window_id": "2026_12_10_PLUS_PROSPECTIVE_FORWARD"
+    }
+  ]
+}

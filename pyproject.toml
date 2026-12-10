@@ -13,7 +13,7 @@ dependencies = ["httpx>=0.27,<1", "zstandard>=0.22,<1"]
 test = ["pytest>=8,<10"]
 
 [tool.setuptools.packages.find]
-include = ["pit_collector*"]
+include = ["pit_collector*", "pit_research*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

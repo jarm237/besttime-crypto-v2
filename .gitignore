@@ -47,3 +47,16 @@ temp/
 
 # Default ad-hoc script output when --out is not specified
 f3_binance_output/
+
+# Native-PIT collector runtime evidence directories (never commit raw captures)
+pit_evidence_smoke/
+pit_evidence_soak/
+pit_evidence_soak_backup/
+pit_evidence_soak_24h/
+pit_evidence_soak_24h_backup/
+pit_evidence_n2_smoke/
+pit_research_exports/
+
+# Local Python package build artifacts
+build/
+*.egg-info/

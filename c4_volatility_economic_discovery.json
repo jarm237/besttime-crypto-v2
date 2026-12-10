@@ -1,0 +1,1157 @@
+{
+  "dvol_provenance": {
+    "chunks": [
+      {
+        "end_utc": "2022-03-25T00:00:00.000Z",
+        "raw_body_sha256": "c4f112a30d9ddc21c682c78ca08172ce9ca190940de0d076651c3b45a7ad67bf",
+        "retrieved_at_utc": "2026-12-10T05:25:46.075Z",
+        "rows": 366,
+        "start_utc": "2021-03-25T00:00:00.000Z"
+      },
+      {
+        "end_utc": "2023-03-25T00:00:00.000Z",
+        "raw_body_sha256": "61a3de34cccd05da3bc96c1814fe711fb7ba7071059f7b8d45beb2383a67b473",
+        "retrieved_at_utc": "2026-12-10T05:25:46.330Z",
+        "rows": 366,
+        "start_utc": "2022-03-25T00:00:00.000Z"
+      },
+      {
+        "end_utc": "2024-03-24T00:00:00.000Z",
+        "raw_body_sha256": "5707c68053beaa9247bc6335876689ab0e28a77e47a5c4e33580094f37db06c7",
+        "retrieved_at_utc": "2026-12-10T05:25:46.866Z",
+        "rows": 366,
+        "start_utc": "2023-03-25T00:00:00.000Z"
+      },
+      {
+        "end_utc": "2025-03-24T00:00:00.000Z",
+        "raw_body_sha256": "274d50afa1c7d60cd859149a98c7bd27c8b19d7c5973c3aaee815514edb2f9b3",
+        "retrieved_at_utc": "2026-12-10T05:25:47.137Z",
+        "rows": 366,
+        "start_utc": "2024-03-24T00:00:00.000Z"
+      },
+      {
+        "end_utc": "2026-03-24T00:00:00.000Z",
+        "raw_body_sha256": "5ee211dbbce4b16c4655e3b2fb14d7352180b5b20963536d383844f886d2d8a7",
+        "retrieved_at_utc": "2026-12-10T05:25:47.972Z",
+        "rows": 366,
+        "start_utc": "2025-03-24T00:00:00.000Z"
+      },
+      {
+        "end_utc": "2026-12-01T00:00:00.000Z",
+        "raw_body_sha256": "7c1a1848bdbc733883947a79499c39cafbbf77c8bed478f4707ad1f158969eb9",
+        "retrieved_at_utc": "2026-12-10T05:25:49.417Z",
+        "rows": 253,
+        "start_utc": "2026-03-24T00:00:00.000Z"
+      }
+    ],
+    "dataset_sha256": "b1dfc7a66bad6dc9598759efd6c099162a4515ba8dde4bc715cf5fc5f2d25d45",
+    "endpoint": "https://www.deribit.com/api/v2/public/get_volatility_index_data",
+    "first_candle_utc": "2021-03-25T00:00:00.000Z",
+    "integrity_class": "RETRIEVED_RESPONSE_CONTENT_HASH_NOT_EXCHANGE_SIGNED",
+    "last_candle_utc": "2026-12-01T00:00:00.000Z",
+    "missing_day_count": 0,
+    "pit_class": "PIT_RECONSTRUCTED",
+    "resolution": "1D",
+    "source": "deribit_public_rest_get_volatility_index_data",
+    "valid_candle_count": 2078
+  },
+  "generated_at_utc": "2026-12-10T05:25:45.541Z",
+  "historical_trade_slippage_sample": {
+    "by_date": {
+      "2024-06-01": {
+        "median_abs_trade_minus_mark_pct": null,
+        "median_abs_trade_minus_mark_und_bps": null,
+        "non_dust_trades": 0,
+        "trades_returned": 0
+      },
+      "2024-12-01": {
+        "median_abs_trade_minus_mark_pct": 1.25,
+        "median_abs_trade_minus_mark_und_bps": 1.54,
+        "non_dust_trades": 150,
+        "trades_returned": 200
+      },
+      "2025-03-01": {
+        "median_abs_trade_minus_mark_pct": 1.677,
+        "median_abs_trade_minus_mark_und_bps": 2.11,
+        "non_dust_trades": 148,
+        "trades_returned": 200
+      },
+      "2025-06-01": {
+        "median_abs_trade_minus_mark_pct": 1.558,
+        "median_abs_trade_minus_mark_und_bps": 2.37,
+        "non_dust_trades": 122,
+        "trades_returned": 200
+      },
+      "2025-09-01": {
+        "median_abs_trade_minus_mark_pct": 1.311,
+        "median_abs_trade_minus_mark_und_bps": 1.49,
+        "non_dust_trades": 171,
+        "trades_returned": 200
+      },
+      "2025-12-01": {
+        "median_abs_trade_minus_mark_pct": 1.749,
+        "median_abs_trade_minus_mark_und_bps": 2.7,
+        "non_dust_trades": 178,
+        "trades_returned": 200
+      },
+      "2026-03-01": {
+        "median_abs_trade_minus_mark_pct": 1.794,
+        "median_abs_trade_minus_mark_und_bps": 1.85,
+        "non_dust_trades": 182,
+        "trades_returned": 200
+      },
+      "2026-06-01": {
+        "median_abs_trade_minus_mark_pct": 0.788,
+        "median_abs_trade_minus_mark_und_bps": 1.49,
+        "non_dust_trades": 125,
+        "trades_returned": 200
+      },
+      "2026-09-01": {
+        "median_abs_trade_minus_mark_pct": 0.839,
+        "median_abs_trade_minus_mark_und_bps": 1.25,
+        "non_dust_trades": 115,
+        "trades_returned": 200
+      },
+      "2026-11-15": {
+        "median_abs_trade_minus_mark_pct": 1.408,
+        "median_abs_trade_minus_mark_und_bps": 3.33,
+        "non_dust_trades": 185,
+        "trades_returned": 200
+      }
+    },
+    "note": "Trade prints only (no historical L1/L2 bid/ask orderbook quotes); 2024 probes test retention cutoff.",
+    "pit_class": "PIT_RECONSTRUCTED",
+    "pooled_median_trade_vs_mark_pct": 1.391,
+    "pooled_median_trade_vs_mark_und_bps": 1.98,
+    "pooled_non_dust_trades": 1376,
+    "pooled_p90_trade_vs_mark_pct": 7.248
+  },
+  "horizons": {
+    "1d": {
+      "dev_calibration_period": {
+        "end": "2023-12-31",
+        "n": 1005,
+        "start": "2021-04-01"
+      },
+      "eval_period": {
+        "end": "2026-11-29",
+        "n": 1064,
+        "start": "2024-01-01"
+      },
+      "locked_dev_thresholds_vol_pts": {
+        "c4_spread_dev_median": 7.992,
+        "c4_spread_dev_p15": -6.281,
+        "c4_spread_dev_p67": 14.588,
+        "ewma_spread_dev_median": 6.892
+      },
+      "predictive_vs_dvol_2024_2026": {
+        "c4_qlike": 0.2939698361093596,
+        "c4_vs_dvol_ci95": [
+          -0.049141098111227244,
+          -0.003891749519806209
+        ],
+        "c4_vs_dvol_dm": {
+          "hac_se": 0.01097641798066333,
+          "mean_diff": -0.025646293591424334,
+          "n": 1064,
+          "n_eff": 831.1556539829461,
+          "p_two_sided": 0.019465705171728957,
+          "t_stat": -2.3364902499708258
+        },
+        "c4_vs_dvol_dqlike": -0.025646293591424334,
+        "dvol_implied_qlike": 0.3196161297007839,
+        "dvol_vs_b2_dm": {
+          "hac_se": 0.016864696542273138,
+          "mean_diff": -0.07781112919747692,
+          "n": 1064,
+          "n_eff": 669.549582689465,
+          "p_two_sided": 3.952834924915606e-06,
+          "t_stat": -4.613846979246565
+        },
+        "dvol_vs_b2_dqlike": -0.07781112919747692,
+        "ewma_094_qlike": 0.36073481677389285,
+        "frozen_b2_qlike": 0.3974272588982608
+      },
+      "synthetic_straddle_feasibility_2024_2026": {
+        "matrix": {
+          "DERIBIT_MEDIAN_PIT_VERIFIED": {
+            "P0_ALWAYS_SHORT_STRADDLE": {
+              "ann_sharpe": -0.089,
+              "cvar99_notional_pct": -3.98,
+              "gross_cum_notional_pct": 356.02,
+              "hedge_cost_cum_pct": 174.38,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 96.0,
+              "mean_net_bps_ci95": [
+                -7.77,
+                6.75
+              ],
+              "mean_net_bps_per_slot": -0.43,
+              "n_eff": 712.7,
+              "n_flat": 0,
+              "n_long": 0,
+              "n_short": 1064,
+              "n_slots": 1064,
+              "n_trades": 1064,
+              "net_cum_notional_pct": -4.56,
+              "option_cost_cum_pct": 186.2,
+              "option_friction_und_bps": 17.5,
+              "perp_hedge_fee_bps": 5.0,
+              "profit_factor": 0.987,
+              "worst_period_notional_pct": -6.03,
+              "worst_period_on_20pct_margin_pct": -30.15
+            },
+            "P1_C4_SHORT_POSITIVE_SPREAD": {
+              "ann_sharpe": 3.235,
+              "cvar99_notional_pct": -2.64,
+              "gross_cum_notional_pct": 243.67,
+              "hedge_cost_cum_pct": 67.8,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 31.14,
+              "mean_net_bps_ci95": [
+                5.79,
+                13.2
+              ],
+              "mean_net_bps_per_slot": 9.34,
+              "n_eff": 934.57,
+              "n_flat": 627,
+              "n_long": 0,
+              "n_short": 437,
+              "n_slots": 1064,
+              "n_trades": 437,
+              "net_cum_notional_pct": 99.39,
+              "option_cost_cum_pct": 76.48,
+              "option_friction_und_bps": 17.5,
+              "perp_hedge_fee_bps": 5.0,
+              "profit_factor": 2.085,
+              "worst_period_notional_pct": -6.03,
+              "worst_period_on_20pct_margin_pct": -30.15
+            },
+            "P2_C4_SHORT_ABOVE_DEV_MEDIAN": {
+              "ann_sharpe": 3.151,
+              "cvar99_notional_pct": -1.45,
+              "gross_cum_notional_pct": 113.65,
+              "hedge_cost_cum_pct": 23.5,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 20.38,
+              "mean_net_bps_ci95": [
+                3.6,
+                8.64
+              ],
+              "mean_net_bps_per_slot": 5.91,
+              "n_eff": 855.45,
+              "n_flat": 908,
+              "n_long": 0,
+              "n_short": 156,
+              "n_slots": 1064,
+              "n_trades": 156,
+              "net_cum_notional_pct": 62.85,
+              "option_cost_cum_pct": 27.3,
+              "option_friction_und_bps": 17.5,
+              "perp_hedge_fee_bps": 5.0,
+              "profit_factor": 3.253,
+              "worst_period_notional_pct": -3.25,
+              "worst_period_on_20pct_margin_pct": -16.24
+            },
+            "P3_C4_TWO_SIDED_DEV_TERTILES": {
+              "ann_sharpe": -3.036,
+              "cvar99_notional_pct": -2.15,
+              "gross_cum_notional_pct": 29.17,
+              "hedge_cost_cum_pct": 65.05,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": true,
+              "max_drawdown_on_20pct_margin_pct": 99.76,
+              "mean_net_bps_ci95": [
+                -13.54,
+                -5.63
+              ],
+              "mean_net_bps_per_slot": -9.67,
+              "n_eff": 1039.75,
+              "n_flat": 681,
+              "n_long": 332,
+              "n_short": 51,
+              "n_slots": 1064,
+              "n_trades": 383,
+              "net_cum_notional_pct": -102.91,
+              "option_cost_cum_pct": 67.02,
+              "option_friction_und_bps": 17.5,
+              "perp_hedge_fee_bps": 5.0,
+              "profit_factor": 0.498,
+              "worst_period_notional_pct": -2.84,
+              "worst_period_on_20pct_margin_pct": -14.21
+            },
+            "P4_EWMA_SHORT_ABOVE_DEV_MEDIAN": {
+              "ann_sharpe": 0.456,
+              "cvar99_notional_pct": -3.08,
+              "gross_cum_notional_pct": 84.42,
+              "hedge_cost_cum_pct": 34.32,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 68.8,
+              "mean_net_bps_ci95": [
+                -1.84,
+                4.15
+              ],
+              "mean_net_bps_per_slot": 1.16,
+              "n_eff": 999.59,
+              "n_flat": 848,
+              "n_long": 0,
+              "n_short": 216,
+              "n_slots": 1064,
+              "n_trades": 216,
+              "net_cum_notional_pct": 12.3,
+              "option_cost_cum_pct": 37.8,
+              "option_friction_und_bps": 17.5,
+              "perp_hedge_fee_bps": 5.0,
+              "profit_factor": 1.161,
+              "worst_period_notional_pct": -6.03,
+              "worst_period_on_20pct_margin_pct": -30.15
+            }
+          },
+          "DERIBIT_STRESSED_P90": {
+            "P0_ALWAYS_SHORT_STRADDLE": {
+              "ann_sharpe": -5.039,
+              "cvar99_notional_pct": -4.26,
+              "gross_cum_notional_pct": 356.02,
+              "hedge_cost_cum_pct": 244.13,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": true,
+              "max_drawdown_on_20pct_margin_pct": 100.0,
+              "mean_net_bps_ci95": [
+                -31.94,
+                -17.22
+              ],
+              "mean_net_bps_per_slot": -24.48,
+              "n_eff": 712.22,
+              "n_flat": 0,
+              "n_long": 0,
+              "n_short": 1064,
+              "n_slots": 1064,
+              "n_trades": 1064,
+              "net_cum_notional_pct": -260.51,
+              "option_cost_cum_pct": 372.4,
+              "option_friction_und_bps": 35.0,
+              "perp_hedge_fee_bps": 7.0,
+              "profit_factor": 0.472,
+              "worst_period_notional_pct": -6.32,
+              "worst_period_on_20pct_margin_pct": -31.6
+            },
+            "P1_C4_SHORT_POSITIVE_SPREAD": {
+              "ann_sharpe": -0.138,
+              "cvar99_notional_pct": -2.91,
+              "gross_cum_notional_pct": 243.67,
+              "hedge_cost_cum_pct": 94.93,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 77.23,
+              "mean_net_bps_ci95": [
+                -3.39,
+                2.78
+              ],
+              "mean_net_bps_per_slot": -0.4,
+              "n_eff": 1064.0,
+              "n_flat": 627,
+              "n_long": 0,
+              "n_short": 437,
+              "n_slots": 1064,
+              "n_trades": 437,
+              "net_cum_notional_pct": -4.21,
+              "option_cost_cum_pct": 152.95,
+              "option_friction_und_bps": 35.0,
+              "perp_hedge_fee_bps": 7.0,
+              "profit_factor": 0.969,
+              "worst_period_notional_pct": -6.32,
+              "worst_period_on_20pct_margin_pct": -31.6
+            },
+            "P2_C4_SHORT_ABOVE_DEV_MEDIAN": {
+              "ann_sharpe": 1.393,
+              "cvar99_notional_pct": -1.71,
+              "gross_cum_notional_pct": 113.65,
+              "hedge_cost_cum_pct": 32.9,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 27.42,
+              "mean_net_bps_ci95": [
+                0.61,
+                4.63
+              ],
+              "mean_net_bps_per_slot": 2.46,
+              "n_eff": 1064.0,
+              "n_flat": 908,
+              "n_long": 0,
+              "n_short": 156,
+              "n_slots": 1064,
+              "n_trades": 156,
+              "net_cum_notional_pct": 26.16,
+              "option_cost_cum_pct": 54.6,
+              "option_friction_und_bps": 35.0,
+              "perp_hedge_fee_bps": 7.0,
+              "profit_factor": 1.63,
+              "worst_period_notional_pct": -3.55,
+              "worst_period_on_20pct_margin_pct": -17.73
+            },
+            "P3_C4_TWO_SIDED_DEV_TERTILES": {
+              "ann_sharpe": -5.497,
+              "cvar99_notional_pct": -2.37,
+              "gross_cum_notional_pct": 29.17,
+              "hedge_cost_cum_pct": 91.08,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": true,
+              "max_drawdown_on_20pct_margin_pct": 100.0,
+              "mean_net_bps_ci95": [
+                -22.51,
+                -14.3
+              ],
+              "mean_net_bps_per_slot": -18.42,
+              "n_eff": 1062.29,
+              "n_flat": 681,
+              "n_long": 332,
+              "n_short": 51,
+              "n_slots": 1064,
+              "n_trades": 383,
+              "net_cum_notional_pct": -195.96,
+              "option_cost_cum_pct": 134.05,
+              "option_friction_und_bps": 35.0,
+              "perp_hedge_fee_bps": 7.0,
+              "profit_factor": 0.281,
+              "worst_period_notional_pct": -3.05,
+              "worst_period_on_20pct_margin_pct": -15.23
+            },
+            "P4_EWMA_SHORT_ABOVE_DEV_MEDIAN": {
+              "ann_sharpe": -1.429,
+              "cvar99_notional_pct": -3.35,
+              "gross_cum_notional_pct": 84.42,
+              "hedge_cost_cum_pct": 48.05,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 91.05,
+              "mean_net_bps_ci95": [
+                -6.51,
+                -1.06
+              ],
+              "mean_net_bps_per_slot": -3.69,
+              "n_eff": 1064.0,
+              "n_flat": 848,
+              "n_long": 0,
+              "n_short": 216,
+              "n_slots": 1064,
+              "n_trades": 216,
+              "net_cum_notional_pct": -39.23,
+              "option_cost_cum_pct": 75.6,
+              "option_friction_und_bps": 35.0,
+              "perp_hedge_fee_bps": 7.0,
+              "profit_factor": 0.616,
+              "worst_period_notional_pct": -6.32,
+              "worst_period_on_20pct_margin_pct": -31.6
+            }
+          },
+          "FRICTIONLESS_0BPS": {
+            "P0_ALWAYS_SHORT_STRADDLE": {
+              "ann_sharpe": 7.175,
+              "cvar99_notional_pct": -3.53,
+              "gross_cum_notional_pct": 356.02,
+              "hedge_cost_cum_pct": 0.0,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 56.95,
+              "mean_net_bps_ci95": [
+                26.39,
+                40.43
+              ],
+              "mean_net_bps_per_slot": 33.46,
+              "n_eff": 714.52,
+              "n_flat": 0,
+              "n_long": 0,
+              "n_short": 1064,
+              "n_slots": 1064,
+              "n_trades": 1064,
+              "net_cum_notional_pct": 356.02,
+              "option_cost_cum_pct": 0.0,
+              "option_friction_und_bps": 0.0,
+              "perp_hedge_fee_bps": 0.0,
+              "profit_factor": 2.697,
+              "worst_period_notional_pct": -5.57,
+              "worst_period_on_20pct_margin_pct": -27.84
+            },
+            "P1_C4_SHORT_POSITIVE_SPREAD": {
+              "ann_sharpe": 7.37,
+              "cvar99_notional_pct": -2.23,
+              "gross_cum_notional_pct": 243.67,
+              "hedge_cost_cum_pct": 0.0,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 27.84,
+              "mean_net_bps_ci95": [
+                18.09,
+                28.16
+              ],
+              "mean_net_bps_per_slot": 22.9,
+              "n_eff": 658.91,
+              "n_flat": 627,
+              "n_long": 0,
+              "n_short": 437,
+              "n_slots": 1064,
+              "n_trades": 437,
+              "net_cum_notional_pct": 243.67,
+              "option_cost_cum_pct": 0.0,
+              "option_friction_und_bps": 0.0,
+              "perp_hedge_fee_bps": 0.0,
+              "profit_factor": 5.748,
+              "worst_period_notional_pct": -5.57,
+              "worst_period_on_20pct_margin_pct": -27.84
+            },
+            "P2_C4_SHORT_ABOVE_DEV_MEDIAN": {
+              "ann_sharpe": 4.959,
+              "cvar99_notional_pct": -1.09,
+              "gross_cum_notional_pct": 113.65,
+              "hedge_cost_cum_pct": 0.0,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 16.78,
+              "mean_net_bps_ci95": [
+                7.37,
+                14.45
+              ],
+              "mean_net_bps_per_slot": 10.68,
+              "n_eff": 643.27,
+              "n_flat": 908,
+              "n_long": 0,
+              "n_short": 156,
+              "n_slots": 1064,
+              "n_trades": 156,
+              "net_cum_notional_pct": 113.65,
+              "option_cost_cum_pct": 0.0,
+              "option_friction_und_bps": 0.0,
+              "perp_hedge_fee_bps": 0.0,
+              "profit_factor": 8.419,
+              "worst_period_notional_pct": -2.77,
+              "worst_period_on_20pct_margin_pct": -13.84
+            },
+            "P3_C4_TWO_SIDED_DEV_TERTILES": {
+              "ann_sharpe": 0.864,
+              "cvar99_notional_pct": -1.87,
+              "gross_cum_notional_pct": 29.17,
+              "hedge_cost_cum_pct": 0.0,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 79.17,
+              "mean_net_bps_ci95": [
+                -1.44,
+                7.28
+              ],
+              "mean_net_bps_per_slot": 2.74,
+              "n_eff": 863.2,
+              "n_flat": 681,
+              "n_long": 332,
+              "n_short": 51,
+              "n_slots": 1064,
+              "n_trades": 383,
+              "net_cum_notional_pct": 29.17,
+              "option_cost_cum_pct": 0.0,
+              "option_friction_und_bps": 0.0,
+              "perp_hedge_fee_bps": 0.0,
+              "profit_factor": 1.23,
+              "worst_period_notional_pct": -2.6,
+              "worst_period_on_20pct_margin_pct": -13.0
+            },
+            "P4_EWMA_SHORT_ABOVE_DEV_MEDIAN": {
+              "ann_sharpe": 3.042,
+              "cvar99_notional_pct": -2.67,
+              "gross_cum_notional_pct": 84.42,
+              "hedge_cost_cum_pct": 0.0,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 35.26,
+              "mean_net_bps_ci95": [
+                3.91,
+                12.25
+              ],
+              "mean_net_bps_per_slot": 7.93,
+              "n_eff": 648.94,
+              "n_flat": 848,
+              "n_long": 0,
+              "n_short": 216,
+              "n_slots": 1064,
+              "n_trades": 216,
+              "net_cum_notional_pct": 84.42,
+              "option_cost_cum_pct": 0.0,
+              "option_friction_und_bps": 0.0,
+              "perp_hedge_fee_bps": 0.0,
+              "profit_factor": 2.667,
+              "worst_period_notional_pct": -5.57,
+              "worst_period_on_20pct_margin_pct": -27.84
+            }
+          }
+        },
+        "provenance_disclosure": "SYNTHETIC_BS_STRADDLE_DVOL_PROXY_NOT_ACTUAL_OPTION_QUOTES"
+      },
+      "vrp_signal_diagnostics_2024_2026": {
+        "corr_c4_spread_vs_realized_vrp_pearson": 0.3887493840898931,
+        "corr_c4_spread_vs_realized_vrp_spearman": 0.4471837112689505,
+        "corr_c4_spread_vs_short_straddle_gross_spearman": 0.28880026706757356,
+        "mean_c4_vol_pct": 52.1,
+        "mean_dvol_pct": 49.02,
+        "mean_realized_vol_pct": 43.77,
+        "mean_realized_vrp_vol_pts": 5.25,
+        "ols_realized_vrp_on_c4_spread": {
+          "intercept": 6.958390692711223,
+          "slope": 0.5551092133283262
+        },
+        "pct_days_dvol_gt_realized": 70.58
+      }
+    },
+    "3d": {
+      "dev_calibration_period": {
+        "end": "2023-12-31",
+        "n": 1005,
+        "start": "2021-04-01"
+      },
+      "eval_period": {
+        "end": "2026-11-27",
+        "n": 1062,
+        "start": "2024-01-01"
+      },
+      "locked_dev_thresholds_vol_pts": {
+        "c4_spread_dev_median": 5.365,
+        "c4_spread_dev_p15": -7.909,
+        "c4_spread_dev_p67": 11.431,
+        "ewma_spread_dev_median": 6.892
+      },
+      "predictive_vs_dvol_2024_2026": {
+        "c4_qlike": 0.231359666679624,
+        "c4_vs_dvol_ci95": [
+          -0.0021747557327857696,
+          0.06091678218787883
+        ],
+        "c4_vs_dvol_dm": {
+          "hac_se": 0.015744075727129946,
+          "mean_diff": 0.030475444421238933,
+          "n": 1062,
+          "n_eff": 375.6246602199922,
+          "p_two_sided": 0.05290727973625777,
+          "t_stat": 1.9356769460098646
+        },
+        "c4_vs_dvol_dqlike": 0.030475444421238933,
+        "dvol_implied_qlike": 0.20088422225838504,
+        "dvol_vs_b2_dm": {
+          "hac_se": 0.023437538315698142,
+          "mean_diff": -0.12993540605577508,
+          "n": 1062,
+          "n_eff": 263.9509062816586,
+          "p_two_sided": 2.958051178395298e-08,
+          "t_stat": -5.543901595192108
+        },
+        "dvol_vs_b2_dqlike": -0.12993540605577508,
+        "ewma_094_qlike": 0.24663995309249936,
+        "frozen_b2_qlike": 0.3308196283141601
+      },
+      "synthetic_straddle_feasibility_2024_2026": {
+        "matrix": {
+          "DERIBIT_MEDIAN_PIT_VERIFIED": {
+            "P0_ALWAYS_SHORT_STRADDLE": {
+              "ann_sharpe": 0.391,
+              "cvar99_notional_pct": -5.17,
+              "gross_cum_notional_pct": 168.08,
+              "hedge_cost_cum_pct": 91.83,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 79.56,
+              "mean_net_bps_ci95": [
+                -9.83,
+                18.49
+              ],
+              "mean_net_bps_per_slot": 4.04,
+              "n_eff": 245.52,
+              "n_flat": 0,
+              "n_long": 0,
+              "n_short": 354,
+              "n_slots": 354,
+              "n_trades": 354,
+              "net_cum_notional_pct": 14.31,
+              "option_cost_cum_pct": 61.95,
+              "option_friction_und_bps": 17.5,
+              "perp_hedge_fee_bps": 5.0,
+              "profit_factor": 1.105,
+              "worst_period_notional_pct": -6.01,
+              "worst_period_on_20pct_margin_pct": -30.04
+            },
+            "P1_C4_SHORT_POSITIVE_SPREAD": {
+              "ann_sharpe": 1.56,
+              "cvar99_notional_pct": -2.97,
+              "gross_cum_notional_pct": 69.77,
+              "hedge_cost_cum_pct": 22.8,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 25.68,
+              "mean_net_bps_ci95": [
+                1.56,
+                16.29
+              ],
+              "mean_net_bps_per_slot": 8.57,
+              "n_eff": 261.66,
+              "n_flat": 259,
+              "n_long": 0,
+              "n_short": 95,
+              "n_slots": 354,
+              "n_trades": 95,
+              "net_cum_notional_pct": 30.35,
+              "option_cost_cum_pct": 16.63,
+              "option_friction_und_bps": 17.5,
+              "perp_hedge_fee_bps": 5.0,
+              "profit_factor": 2.219,
+              "worst_period_notional_pct": -5.14,
+              "worst_period_on_20pct_margin_pct": -25.68
+            },
+            "P2_C4_SHORT_ABOVE_DEV_MEDIAN": {
+              "ann_sharpe": 0.957,
+              "cvar99_notional_pct": -2.77,
+              "gross_cum_notional_pct": 36.15,
+              "hedge_cost_cum_pct": 11.67,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 26.07,
+              "mean_net_bps_ci95": [
+                -1.57,
+                10.97
+              ],
+              "mean_net_bps_per_slot": 4.49,
+              "n_eff": 278.21,
+              "n_flat": 305,
+              "n_long": 0,
+              "n_short": 49,
+              "n_slots": 354,
+              "n_trades": 49,
+              "net_cum_notional_pct": 15.91,
+              "option_cost_cum_pct": 8.58,
+              "option_friction_und_bps": 17.5,
+              "perp_hedge_fee_bps": 5.0,
+              "profit_factor": 1.954,
+              "worst_period_notional_pct": -5.14,
+              "worst_period_on_20pct_margin_pct": -25.68
+            },
+            "P3_C4_TWO_SIDED_DEV_TERTILES": {
+              "ann_sharpe": -2.934,
+              "cvar99_notional_pct": -2.87,
+              "gross_cum_notional_pct": -14.8,
+              "hedge_cost_cum_pct": 33.87,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": true,
+              "max_drawdown_on_20pct_margin_pct": 97.86,
+              "mean_net_bps_ci95": [
+                -28.39,
+                -10.82
+              ],
+              "mean_net_bps_per_slot": -19.93,
+              "n_eff": 283.24,
+              "n_flat": 229,
+              "n_long": 110,
+              "n_short": 15,
+              "n_slots": 354,
+              "n_trades": 125,
+              "net_cum_notional_pct": -70.55,
+              "option_cost_cum_pct": 21.88,
+              "option_friction_und_bps": 17.5,
+              "perp_hedge_fee_bps": 5.0,
+              "profit_factor": 0.293,
+              "worst_period_notional_pct": -3.26,
+              "worst_period_on_20pct_margin_pct": -16.31
+            },
+            "P4_EWMA_SHORT_ABOVE_DEV_MEDIAN": {
+              "ann_sharpe": 0.517,
+              "cvar99_notional_pct": -4.27,
+              "gross_cum_notional_pct": 40.47,
+              "hedge_cost_cum_pct": 16.8,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 66.13,
+              "mean_net_bps_ci95": [
+                -4.49,
+                11.42
+              ],
+              "mean_net_bps_per_slot": 3.18,
+              "n_eff": 275.29,
+              "n_flat": 283,
+              "n_long": 0,
+              "n_short": 71,
+              "n_slots": 354,
+              "n_trades": 71,
+              "net_cum_notional_pct": 11.25,
+              "option_cost_cum_pct": 12.43,
+              "option_friction_und_bps": 17.5,
+              "perp_hedge_fee_bps": 5.0,
+              "profit_factor": 1.342,
+              "worst_period_notional_pct": -5.14,
+              "worst_period_on_20pct_margin_pct": -25.68
+            }
+          },
+          "DERIBIT_STRESSED_P90": {
+            "P0_ALWAYS_SHORT_STRADDLE": {
+              "ann_sharpe": -2.278,
+              "cvar99_notional_pct": -5.55,
+              "gross_cum_notional_pct": 168.08,
+              "hedge_cost_cum_pct": 128.56,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": true,
+              "max_drawdown_on_20pct_margin_pct": 99.55,
+              "mean_net_bps_ci95": [
+                -37.97,
+                -9.2
+              ],
+              "mean_net_bps_per_slot": -23.83,
+              "n_eff": 246.05,
+              "n_flat": 0,
+              "n_long": 0,
+              "n_short": 354,
+              "n_slots": 354,
+              "n_trades": 354,
+              "net_cum_notional_pct": -84.37,
+              "option_cost_cum_pct": 123.9,
+              "option_friction_und_bps": 35.0,
+              "perp_hedge_fee_bps": 7.0,
+              "profit_factor": 0.549,
+              "worst_period_notional_pct": -6.35,
+              "worst_period_on_20pct_margin_pct": -31.76
+            },
+            "P1_C4_SHORT_POSITIVE_SPREAD": {
+              "ann_sharpe": 0.241,
+              "cvar99_notional_pct": -3.29,
+              "gross_cum_notional_pct": 69.77,
+              "hedge_cost_cum_pct": 31.92,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 40.05,
+              "mean_net_bps_ci95": [
+                -5.56,
+                8.19
+              ],
+              "mean_net_bps_per_slot": 1.3,
+              "n_eff": 307.92,
+              "n_flat": 259,
+              "n_long": 0,
+              "n_short": 95,
+              "n_slots": 354,
+              "n_trades": 95,
+              "net_cum_notional_pct": 4.6,
+              "option_cost_cum_pct": 33.25,
+              "option_friction_und_bps": 35.0,
+              "perp_hedge_fee_bps": 7.0,
+              "profit_factor": 1.133,
+              "worst_period_notional_pct": -5.52,
+              "worst_period_on_20pct_margin_pct": -27.58
+            },
+            "P2_C4_SHORT_ABOVE_DEV_MEDIAN": {
+              "ann_sharpe": 0.162,
+              "cvar99_notional_pct": -3.09,
+              "gross_cum_notional_pct": 36.15,
+              "hedge_cost_cum_pct": 16.34,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 31.74,
+              "mean_net_bps_ci95": [
+                -5.02,
+                6.46
+              ],
+              "mean_net_bps_per_slot": 0.75,
+              "n_eff": 310.14,
+              "n_flat": 305,
+              "n_long": 0,
+              "n_short": 49,
+              "n_slots": 354,
+              "n_trades": 49,
+              "net_cum_notional_pct": 2.66,
+              "option_cost_cum_pct": 17.15,
+              "option_friction_und_bps": 35.0,
+              "perp_hedge_fee_bps": 7.0,
+              "profit_factor": 1.124,
+              "worst_period_notional_pct": -5.52,
+              "worst_period_on_20pct_margin_pct": -27.58
+            },
+            "P3_C4_TWO_SIDED_DEV_TERTILES": {
+              "ann_sharpe": -4.103,
+              "cvar99_notional_pct": -3.14,
+              "gross_cum_notional_pct": -14.8,
+              "hedge_cost_cum_pct": 47.42,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": true,
+              "max_drawdown_on_20pct_margin_pct": 99.65,
+              "mean_net_bps_ci95": [
+                -39.1,
+                -20.44
+              ],
+              "mean_net_bps_per_slot": -29.93,
+              "n_eff": 286.8,
+              "n_flat": 229,
+              "n_long": 110,
+              "n_short": 15,
+              "n_slots": 354,
+              "n_trades": 125,
+              "net_cum_notional_pct": -105.97,
+              "option_cost_cum_pct": 43.75,
+              "option_friction_und_bps": 35.0,
+              "perp_hedge_fee_bps": 7.0,
+              "profit_factor": 0.157,
+              "worst_period_notional_pct": -3.5,
+              "worst_period_on_20pct_margin_pct": -17.52
+            },
+            "P4_EWMA_SHORT_ABOVE_DEV_MEDIAN": {
+              "ann_sharpe": -0.36,
+              "cvar99_notional_pct": -4.62,
+              "gross_cum_notional_pct": 40.47,
+              "hedge_cost_cum_pct": 23.51,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 76.53,
+              "mean_net_bps_ci95": [
+                -9.3,
+                5.17
+              ],
+              "mean_net_bps_per_slot": -2.23,
+              "n_eff": 325.9,
+              "n_flat": 283,
+              "n_long": 0,
+              "n_short": 71,
+              "n_slots": 354,
+              "n_trades": 71,
+              "net_cum_notional_pct": -7.89,
+              "option_cost_cum_pct": 24.85,
+              "option_friction_und_bps": 35.0,
+              "perp_hedge_fee_bps": 7.0,
+              "profit_factor": 0.809,
+              "worst_period_notional_pct": -5.52,
+              "worst_period_on_20pct_margin_pct": -27.58
+            }
+          },
+          "FRICTIONLESS_0BPS": {
+            "P0_ALWAYS_SHORT_STRADDLE": {
+              "ann_sharpe": 4.724,
+              "cvar99_notional_pct": -4.5,
+              "gross_cum_notional_pct": 168.08,
+              "hedge_cost_cum_pct": 0.0,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 45.37,
+              "mean_net_bps_ci95": [
+                33.82,
+                61.34
+              ],
+              "mean_net_bps_per_slot": 47.48,
+              "n_eff": 244.45,
+              "n_flat": 0,
+              "n_long": 0,
+              "n_short": 354,
+              "n_slots": 354,
+              "n_trades": 354,
+              "net_cum_notional_pct": 168.08,
+              "option_cost_cum_pct": 0.0,
+              "option_friction_und_bps": 0.0,
+              "perp_hedge_fee_bps": 0.0,
+              "profit_factor": 3.119,
+              "worst_period_notional_pct": -5.41,
+              "worst_period_on_20pct_margin_pct": -27.05
+            },
+            "P1_C4_SHORT_POSITIVE_SPREAD": {
+              "ann_sharpe": 3.279,
+              "cvar99_notional_pct": -2.41,
+              "gross_cum_notional_pct": 69.77,
+              "hedge_cost_cum_pct": 0.0,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 22.23,
+              "mean_net_bps_ci95": [
+                11.56,
+                29.16
+              ],
+              "mean_net_bps_per_slot": 19.71,
+              "n_eff": 203.65,
+              "n_flat": 259,
+              "n_long": 0,
+              "n_short": 95,
+              "n_slots": 354,
+              "n_trades": 95,
+              "net_cum_notional_pct": 69.77,
+              "option_cost_cum_pct": 0.0,
+              "option_friction_und_bps": 0.0,
+              "perp_hedge_fee_bps": 0.0,
+              "profit_factor": 5.556,
+              "worst_period_notional_pct": -4.45,
+              "worst_period_on_20pct_margin_pct": -22.23
+            },
+            "P2_C4_SHORT_ABOVE_DEV_MEDIAN": {
+              "ann_sharpe": 2.031,
+              "cvar99_notional_pct": -2.25,
+              "gross_cum_notional_pct": 36.15,
+              "hedge_cost_cum_pct": 0.0,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 22.23,
+              "mean_net_bps_ci95": [
+                3.4,
+                17.59
+              ],
+              "mean_net_bps_per_slot": 10.21,
+              "n_eff": 229.96,
+              "n_flat": 305,
+              "n_long": 0,
+              "n_short": 49,
+              "n_slots": 354,
+              "n_trades": 49,
+              "net_cum_notional_pct": 36.15,
+              "option_cost_cum_pct": 0.0,
+              "option_friction_und_bps": 0.0,
+              "perp_hedge_fee_bps": 0.0,
+              "profit_factor": 4.243,
+              "worst_period_notional_pct": -4.45,
+              "worst_period_on_20pct_margin_pct": -22.23
+            },
+            "P3_C4_TWO_SIDED_DEV_TERTILES": {
+              "ann_sharpe": -0.647,
+              "cvar99_notional_pct": -2.45,
+              "gross_cum_notional_pct": -14.8,
+              "hedge_cost_cum_pct": 0.0,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 70.12,
+              "mean_net_bps_ci95": [
+                -12.22,
+                5.15
+              ],
+              "mean_net_bps_per_slot": -4.18,
+              "n_eff": 260.58,
+              "n_flat": 229,
+              "n_long": 110,
+              "n_short": 15,
+              "n_slots": 354,
+              "n_trades": 125,
+              "net_cum_notional_pct": -14.8,
+              "option_cost_cum_pct": 0.0,
+              "option_friction_und_bps": 0.0,
+              "perp_hedge_fee_bps": 0.0,
+              "profit_factor": 0.769,
+              "worst_period_notional_pct": -2.92,
+              "worst_period_on_20pct_margin_pct": -14.6
+            },
+            "P4_EWMA_SHORT_ABOVE_DEV_MEDIAN": {
+              "ann_sharpe": 1.811,
+              "cvar99_notional_pct": -3.66,
+              "gross_cum_notional_pct": 40.47,
+              "hedge_cost_cum_pct": 0.0,
+              "margin_ratio": 0.2,
+              "margin_wipeout_flag": false,
+              "max_drawdown_on_20pct_margin_pct": 49.87,
+              "mean_net_bps_ci95": [
+                2.58,
+                21.41
+              ],
+              "mean_net_bps_per_slot": 11.43,
+              "n_eff": 199.1,
+              "n_flat": 283,
+              "n_long": 0,
+              "n_short": 71,
+              "n_slots": 354,
+              "n_trades": 71,
+              "net_cum_notional_pct": 40.47,
+              "option_cost_cum_pct": 0.0,
+              "option_friction_und_bps": 0.0,
+              "perp_hedge_fee_bps": 0.0,
+              "profit_factor": 2.775,
+              "worst_period_notional_pct": -4.45,
+              "worst_period_on_20pct_margin_pct": -22.23
+            }
+          }
+        },
+        "provenance_disclosure": "SYNTHETIC_BS_STRADDLE_DVOL_PROXY_NOT_ACTUAL_OPTION_QUOTES"
+      },
+      "vrp_signal_diagnostics_2024_2026": {
+        "corr_c4_spread_vs_realized_vrp_pearson": 0.31599649821110093,
+        "corr_c4_spread_vs_realized_vrp_spearman": 0.35127678923095695,
+        "corr_c4_spread_vs_short_straddle_gross_spearman": 0.2382503993886916,
+        "mean_c4_vol_pct": 54.79,
+        "mean_dvol_pct": 49.01,
+        "mean_realized_vol_pct": 45.21,
+        "mean_realized_vrp_vol_pts": 3.81,
+        "ols_realized_vrp_on_c4_spread": {
+          "intercept": 6.138409906227355,
+          "slope": 0.4031701821558562
+        },
+        "pct_days_dvol_gt_realized": 70.72
+      }
+    }
+  },
+  "live_pit_verified_chain_spreads": {
+    "atm_spread_stats_by_dte": {
+      "dte_0_2d": {
+        "median_mark_btc": 0.0188,
+        "median_mark_iv_pct": 83.97,
+        "median_rel_spread_pct": 6.75,
+        "median_spread_bps_of_underlying": 10.0,
+        "n_atm_quotes": 2786,
+        "p90_rel_spread_pct": 12.395,
+        "p90_spread_bps_of_underlying": 20.0
+      },
+      "dte_20_40d": {
+        "n": 0
+      },
+      "dte_2_5d": {
+        "median_mark_btc": 0.0289,
+        "median_mark_iv_pct": 80.39,
+        "median_rel_spread_pct": 4.56,
+        "median_spread_bps_of_underlying": 10.0,
+        "n_atm_quotes": 3080,
+        "p90_rel_spread_pct": 6.438,
+        "p90_spread_bps_of_underlying": 25.0
+      },
+      "dte_5_10d": {
+        "median_mark_btc": 0.047,
+        "median_mark_iv_pct": 75.16,
+        "median_rel_spread_pct": 2.475,
+        "median_spread_bps_of_underlying": 10.0,
+        "n_atm_quotes": 740,
+        "p90_rel_spread_pct": 3.153,
+        "p90_spread_bps_of_underlying": 15.0
+      }
+    },
+    "rows_with_two_sided_bid_ask": 141136,
+    "sample_value_keys": [
+      "ask_price",
+      "base_currency",
+      "bid_price",
+      "creation_timestamp",
+      "currency",
+      "estimated_delivery_price",
+      "expiry_ms",
+      "expiry_utc",
+      "extra_fields",
+      "high",
+      "instrument_name",
+      "interest_rate",
+      "last",
+      "low",
+      "mark_iv",
+      "mark_price",
+      "mid_price",
+      "open_interest",
+      "option_type",
+      "quote_currency",
+      "strike",
+      "underlying_index",
+      "underlying_price",
+      "volume",
+      "volume_usd"
+    ],
+    "total_option_records": 148023
+  },
+  "live_trading": "DISABLED",
+  "manifest_sha256": "8ddf0017de05224350a71c03e36a544db975e736ca9c4cd1ffed1dab2f463399",
+  "options_historical_data_classification": "PARTIAL",
+  "pit_source_classification": {
+    "binance_vision_um_kline_5m_2020_2026": "PIT_RECONSTRUCTED",
+    "deribit_dvol_1d_2021_2026": "PIT_RECONSTRUCTED",
+    "deribit_historical_l1_l2_bid_ask_2021_2026": "PIT_UNVERIFIED",
+    "deribit_history_option_trades_2025_2026": "PIT_RECONSTRUCTED",
+    "deribit_live_option_chain_20261208_20261210": "PIT_VERIFIED"
+  },
+  "source_commit": "fd9ccaf8ad61b057ed04fd81a600035c1ef7428d"
+}

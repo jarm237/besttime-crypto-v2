@@ -46,21 +46,30 @@ class Stream:
     timeout_s: float = 8.0
 
     def validate(self, require_activation: bool = True) -> None:
-        if self.source not in ("binance_um", "binance_spot"):
+        if self.source not in ("binance_um", "binance_spot", "deribit"):
             raise ValueError("Unexpected source")
-        if self.host not in ("https://fapi.binance.com", "https://api.binance.com"):
-            raise ValueError("Host not on public Binance allowlist")
+        if self.host not in ("https://fapi.binance.com", "https://api.binance.com", "https://www.deribit.com"):
+            raise ValueError("Host not on public market-data allowlist")
+        expected_host = {
+            "binance_um": "https://fapi.binance.com",
+            "binance_spot": "https://api.binance.com",
+            "deribit": "https://www.deribit.com",
+        }[self.source]
+        if self.host != expected_host:
+            raise ValueError("Source/host pairing is not authorized")
         if self.host == "https://fapi.binance.com" and not (
             self.path.startswith("/fapi/v1/") or self.path == "/futures/data/openInterestHist"
         ):
             raise ValueError("Futures path not on allowlist")
         if self.host == "https://api.binance.com" and self.path != "/api/v3/klines":
             raise ValueError("Spot path not on allowlist")
+        if self.host == "https://www.deribit.com" and self.path not in DERIBIT_APPROVED_PATHS:
+            raise ValueError("Deribit path not on public read-only allowlist")
         if self.path not in APPROVED_PATHS:
             raise ValueError("Path outside explicit read-only market data allowlist")
         if not all(isinstance(k, str) and isinstance(v, (str, int)) for k, v in self.params.items()):
             raise ValueError("Request params must be primitives")
-        if self.cadence_s not in (300, 3600) or not (0 <= self.offset_s < self.cadence_s):
+        if self.cadence_s not in (300, 900, 3600) or not (0 <= self.offset_s < self.cadence_s):
             raise ValueError("Bad cadence/offset")
         if self.max_attempts < 1 or self.max_attempts > 3:
             raise ValueError("Retry bound invalid")
@@ -70,6 +79,18 @@ class Stream:
             raise ValueError(f"{self.stream_id} needs an explicit active_from_utc")
         if self.active_from_utc is not None:
             parse_stamp(self.active_from_utc)
+
+    def resolve_params(self, slot_ms: int) -> dict[str, str | int]:
+        """Resolve exact GET query parameters for a scheduled slot."""
+        if self.path == "/api/v2/public/get_volatility_index_data":
+            window_ms = int(self.params.get("window_s", 600)) * 1000
+            return {
+                "currency": self.params["currency"],
+                "end_timestamp": slot_ms,
+                "resolution": self.params["resolution"],
+                "start_timestamp": slot_ms - window_ms,
+            }
+        return dict(self.params)
 
     @property
     def activation_ms(self) -> int:
@@ -108,11 +129,31 @@ class Stream:
             first += self.cadence_ms
 
 
+DERIBIT_APPROVED_PATHS = frozenset({
+    "/api/v2/public/get_volatility_index_data",
+    "/api/v2/public/get_book_summary_by_currency",
+})
+
 APPROVED_PATHS = frozenset({
     "/fapi/v1/openInterest", "/futures/data/openInterestHist", "/fapi/v1/premiumIndex",
     "/fapi/v1/fundingRate", "/fapi/v1/fundingInfo", "/fapi/v1/exchangeInfo",
     "/api/v3/klines", "/fapi/v1/klines", "/fapi/v1/time",
-})
+}) | DERIBIT_APPROVED_PATHS
+
+
+def deribit_defaults() -> tuple[Stream, ...]:
+    """Two public read-only Deribit BTC options/DVOL streams (N2)."""
+    D = "https://www.deribit.com"
+    return (
+        Stream(
+            "deribit_dvol_btc", "deribit", D, "/api/v2/public/get_volatility_index_data",
+            {"currency": "BTC", "resolution": "60", "window_s": 600}, 300, 45, grace_s=120,
+        ),
+        Stream(
+            "deribit_opt_summary_btc", "deribit", D, "/api/v2/public/get_book_summary_by_currency",
+            {"currency": "BTC", "kind": "option"}, 900, 100, grace_s=120,
+        ),
+    )
 
 
 def defaults() -> tuple[Stream, ...]:
@@ -139,14 +180,15 @@ def to_payload(streams: tuple[Stream, ...] | list[Stream]) -> dict:
     return {"version": VERSION, "slot_semantics":"UTC_GRID_PLUS_OFFSET_PLANNED_FIRE", "streams":[asdict(s) for s in streams]}
 
 
-def activate(root: Path, at_ms: int | None = None) -> Path:
+def activate(root: Path, at_ms: int | None = None, *, include_deribit: bool = False) -> Path:
     """Explicit one-time activation; never infer activation from SQLite history."""
     root.mkdir(parents=True, exist_ok=True)
     path = root / "streams.json"
     if path.exists():
         raise FileExistsError("streams.json already exists; refuse to reset activation")
     moment = stamp(utc_ms() if at_ms is None else at_ms)
-    streams = [replace(s, active_from_utc=moment) for s in defaults()]
+    base = defaults() + deribit_defaults() if include_deribit else defaults()
+    streams = [replace(s, active_from_utc=moment) for s in base]
     data = to_payload(streams)
     encoded = canonical(data)
     payload = encoded + b"\n"
@@ -177,8 +219,13 @@ def load(root: Path) -> tuple[tuple[Stream, ...], str]:
     if data.get("version") != VERSION or data.get("slot_semantics") != "UTC_GRID_PLUS_OFFSET_PLANNED_FIRE":
         raise ValueError("Unexpected collector config version")
     streams = tuple(Stream(**x) for x in data["streams"])
-    if len({s.stream_id for s in streams}) != len(streams) or len(streams) != 9:
-        raise ValueError("Expected 9 unique streams")
+    if len({s.stream_id for s in streams}) != len(streams) or len(streams) not in (9, 11):
+        raise ValueError("Expected 9 (Binance N1) or 11 (Binance+Deribit N2) unique streams")
+    stream_ids = {s.stream_id for s in streams}
+    n1_ids = {s.stream_id for s in defaults()}
+    n2_ids = n1_ids | {s.stream_id for s in deribit_defaults()}
+    if stream_ids not in (n1_ids, n2_ids):
+        raise ValueError("Activated stream identities do not match the N1 or N2 registry")
     for s in streams:
         s.validate()
     digest = hashlib.sha256(canonical(data)).hexdigest()

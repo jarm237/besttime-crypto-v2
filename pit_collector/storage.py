@@ -213,7 +213,7 @@ class Storage:
              response_received_ms: int | None = None, rtt_ms: float | None = None,
              http_status: int | None = None, headers: dict | None = None,
              error_class: str | None = None, inserted_ms: int | None = None,
-             pre_blob_hook=None) -> str:
+             pre_blob_hook=None, request_params: dict | None = None) -> str:
         inserted_ms = utc_ms() if inserted_ms is None else inserted_ms
         self._check_time_not_sealed(inserted_ms)
         sha = rel = None
@@ -230,13 +230,16 @@ class Storage:
                 if isinstance(parsed.get(name), int):
                     event_ms = parsed[name]
                     break
+            if event_ms is None and isinstance(parsed.get("usOut"), int):
+                event_ms = parsed["usOut"] // 1000
         if status == "MISSING_CAPTURE":
             assert origin == "GAP_RECONCILED" and attempt_no == 0 and body is None
         ident = str(uuid4())
+        effective_params = stream.params if request_params is None else request_params
         values = dict(
             capture_id=ident, collector_version=VERSION, config_sha256=config_sha256,
             stream_id=stream.stream_id, source=stream.source, endpoint=stream.path,
-            request_params_json=canonical(stream.params).decode("utf-8"),
+            request_params_json=canonical(effective_params).decode("utf-8"),
             scheduled_slot_ms=slot_ms, attempt_no=attempt_no, capture_origin=origin,
             capture_status=status, request_started_ms=request_started_ms,
             response_received_ms=response_received_ms, rtt_ms=rtt_ms,

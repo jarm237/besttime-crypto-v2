@@ -1,0 +1,99 @@
+{
+  "dataset_qa_summary": {
+    "archive_count": 83,
+    "archives_bundle_sha256": "aac4251fba451abbf5db7e5a75d7f9ca95cdeba981b822b92f5b2a7140694cff",
+    "first_ym": "2020-01",
+    "last_ym": "2026-11",
+    "total_anomalous_close_times": 0,
+    "total_duplicate_timestamps": 0,
+    "total_missing_bars": 0,
+    "total_valid_bars": 727488
+  },
+  "frozen_models": {
+    "1d": {
+      "artifact_sha256": "342b3568d9286064c7c0eafaabbf7f6111db5d2c64a783a79657e6feab55d4ea",
+      "frozen_training_end_utc": "2023-12-30T00:05:00.000Z",
+      "frozen_training_start_utc": "2020-02-01T00:05:00.000Z",
+      "model_fingerprint": "6233a7b58ae16a3128b3b59b0cd730d11e61049456bc7d6c9c9c81e2d4d25cc6",
+      "model_version": "B2_Pure_HAR_RV_v1.0",
+      "n_train_rows": 1429
+    },
+    "3d": {
+      "artifact_sha256": "047b7e5b87e7284850984c7059491d36a3556b5ee7b6f90174f8a4f4e0a160b7",
+      "frozen_training_end_utc": "2023-12-28T00:05:00.000Z",
+      "frozen_training_start_utc": "2020-02-01T00:05:00.000Z",
+      "model_fingerprint": "ff16bac590c427f9c58ade7f9643cb10955eb6199217987cf534e39603aff84a",
+      "model_version": "B2_Pure_HAR_RV_v1.0",
+      "n_train_rows": 1427
+    }
+  },
+  "generated_at_utc": "2026-12-09T20:35:26.952Z",
+  "idempotent_resume_verified": true,
+  "lag_scenarios_ms": {
+    "LAG_15M_CONSERVATIVE": 900000,
+    "LAG_60M_CONSERVATIVE": 3600000,
+    "LAG_75S_COLLECTOR_MIRROR": 75000
+  },
+  "manifest_sha256": "5d7592749c12d379e5aa7c1cb2548bd5aa72c2c844b6d1afb1936009a2bc87d7",
+  "oos_eligibility_manifest_sha256": "f6136cbfb6c3d70d95f5b1cb21e626f0fa334d4024310ed29189422484aac4a7",
+  "pit_source_classification": [
+    {
+      "archive_note": "Official Binance Vision monthly ZIP + .CHECKSUM (ARCHIVE_NOT_NATIVE_VINTAGE)",
+      "checksum_verified_count": 48,
+      "pit_class": "PIT_RECONSTRUCTED",
+      "source_id": "binance_vision_um_kline_5m_2020_2023"
+    },
+    {
+      "archive_note": "Official Binance Vision monthly ZIP + .CHECKSUM (ARCHIVE_NOT_NATIVE_VINTAGE)",
+      "checksum_verified_count": 35,
+      "pit_class": "PIT_RECONSTRUCTED",
+      "source_id": "binance_vision_um_kline_5m_2024_2026"
+    },
+    {
+      "archive_note": "Live 11-stream native capture active since 2026-12-08T05:43:26Z (<31d warmup, untouched)",
+      "pit_class": "PIT_VERIFIED",
+      "source_id": "native_pit_collector_btc_native_pit_v1"
+    }
+  ],
+  "replay_db_integrity_check": "ok",
+  "replay_db_path": "D:\\Workspaces\\besttime-crypto-v2\\pit_research_exports\\har_rv_parallel_eval\\har_rv_historical_replay.sqlite",
+  "replay_pass1": {
+    "inserted_rows": 14966,
+    "skipped_existing_idempotent_rows": 0,
+    "skipped_missing_features": 2,
+    "stats_by_scenario": {
+      "LAG_15M_CONSERVATIVE": {
+        "eligible_1d": 2494,
+        "eligible_3d": 2494,
+        "skipped_features": 1
+      },
+      "LAG_60M_CONSERVATIVE": {
+        "eligible_1d": 2494,
+        "eligible_3d": 2494,
+        "skipped_features": 1
+      },
+      "LAG_75S_COLLECTOR_MIRROR": {
+        "eligible_1d": 2495,
+        "eligible_3d": 2495,
+        "skipped_features": 0
+      }
+    },
+    "total_rows_generated": 14966
+  },
+  "replay_pass2_idempotency_check": {
+    "inserted_rows": 0,
+    "skipped_existing_idempotent_rows": 62,
+    "skipped_missing_features": 0,
+    "stats_by_scenario": {
+      "LAG_75S_COLLECTOR_MIRROR": {
+        "eligible_1d": 31,
+        "eligible_3d": 31,
+        "skipped_features": 0
+      }
+    },
+    "total_rows_generated": 62
+  },
+  "source_commit": "fd9ccaf8ad61b057ed04fd81a600035c1ef7428d",
+  "total_replay_rows": 14966,
+  "trading": "DISABLED"
+}
