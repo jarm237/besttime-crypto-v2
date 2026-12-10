@@ -1,0 +1,1578 @@
+{
+  "generated_utc": "2026-12-10T08:11:33.535437+00:00",
+  "hypothesis_id": "F2_PERP_ONLY_CROSS_SECTIONAL_FUNDING_DISPERSION",
+  "provenance_class": "RECONSTRUCTED",
+  "contamination_label": "TEMPORAL_EVAL_PRIOR_BTC_PRICE_OVERLAP_DISCLOSED",
+  "live_trading": "DISABLED",
+  "universe_qa": {
+    "symbol_count": 28,
+    "total_verified_archives": 5418,
+    "delisted_or_migrated_symbols": [
+      "LUNAUSDT",
+      "MATICUSDT",
+      "EOSUSDT"
+    ],
+    "symbols_with_non_8h_funding_intervals": [
+      {
+        "symbol": "SOLUSDT",
+        "interval_counts_hours": {
+          "8": 6454,
+          "4": 2,
+          "2": 99
+        }
+      },
+      {
+        "symbol": "FTTUSDT",
+        "interval_counts_hours": {
+          "8": 3474,
+          "2": 48
+        }
+      }
+    ],
+    "per_symbol": {
+      "BTCUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51624,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "ETHUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51768,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "SOLUSDT": {
+        "klines_1h_bars": 51720,
+        "mark_1h_bars": 51648,
+        "funding_settlements": 6555,
+        "intervals_hours": {
+          "8": 6454,
+          "4": 2,
+          "2": 99
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "BNBUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51624,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "XRPUSDT": {
+        "klines_1h_bars": 51720,
+        "mark_1h_bars": 51648,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "DOGEUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51768,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "ADAUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51768,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "AVAXUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51624,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "LINKUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51624,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "LTCUSDT": {
+        "klines_1h_bars": 51720,
+        "mark_1h_bars": 51768,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "DOTUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51624,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "NEARUSDT": {
+        "klines_1h_bars": 51720,
+        "mark_1h_bars": 51648,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "TRXUSDT": {
+        "klines_1h_bars": 51720,
+        "mark_1h_bars": 51648,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "UNIUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51648,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "BCHUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51768,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "ATOMUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51768,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "ETCUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51768,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "FILUSDT": {
+        "klines_1h_bars": 51720,
+        "mark_1h_bars": 51768,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "AAVEUSDT": {
+        "klines_1h_bars": 51840,
+        "mark_1h_bars": 51768,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "ARBUSDT": {
+        "klines_1h_bars": 32361,
+        "mark_1h_bars": 32339,
+        "funding_settlements": 4046,
+        "intervals_hours": {
+          "8": 4046
+        },
+        "first_utc": "2023-03-23T15:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "SUIUSDT": {
+        "klines_1h_bars": 31376,
+        "mark_1h_bars": 31356,
+        "funding_settlements": 3922,
+        "intervals_hours": {
+          "8": 3922
+        },
+        "first_utc": "2023-05-03T16:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "1000PEPEUSDT": {
+        "klines_1h_bars": 31328,
+        "mark_1h_bars": 31309,
+        "funding_settlements": 3916,
+        "intervals_hours": {
+          "8": 3916
+        },
+        "first_utc": "2023-05-05T16:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "LUNAUSDT": {
+        "klines_1h_bars": 11160,
+        "mark_1h_bars": 12724,
+        "funding_settlements": 1410,
+        "intervals_hours": {
+          "8": 1410
+        },
+        "first_utc": "2021-01-28T07:00:00.000Z",
+        "last_utc": "2022-05-13T06:00:00.000Z",
+        "delisted_or_migrated_in_window": true
+      },
+      "FTTUSDT": {
+        "klines_1h_bars": 40581,
+        "mark_1h_bars": 40527,
+        "funding_settlements": 3522,
+        "intervals_hours": {
+          "8": 3474,
+          "2": 48
+        },
+        "first_utc": "2022-04-15T03:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "MATICUSDT": {
+        "klines_1h_bars": 32386,
+        "mark_1h_bars": 51624,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2024-09-11T09:00:00.000Z",
+        "delisted_or_migrated_in_window": true
+      },
+      "FTMUSDT": {
+        "klines_1h_bars": 51720,
+        "mark_1h_bars": 51768,
+        "funding_settlements": 4892,
+        "intervals_hours": {
+          "8": 4892
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "WAVESUSDT": {
+        "klines_1h_bars": 51720,
+        "mark_1h_bars": 51648,
+        "funding_settlements": 4892,
+        "intervals_hours": {
+          "8": 4892
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2026-11-30T23:00:00.000Z",
+        "delisted_or_migrated_in_window": false
+      },
+      "EOSUSDT": {
+        "klines_1h_bars": 38434,
+        "mark_1h_bars": 51768,
+        "funding_settlements": 6480,
+        "intervals_hours": {
+          "8": 6480
+        },
+        "first_utc": "2021-01-01T00:00:00.000Z",
+        "last_utc": "2025-05-21T09:00:00.000Z",
+        "delisted_or_migrated_in_window": true
+      }
+    }
+  },
+  "phase1a_fail_fast_screen": {
+    "rank_autocorrelation_spearman": {
+      "lag_1d_3slots": 0.4529,
+      "lag_3d_9slots": 0.3608,
+      "lag_7d_21slots": 0.3107
+    },
+    "dev_2021_2023_pair_1x_gross": {
+      "n_slots": 3193,
+      "causal_realized_fund_bps_8h": 3.348,
+      "causal_realized_fund_ann_pct": 36.67,
+      "px_spread_ann_return_pct": -5.45,
+      "px_spread_ann_vol_pct": 74.95,
+      "worst_8h_px_spread_pct": -31.95,
+      "p01_8h_px_spread_pct": -5.84
+    },
+    "eval_2024_2026_pair_1x_gross": {
+      "n_slots": 3193,
+      "causal_realized_fund_bps_8h": 1.018,
+      "causal_realized_fund_ann_pct": 11.14,
+      "px_spread_ann_return_pct": 3.02,
+      "px_spread_ann_vol_pct": 49.61,
+      "px_spread_beta_neutral_ann_return_pct": 19.22,
+      "px_spread_beta_neutral_ann_vol_pct": 48.15,
+      "worst_8h_px_spread_pct": -15.07,
+      "p01_8h_px_spread_pct": -4.22
+    },
+    "min_holding_days_to_breakeven": {
+      "RETAIL_TAKER": {
+        "pair_rt_bps": 32.0,
+        "dev_breakeven_days": 3.19,
+        "eval_breakeven_days": 10.48
+      },
+      "VIP0_LIMIT_MAKER": {
+        "pair_rt_bps": 16.0,
+        "dev_breakeven_days": 1.59,
+        "eval_breakeven_days": 5.24
+      },
+      "INSTITUTIONAL_MM": {
+        "pair_rt_bps": 8.0,
+        "dev_breakeven_days": 0.8,
+        "eval_breakeven_days": 2.62
+      }
+    },
+    "by_year": {
+      "2021": {
+        "slots": 1005,
+        "avg_eligible_universe": 15.0,
+        "contemp_p80_p20_bps_8h": 2.575,
+        "contemp_top3_bot3_bps_8h": 5.399,
+        "causal_realized_fund_bps_8h": 3.064,
+        "causal_realized_fund_ann_pct": 33.55,
+        "causal_px_spread_ann_return_pct": 218.44,
+        "causal_px_spread_ann_vol_pct": 81.77,
+        "carry_to_spread_vol_ratio": 0.41,
+        "worst_8h_px_spread_pct": -14.8
+      },
+      "2022": {
+        "slots": 1095,
+        "avg_eligible_universe": 15.0,
+        "contemp_p80_p20_bps_8h": 1.761,
+        "contemp_top3_bot3_bps_8h": 6.477,
+        "causal_realized_fund_bps_8h": 5.444,
+        "causal_realized_fund_ann_pct": 59.61,
+        "causal_px_spread_ann_return_pct": -218.14,
+        "causal_px_spread_ann_vol_pct": 89.15,
+        "carry_to_spread_vol_ratio": 0.669,
+        "worst_8h_px_spread_pct": -31.95
+      },
+      "2023": {
+        "slots": 1095,
+        "avg_eligible_universe": 15.0,
+        "contemp_p80_p20_bps_8h": 0.824,
+        "contemp_top3_bot3_bps_8h": 2.237,
+        "causal_realized_fund_bps_8h": 1.518,
+        "causal_realized_fund_ann_pct": 16.62,
+        "causal_px_spread_ann_return_pct": 1.36,
+        "causal_px_spread_ann_vol_pct": 47.32,
+        "carry_to_spread_vol_ratio": 0.351,
+        "worst_8h_px_spread_pct": -6.67
+      },
+      "2024": {
+        "slots": 1098,
+        "avg_eligible_universe": 15.0,
+        "contemp_p80_p20_bps_8h": 0.86,
+        "contemp_top3_bot3_bps_8h": 2.128,
+        "causal_realized_fund_bps_8h": 1.466,
+        "causal_realized_fund_ann_pct": 16.06,
+        "causal_px_spread_ann_return_pct": 20.72,
+        "causal_px_spread_ann_vol_pct": 58.06,
+        "carry_to_spread_vol_ratio": 0.277,
+        "worst_8h_px_spread_pct": -12.88
+      },
+      "2025": {
+        "slots": 1095,
+        "avg_eligible_universe": 15.0,
+        "contemp_p80_p20_bps_8h": 0.819,
+        "contemp_top3_bot3_bps_8h": 1.673,
+        "causal_realized_fund_bps_8h": 0.767,
+        "causal_realized_fund_ann_pct": 8.4,
+        "causal_px_spread_ann_return_pct": 25.87,
+        "causal_px_spread_ann_vol_pct": 48.35,
+        "carry_to_spread_vol_ratio": 0.174,
+        "worst_8h_px_spread_pct": -15.07
+      },
+      "2026": {
+        "slots": 1002,
+        "avg_eligible_universe": 15.0,
+        "contemp_p80_p20_bps_8h": 0.88,
+        "contemp_top3_bot3_bps_8h": 1.81,
+        "causal_realized_fund_bps_8h": 0.8,
+        "causal_realized_fund_ann_pct": 8.76,
+        "causal_px_spread_ann_return_pct": -41.35,
+        "causal_px_spread_ann_vol_pct": 40.01,
+        "carry_to_spread_vol_ratio": 0.219,
+        "worst_8h_px_spread_pct": -5.66
+      }
+    }
+  },
+  "phase1b_bounded_pilot": {
+    "dev_2021_2023": {
+      "RETAIL_TAKER": {
+        "F2_UNCONDITIONAL_DISPERSION_WEEKLY": {
+          "policy": "F2_UNCONDITIONAL_DISPERSION_WEEKLY",
+          "fee_tier": "RETAIL_TAKER",
+          "pair_rt_bps": 32.0,
+          "gross_leverage": 1.0,
+          "active_pct": 96.8,
+          "final_equity_usdt": 238530.78,
+          "net_pnl_usdt": 138530.78,
+          "cagr_pct": 33.61,
+          "excess_cagr_vs_rf_pct": 29.11,
+          "ann_vol_pct": 32.41,
+          "sharpe_vs_0": 1.05,
+          "sharpe_vs_rf": 0.92,
+          "max_drawdown_pct": 50.55,
+          "worst_8h_ret_pct": -8.75,
+          "p01_8h_ret_pct": -2.46,
+          "gross_funding_pnl_usdt": 79702.0,
+          "price_spread_pnl_usdt": 89118.39,
+          "total_friction_usdt": 30289.61,
+          "annualized_turnover_multiple": 124.75,
+          "rebalance_events": 152,
+          "delisting_events": 1,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.6543,
+          "ann_ret_ci95_pct": [
+            -9.49,
+            83.61
+          ],
+          "sharpe_rf_ci95": [
+            -0.46,
+            2.22
+          ],
+          "by_year": {
+            "2021": {
+              "slots": 1095,
+              "active_pct": 90.4,
+              "cum_return_pct": 194.08,
+              "ann_vol_pct": 43.1,
+              "sharpe_0": 2.72
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": -42.1,
+              "ann_vol_pct": 28.45,
+              "sharpe_0": -1.78
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 40.08,
+              "ann_vol_pct": 21.75,
+              "sharpe_0": 1.66
+            }
+          }
+        },
+        "F2_DOLLAR_NEUTRAL_WEEKLY": {
+          "policy": "F2_DOLLAR_NEUTRAL_WEEKLY",
+          "fee_tier": "RETAIL_TAKER",
+          "pair_rt_bps": 32.0,
+          "gross_leverage": 1.0,
+          "active_pct": 79.5,
+          "final_equity_usdt": 249979.78,
+          "net_pnl_usdt": 149979.78,
+          "cagr_pct": 35.72,
+          "excess_cagr_vs_rf_pct": 31.22,
+          "ann_vol_pct": 30.94,
+          "sharpe_vs_0": 1.14,
+          "sharpe_vs_rf": 0.99,
+          "max_drawdown_pct": 47.63,
+          "worst_8h_ret_pct": -8.75,
+          "p01_8h_ret_pct": -2.44,
+          "gross_funding_pnl_usdt": 80170.97,
+          "price_spread_pnl_usdt": 99190.95,
+          "total_friction_usdt": 29382.14,
+          "annualized_turnover_multiple": 120.8,
+          "rebalance_events": 139,
+          "delisting_events": 1,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.6543,
+          "ann_ret_ci95_pct": [
+            -8.09,
+            83.13
+          ],
+          "sharpe_rf_ci95": [
+            -0.41,
+            2.29
+          ],
+          "by_year": {
+            "2021": {
+              "slots": 1095,
+              "active_pct": 82.7,
+              "cum_return_pct": 241.55,
+              "ann_vol_pct": 42.4,
+              "sharpe_0": 3.11
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 92.3,
+              "cum_return_pct": -42.94,
+              "ann_vol_pct": 27.21,
+              "sharpe_0": -1.93
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 63.6,
+              "cum_return_pct": 28.27,
+              "ann_vol_pct": 17.88,
+              "sharpe_0": 1.48
+            }
+          }
+        },
+        "F2_BETA_NEUTRAL_WEEKLY": {
+          "policy": "F2_BETA_NEUTRAL_WEEKLY",
+          "fee_tier": "RETAIL_TAKER",
+          "pair_rt_bps": 32.0,
+          "gross_leverage": 1.0,
+          "active_pct": 79.5,
+          "final_equity_usdt": 241700.03,
+          "net_pnl_usdt": 141700.03,
+          "cagr_pct": 34.2,
+          "excess_cagr_vs_rf_pct": 29.7,
+          "ann_vol_pct": 29.11,
+          "sharpe_vs_0": 1.15,
+          "sharpe_vs_rf": 1.0,
+          "max_drawdown_pct": 37.04,
+          "worst_8h_ret_pct": -8.37,
+          "p01_8h_ret_pct": -2.32,
+          "gross_funding_pnl_usdt": 70377.7,
+          "price_spread_pnl_usdt": 100401.66,
+          "total_friction_usdt": 29079.34,
+          "annualized_turnover_multiple": 120.01,
+          "rebalance_events": 139,
+          "delisting_events": 1,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.6668,
+          "ann_ret_ci95_pct": [
+            -7.04,
+            79.52
+          ],
+          "sharpe_rf_ci95": [
+            -0.41,
+            2.33
+          ],
+          "by_year": {
+            "2021": {
+              "slots": 1095,
+              "active_pct": 82.7,
+              "cum_return_pct": 224.3,
+              "ann_vol_pct": 40.91,
+              "sharpe_0": 3.08
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 92.3,
+              "cum_return_pct": -31.42,
+              "ann_vol_pct": 24.59,
+              "sharpe_0": -1.41
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 63.6,
+              "cum_return_pct": 8.68,
+              "ann_vol_pct": 15.89,
+              "sharpe_0": 0.6
+            }
+          }
+        }
+      },
+      "VIP0_LIMIT_MAKER": {
+        "F2_UNCONDITIONAL_DISPERSION_WEEKLY": {
+          "policy": "F2_UNCONDITIONAL_DISPERSION_WEEKLY",
+          "fee_tier": "VIP0_LIMIT_MAKER",
+          "pair_rt_bps": 16.0,
+          "gross_leverage": 1.0,
+          "active_pct": 96.8,
+          "final_equity_usdt": 254131.19,
+          "net_pnl_usdt": 154131.19,
+          "cagr_pct": 36.46,
+          "excess_cagr_vs_rf_pct": 31.96,
+          "ann_vol_pct": 32.39,
+          "sharpe_vs_0": 1.12,
+          "sharpe_vs_rf": 0.98,
+          "max_drawdown_pct": 49.43,
+          "worst_8h_ret_pct": -8.75,
+          "p01_8h_ret_pct": -2.45,
+          "gross_funding_pnl_usdt": 82020.27,
+          "price_spread_pnl_usdt": 87910.65,
+          "total_friction_usdt": 15799.73,
+          "annualized_turnover_multiple": 128.67,
+          "rebalance_events": 152,
+          "delisting_events": 1,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.6546,
+          "ann_ret_ci95_pct": [
+            -7.32,
+            85.64
+          ],
+          "sharpe_rf_ci95": [
+            -0.39,
+            2.28
+          ],
+          "by_year": {
+            "2021": {
+              "slots": 1095,
+              "active_pct": 90.4,
+              "cum_return_pct": 200.34,
+              "ann_vol_pct": 43.08,
+              "sharpe_0": 2.77
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": -40.97,
+              "ann_vol_pct": 28.42,
+              "sharpe_0": -1.71
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 43.34,
+              "ann_vol_pct": 21.74,
+              "sharpe_0": 1.76
+            }
+          }
+        },
+        "F2_DOLLAR_NEUTRAL_WEEKLY": {
+          "policy": "F2_DOLLAR_NEUTRAL_WEEKLY",
+          "fee_tier": "VIP0_LIMIT_MAKER",
+          "pair_rt_bps": 16.0,
+          "gross_leverage": 1.0,
+          "active_pct": 94.9,
+          "final_equity_usdt": 273700.55,
+          "net_pnl_usdt": 173700.55,
+          "cagr_pct": 39.88,
+          "excess_cagr_vs_rf_pct": 35.38,
+          "ann_vol_pct": 32.09,
+          "sharpe_vs_0": 1.2,
+          "sharpe_vs_rf": 1.06,
+          "max_drawdown_pct": 49.43,
+          "worst_8h_ret_pct": -8.75,
+          "p01_8h_ret_pct": -2.43,
+          "gross_funding_pnl_usdt": 85642.0,
+          "price_spread_pnl_usdt": 104605.88,
+          "total_friction_usdt": 16547.33,
+          "annualized_turnover_multiple": 134.69,
+          "rebalance_events": 152,
+          "delisting_events": 1,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.6546,
+          "ann_ret_ci95_pct": [
+            -5.19,
+            87.43
+          ],
+          "sharpe_rf_ci95": [
+            -0.32,
+            2.38
+          ],
+          "by_year": {
+            "2021": {
+              "slots": 1095,
+              "active_pct": 88.5,
+              "cum_return_pct": 222.18,
+              "ann_vol_pct": 42.77,
+              "sharpe_0": 2.95
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": -40.97,
+              "ann_vol_pct": 28.42,
+              "sharpe_0": -1.71
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 96.2,
+              "cum_return_pct": 43.91,
+              "ann_vol_pct": 20.98,
+              "sharpe_0": 1.84
+            }
+          }
+        },
+        "F2_BETA_NEUTRAL_WEEKLY": {
+          "policy": "F2_BETA_NEUTRAL_WEEKLY",
+          "fee_tier": "VIP0_LIMIT_MAKER",
+          "pair_rt_bps": 16.0,
+          "gross_leverage": 1.0,
+          "active_pct": 94.9,
+          "final_equity_usdt": 252894.28,
+          "net_pnl_usdt": 152894.28,
+          "cagr_pct": 36.24,
+          "excess_cagr_vs_rf_pct": 31.74,
+          "ann_vol_pct": 29.9,
+          "sharpe_vs_0": 1.18,
+          "sharpe_vs_rf": 1.03,
+          "max_drawdown_pct": 40.35,
+          "worst_8h_ret_pct": -8.36,
+          "p01_8h_ret_pct": -2.3,
+          "gross_funding_pnl_usdt": 73119.78,
+          "price_spread_pnl_usdt": 95901.48,
+          "total_friction_usdt": 16126.97,
+          "annualized_turnover_multiple": 132.12,
+          "rebalance_events": 152,
+          "delisting_events": 1,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.667,
+          "ann_ret_ci95_pct": [
+            -4.48,
+            80.59
+          ],
+          "sharpe_rf_ci95": [
+            -0.33,
+            2.33
+          ],
+          "by_year": {
+            "2021": {
+              "slots": 1095,
+              "active_pct": 88.5,
+              "cum_return_pct": 206.94,
+              "ann_vol_pct": 41.25,
+              "sharpe_0": 2.92
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": -30.55,
+              "ann_vol_pct": 25.57,
+              "sharpe_0": -1.3
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 96.2,
+              "cum_return_pct": 18.64,
+              "ann_vol_pct": 17.79,
+              "sharpe_0": 1.05
+            }
+          }
+        }
+      }
+    },
+    "eval_2024_2026": {
+      "RETAIL_TAKER": {
+        "F2_UNCONDITIONAL_DISPERSION_WEEKLY": {
+          "policy": "F2_UNCONDITIONAL_DISPERSION_WEEKLY",
+          "fee_tier": "RETAIL_TAKER",
+          "pair_rt_bps": 32.0,
+          "gross_leverage": 1.0,
+          "active_pct": 100.0,
+          "final_equity_usdt": 184233.27,
+          "net_pnl_usdt": 84233.27,
+          "cagr_pct": 23.3,
+          "excess_cagr_vs_rf_pct": 18.8,
+          "ann_vol_pct": 24.13,
+          "sharpe_vs_0": 0.99,
+          "sharpe_vs_rf": 0.8,
+          "max_drawdown_pct": 30.3,
+          "worst_8h_ret_pct": -7.93,
+          "p01_8h_ret_pct": -1.99,
+          "gross_funding_pnl_usdt": 17135.21,
+          "price_spread_pnl_usdt": 87727.19,
+          "total_friction_usdt": 20629.13,
+          "annualized_turnover_multiple": 86.23,
+          "rebalance_events": 153,
+          "delisting_events": 2,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5135,
+          "ann_ret_ci95_pct": [
+            -5.7,
+            51.34
+          ],
+          "sharpe_rf_ci95": [
+            -0.39,
+            1.97
+          ],
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 36.15,
+              "ann_vol_pct": 30.04,
+              "sharpe_0": 1.18
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 10.2,
+              "ann_vol_pct": 20.7,
+              "sharpe_0": 0.57
+            },
+            "2026": {
+              "slots": 1001,
+              "active_pct": 100.0,
+              "cum_return_pct": 22.8,
+              "ann_vol_pct": 20.01,
+              "sharpe_0": 1.22
+            }
+          }
+        },
+        "F2_DOLLAR_NEUTRAL_WEEKLY": {
+          "policy": "F2_DOLLAR_NEUTRAL_WEEKLY",
+          "fee_tier": "RETAIL_TAKER",
+          "pair_rt_bps": 32.0,
+          "gross_leverage": 1.0,
+          "active_pct": 42.1,
+          "final_equity_usdt": 175553.13,
+          "net_pnl_usdt": 75553.13,
+          "cagr_pct": 21.28,
+          "excess_cagr_vs_rf_pct": 16.78,
+          "ann_vol_pct": 16.36,
+          "sharpe_vs_0": 1.26,
+          "sharpe_vs_rf": 0.99,
+          "max_drawdown_pct": 17.73,
+          "worst_8h_ret_pct": -3.64,
+          "p01_8h_ret_pct": -1.42,
+          "gross_funding_pnl_usdt": 9542.11,
+          "price_spread_pnl_usdt": 76242.53,
+          "total_friction_usdt": 10231.52,
+          "annualized_turnover_multiple": 41.9,
+          "rebalance_events": 87,
+          "delisting_events": 2,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.7268,
+          "ann_ret_ci95_pct": [
+            1.61,
+            40.06
+          ],
+          "sharpe_rf_ci95": [
+            -0.17,
+            2.13
+          ],
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 57.9,
+              "cum_return_pct": 49.66,
+              "ann_vol_pct": 22.04,
+              "sharpe_0": 1.93
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 34.0,
+              "cum_return_pct": -0.82,
+              "ann_vol_pct": 12.58,
+              "sharpe_0": -0.0
+            },
+            "2026": {
+              "slots": 1001,
+              "active_pct": 33.8,
+              "cum_return_pct": 18.27,
+              "ann_vol_pct": 12.15,
+              "sharpe_0": 1.57
+            }
+          }
+        },
+        "F2_BETA_NEUTRAL_WEEKLY": {
+          "policy": "F2_BETA_NEUTRAL_WEEKLY",
+          "fee_tier": "RETAIL_TAKER",
+          "pair_rt_bps": 32.0,
+          "gross_leverage": 1.0,
+          "active_pct": 42.1,
+          "final_equity_usdt": 182279.31,
+          "net_pnl_usdt": 82279.31,
+          "cagr_pct": 22.85,
+          "excess_cagr_vs_rf_pct": 18.35,
+          "ann_vol_pct": 14.69,
+          "sharpe_vs_0": 1.47,
+          "sharpe_vs_rf": 1.17,
+          "max_drawdown_pct": 14.35,
+          "worst_8h_ret_pct": -2.83,
+          "p01_8h_ret_pct": -1.32,
+          "gross_funding_pnl_usdt": 7590.39,
+          "price_spread_pnl_usdt": 84804.3,
+          "total_friction_usdt": 10115.37,
+          "annualized_turnover_multiple": 41.72,
+          "rebalance_events": 87,
+          "delisting_events": 2,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.7271,
+          "ann_ret_ci95_pct": [
+            5.45,
+            39.3
+          ],
+          "sharpe_rf_ci95": [
+            0.06,
+            2.3
+          ],
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 57.9,
+              "cum_return_pct": 43.97,
+              "ann_vol_pct": 19.14,
+              "sharpe_0": 1.99
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 34.0,
+              "cum_return_pct": 4.38,
+              "ann_vol_pct": 11.71,
+              "sharpe_0": 0.42
+            },
+            "2026": {
+              "slots": 1001,
+              "active_pct": 33.8,
+              "cum_return_pct": 21.3,
+              "ann_vol_pct": 11.7,
+              "sharpe_0": 1.86
+            }
+          }
+        }
+      },
+      "VIP0_LIMIT_MAKER": {
+        "F2_UNCONDITIONAL_DISPERSION_WEEKLY": {
+          "policy": "F2_UNCONDITIONAL_DISPERSION_WEEKLY",
+          "fee_tier": "VIP0_LIMIT_MAKER",
+          "pair_rt_bps": 16.0,
+          "gross_leverage": 1.0,
+          "active_pct": 100.0,
+          "final_equity_usdt": 197209.84,
+          "net_pnl_usdt": 97209.84,
+          "cagr_pct": 26.21,
+          "excess_cagr_vs_rf_pct": 21.71,
+          "ann_vol_pct": 24.11,
+          "sharpe_vs_0": 1.09,
+          "sharpe_vs_rf": 0.9,
+          "max_drawdown_pct": 29.97,
+          "worst_8h_ret_pct": -7.93,
+          "p01_8h_ret_pct": -1.99,
+          "gross_funding_pnl_usdt": 17611.62,
+          "price_spread_pnl_usdt": 90543.57,
+          "total_friction_usdt": 10945.35,
+          "annualized_turnover_multiple": 89.36,
+          "rebalance_events": 153,
+          "delisting_events": 2,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5139,
+          "ann_ret_ci95_pct": [
+            -3.33,
+            53.74
+          ],
+          "sharpe_rf_ci95": [
+            -0.3,
+            2.07
+          ],
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 39.32,
+              "ann_vol_pct": 30.02,
+              "sharpe_0": 1.25
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 12.72,
+              "ann_vol_pct": 20.68,
+              "sharpe_0": 0.68
+            },
+            "2026": {
+              "slots": 1001,
+              "active_pct": 100.0,
+              "cum_return_pct": 25.58,
+              "ann_vol_pct": 19.97,
+              "sharpe_0": 1.35
+            }
+          }
+        },
+        "F2_DOLLAR_NEUTRAL_WEEKLY": {
+          "policy": "F2_DOLLAR_NEUTRAL_WEEKLY",
+          "fee_tier": "VIP0_LIMIT_MAKER",
+          "pair_rt_bps": 16.0,
+          "gross_leverage": 1.0,
+          "active_pct": 87.5,
+          "final_equity_usdt": 151537.33,
+          "net_pnl_usdt": 51537.33,
+          "cagr_pct": 15.32,
+          "excess_cagr_vs_rf_pct": 10.82,
+          "ann_vol_pct": 23.07,
+          "sharpe_vs_0": 0.73,
+          "sharpe_vs_rf": 0.54,
+          "max_drawdown_pct": 29.97,
+          "worst_8h_ret_pct": -7.93,
+          "p01_8h_ret_pct": -1.97,
+          "gross_funding_pnl_usdt": 14696.9,
+          "price_spread_pnl_usdt": 45460.63,
+          "total_friction_usdt": 8620.21,
+          "annualized_turnover_multiple": 69.83,
+          "rebalance_events": 146,
+          "delisting_events": 2,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5139,
+          "ann_ret_ci95_pct": [
+            -12.94,
+            43.68
+          ],
+          "sharpe_rf_ci95": [
+            -0.72,
+            1.74
+          ],
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 92.3,
+              "cum_return_pct": 21.37,
+              "ann_vol_pct": 29.33,
+              "sharpe_0": 0.81
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 82.7,
+              "cum_return_pct": 3.68,
+              "ann_vol_pct": 19.47,
+              "sharpe_0": 0.28
+            },
+            "2026": {
+              "slots": 1001,
+              "active_pct": 87.4,
+              "cum_return_pct": 20.42,
+              "ann_vol_pct": 18.45,
+              "sharpe_0": 1.19
+            }
+          }
+        },
+        "F2_BETA_NEUTRAL_WEEKLY": {
+          "policy": "F2_BETA_NEUTRAL_WEEKLY",
+          "fee_tier": "VIP0_LIMIT_MAKER",
+          "pair_rt_bps": 16.0,
+          "gross_leverage": 1.0,
+          "active_pct": 87.5,
+          "final_equity_usdt": 158894.63,
+          "net_pnl_usdt": 58894.63,
+          "cagr_pct": 17.21,
+          "excess_cagr_vs_rf_pct": 12.71,
+          "ann_vol_pct": 20.61,
+          "sharpe_vs_0": 0.87,
+          "sharpe_vs_rf": 0.66,
+          "max_drawdown_pct": 27.91,
+          "worst_8h_ret_pct": -7.82,
+          "p01_8h_ret_pct": -1.76,
+          "gross_funding_pnl_usdt": 11410.45,
+          "price_spread_pnl_usdt": 55918.27,
+          "total_friction_usdt": 8434.09,
+          "annualized_turnover_multiple": 68.95,
+          "rebalance_events": 146,
+          "delisting_events": 2,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5402,
+          "ann_ret_ci95_pct": [
+            -6.84,
+            41.81
+          ],
+          "sharpe_rf_ci95": [
+            -0.52,
+            1.91
+          ],
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 92.3,
+              "cum_return_pct": 17.58,
+              "ann_vol_pct": 25.73,
+              "sharpe_0": 0.76
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 82.7,
+              "cum_return_pct": 7.0,
+              "ann_vol_pct": 16.71,
+              "sharpe_0": 0.49
+            },
+            "2026": {
+              "slots": 1001,
+              "active_pct": 87.4,
+              "cum_return_pct": 26.3,
+              "ann_vol_pct": 18.01,
+              "sharpe_0": 1.51
+            }
+          }
+        }
+      },
+      "INSTITUTIONAL_MM": {
+        "F2_UNCONDITIONAL_DISPERSION_WEEKLY": {
+          "policy": "F2_UNCONDITIONAL_DISPERSION_WEEKLY",
+          "fee_tier": "INSTITUTIONAL_MM",
+          "pair_rt_bps": 8.0,
+          "gross_leverage": 1.0,
+          "active_pct": 100.0,
+          "final_equity_usdt": 204032.15,
+          "net_pnl_usdt": 104032.15,
+          "cagr_pct": 27.7,
+          "excess_cagr_vs_rf_pct": 23.2,
+          "ann_vol_pct": 24.1,
+          "sharpe_vs_0": 1.14,
+          "sharpe_vs_rf": 0.95,
+          "max_drawdown_pct": 29.8,
+          "worst_8h_ret_pct": -7.92,
+          "p01_8h_ret_pct": -1.99,
+          "gross_funding_pnl_usdt": 17857.11,
+          "price_spread_pnl_usdt": 92007.61,
+          "total_friction_usdt": 5832.57,
+          "annualized_turnover_multiple": 90.98,
+          "rebalance_events": 153,
+          "delisting_events": 2,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.514,
+          "ann_ret_ci95_pct": [
+            -2.14,
+            54.95
+          ],
+          "sharpe_rf_ci95": [
+            -0.26,
+            2.12
+          ],
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 40.93,
+              "ann_vol_pct": 30.02,
+              "sharpe_0": 1.29
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 14.01,
+              "ann_vol_pct": 20.67,
+              "sharpe_0": 0.74
+            },
+            "2026": {
+              "slots": 1001,
+              "active_pct": 100.0,
+              "cum_return_pct": 26.99,
+              "ann_vol_pct": 19.95,
+              "sharpe_0": 1.41
+            }
+          }
+        },
+        "F2_DOLLAR_NEUTRAL_WEEKLY": {
+          "policy": "F2_DOLLAR_NEUTRAL_WEEKLY",
+          "fee_tier": "INSTITUTIONAL_MM",
+          "pair_rt_bps": 8.0,
+          "gross_leverage": 1.0,
+          "active_pct": 98.7,
+          "final_equity_usdt": 196850.11,
+          "net_pnl_usdt": 96850.11,
+          "cagr_pct": 26.14,
+          "excess_cagr_vs_rf_pct": 21.64,
+          "ann_vol_pct": 24.03,
+          "sharpe_vs_0": 1.09,
+          "sharpe_vs_rf": 0.9,
+          "max_drawdown_pct": 29.8,
+          "worst_8h_ret_pct": -7.92,
+          "p01_8h_ret_pct": -1.99,
+          "gross_funding_pnl_usdt": 17640.34,
+          "price_spread_pnl_usdt": 84927.04,
+          "total_friction_usdt": 5717.27,
+          "annualized_turnover_multiple": 89.0,
+          "rebalance_events": 153,
+          "delisting_events": 2,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.514,
+          "ann_ret_ci95_pct": [
+            -3.57,
+            53.36
+          ],
+          "sharpe_rf_ci95": [
+            -0.31,
+            2.06
+          ],
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 40.93,
+              "ann_vol_pct": 30.02,
+              "sharpe_0": 1.29
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 96.2,
+              "cum_return_pct": 9.99,
+              "ann_vol_pct": 20.42,
+              "sharpe_0": 0.57
+            },
+            "2026": {
+              "slots": 1001,
+              "active_pct": 100.0,
+              "cum_return_pct": 26.99,
+              "ann_vol_pct": 19.95,
+              "sharpe_0": 1.41
+            }
+          }
+        },
+        "F2_BETA_NEUTRAL_WEEKLY": {
+          "policy": "F2_BETA_NEUTRAL_WEEKLY",
+          "fee_tier": "INSTITUTIONAL_MM",
+          "pair_rt_bps": 8.0,
+          "gross_leverage": 1.0,
+          "active_pct": 98.7,
+          "final_equity_usdt": 194256.25,
+          "net_pnl_usdt": 94256.25,
+          "cagr_pct": 25.56,
+          "excess_cagr_vs_rf_pct": 21.06,
+          "ann_vol_pct": 21.55,
+          "sharpe_vs_0": 1.16,
+          "sharpe_vs_rf": 0.96,
+          "max_drawdown_pct": 27.73,
+          "worst_8h_ret_pct": -7.82,
+          "p01_8h_ret_pct": -1.77,
+          "gross_funding_pnl_usdt": 13362.34,
+          "price_spread_pnl_usdt": 86348.31,
+          "total_friction_usdt": 5454.4,
+          "annualized_turnover_multiple": 86.31,
+          "rebalance_events": 153,
+          "delisting_events": 2,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5403,
+          "ann_ret_ci95_pct": [
+            0.53,
+            49.05
+          ],
+          "sharpe_rf_ci95": [
+            -0.18,
+            2.17
+          ],
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 31.38,
+              "ann_vol_pct": 26.3,
+              "sharpe_0": 1.17
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 96.2,
+              "cum_return_pct": 15.48,
+              "ann_vol_pct": 17.66,
+              "sharpe_0": 0.9
+            },
+            "2026": {
+              "slots": 1001,
+              "active_pct": 100.0,
+              "cum_return_pct": 28.04,
+              "ann_vol_pct": 19.57,
+              "sharpe_0": 1.48
+            }
+          }
+        }
+      }
+    },
+    "eval_paired_bootstrap_contrasts": {
+      "RETAIL_TAKER": {
+        "F2_UNCONDITIONAL_DISPERSION_WEEKLY_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.09701147491221251,
+            0.46295407189013477
+          ],
+          "sharpe_diff_ci95": [
+            -0.21584732204894017,
+            2.148859061912042
+          ]
+        },
+        "F2_DOLLAR_NEUTRAL_WEEKLY_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.007596206571436435,
+            0.37330645410954894
+          ],
+          "sharpe_diff_ci95": [
+            0.23134185436090932,
+            2.502851127148839
+          ]
+        },
+        "F2_BETA_NEUTRAL_WEEKLY_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            0.027537198139019347,
+            0.36089223175507046
+          ],
+          "sharpe_diff_ci95": [
+            0.5053659224396835,
+            2.6359379951426543
+          ]
+        },
+        "BETA_vs_DOLLAR_NEUTRAL": {
+          "ann_diff_ci95": [
+            -0.04822508993224779,
+            0.0675830955592214
+          ],
+          "sharpe_diff_ci95": [
+            -0.13517614391646512,
+            0.5477112988744286
+          ]
+        }
+      },
+      "VIP0_LIMIT_MAKER": {
+        "F2_UNCONDITIONAL_DISPERSION_WEEKLY_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.07395309151501321,
+            0.4876842932227164
+          ],
+          "sharpe_diff_ci95": [
+            -0.12001627283077815,
+            2.2458688405749885
+          ]
+        },
+        "F2_DOLLAR_NEUTRAL_WEEKLY_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.17026500070126194,
+            0.39050419357027466
+          ],
+          "sharpe_diff_ci95": [
+            -0.5186631883899264,
+            1.9461100564992313
+          ]
+        },
+        "F2_BETA_NEUTRAL_WEEKLY_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.10944265165404683,
+            0.3630844366681194
+          ],
+          "sharpe_diff_ci95": [
+            -0.2899222690204656,
+            2.046596435677437
+          ]
+        },
+        "BETA_vs_DOLLAR_NEUTRAL": {
+          "ann_diff_ci95": [
+            -0.07245624634484468,
+            0.09868398716696869
+          ],
+          "sharpe_diff_ci95": [
+            -0.20674210422566805,
+            0.496862362036252
+          ]
+        }
+      },
+      "INSTITUTIONAL_MM": {
+        "F2_UNCONDITIONAL_DISPERSION_WEEKLY_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.06260520609765378,
+            0.5000452536692747
+          ],
+          "sharpe_diff_ci95": [
+            -0.07205842773294327,
+            2.2967245393295417
+          ]
+        },
+        "F2_DOLLAR_NEUTRAL_WEEKLY_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.08227416124016118,
+            0.48142608286368427
+          ],
+          "sharpe_diff_ci95": [
+            -0.14477225736599963,
+            2.2320456347007687
+          ]
+        },
+        "F2_BETA_NEUTRAL_WEEKLY_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.039763199474575836,
+            0.4433373081749829
+          ],
+          "sharpe_diff_ci95": [
+            0.021389467322071164,
+            2.393611590734765
+          ]
+        },
+        "BETA_vs_DOLLAR_NEUTRAL": {
+          "ann_diff_ci95": [
+            -0.09651746510024833,
+            0.08430875294587403
+          ],
+          "sharpe_diff_ci95": [
+            -0.2643843845493855,
+            0.42751832709503845
+          ]
+        }
+      }
+    },
+    "eval_sensitivities_primary_fee": {
+      "GROSS_LEVERAGE_2X": {
+        "F2_UNCONDITIONAL_DISPERSION_WEEKLY": {
+          "cagr_pct": 47.87,
+          "excess_cagr_vs_rf_pct": 43.37,
+          "ann_vol_pct": 49.01,
+          "sharpe_vs_0": 1.05,
+          "sharpe_vs_rf": 0.95,
+          "max_drawdown_pct": 55.24,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.1551
+        },
+        "F2_DOLLAR_NEUTRAL_WEEKLY": {
+          "cagr_pct": 23.99,
+          "excess_cagr_vs_rf_pct": 19.49,
+          "ann_vol_pct": 46.97,
+          "sharpe_vs_0": 0.69,
+          "sharpe_vs_rf": 0.6,
+          "max_drawdown_pct": 56.62,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.1551
+        },
+        "F2_BETA_NEUTRAL_WEEKLY": {
+          "cagr_pct": 29.89,
+          "excess_cagr_vs_rf_pct": 25.39,
+          "ann_vol_pct": 41.88,
+          "sharpe_vs_0": 0.84,
+          "sharpe_vs_rf": 0.73,
+          "max_drawdown_pct": 51.93,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.1729
+        }
+      },
+      "FUNDING_HAIRCUT_MINUS25PCT": {
+        "F2_UNCONDITIONAL_DISPERSION_WEEKLY": {
+          "cagr_pct": 24.86,
+          "excess_cagr_vs_rf_pct": 20.36,
+          "ann_vol_pct": 24.12,
+          "sharpe_vs_0": 1.04,
+          "sharpe_vs_rf": 0.86,
+          "max_drawdown_pct": 30.08,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5137
+        },
+        "F2_DOLLAR_NEUTRAL_WEEKLY": {
+          "cagr_pct": 14.15,
+          "excess_cagr_vs_rf_pct": 9.65,
+          "ann_vol_pct": 23.08,
+          "sharpe_vs_0": 0.69,
+          "sharpe_vs_rf": 0.49,
+          "max_drawdown_pct": 30.72,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5137
+        },
+        "F2_BETA_NEUTRAL_WEEKLY": {
+          "cagr_pct": 16.28,
+          "excess_cagr_vs_rf_pct": 11.78,
+          "ann_vol_pct": 20.61,
+          "sharpe_vs_0": 0.84,
+          "sharpe_vs_rf": 0.62,
+          "max_drawdown_pct": 28.01,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5399
+        }
+      },
+      "FUNDING_HAIRCUT_MINUS50PCT": {
+        "F2_UNCONDITIONAL_DISPERSION_WEEKLY": {
+          "cagr_pct": 23.52,
+          "excess_cagr_vs_rf_pct": 19.02,
+          "ann_vol_pct": 24.12,
+          "sharpe_vs_0": 1.0,
+          "sharpe_vs_rf": 0.81,
+          "max_drawdown_pct": 30.19,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5135
+        },
+        "F2_DOLLAR_NEUTRAL_WEEKLY": {
+          "cagr_pct": 12.99,
+          "excess_cagr_vs_rf_pct": 8.49,
+          "ann_vol_pct": 23.08,
+          "sharpe_vs_0": 0.64,
+          "sharpe_vs_rf": 0.45,
+          "max_drawdown_pct": 31.73,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5135
+        },
+        "F2_BETA_NEUTRAL_WEEKLY": {
+          "cagr_pct": 15.37,
+          "excess_cagr_vs_rf_pct": 10.87,
+          "ann_vol_pct": 20.62,
+          "sharpe_vs_0": 0.8,
+          "sharpe_vs_rf": 0.58,
+          "max_drawdown_pct": 28.11,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5397
+        }
+      },
+      "IDLE_CASH_EARNS_4P5PCT_TBILL": {
+        "F2_UNCONDITIONAL_DISPERSION_WEEKLY": {
+          "cagr_pct": 26.21,
+          "excess_cagr_vs_rf_pct": 21.71,
+          "ann_vol_pct": 24.11,
+          "sharpe_vs_0": 1.09,
+          "sharpe_vs_rf": 0.9,
+          "max_drawdown_pct": 29.97,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5139
+        },
+        "F2_DOLLAR_NEUTRAL_WEEKLY": {
+          "cagr_pct": 15.97,
+          "excess_cagr_vs_rf_pct": 11.47,
+          "ann_vol_pct": 23.07,
+          "sharpe_vs_0": 0.76,
+          "sharpe_vs_rf": 0.56,
+          "max_drawdown_pct": 29.97,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5139
+        },
+        "F2_BETA_NEUTRAL_WEEKLY": {
+          "cagr_pct": 17.87,
+          "excess_cagr_vs_rf_pct": 13.37,
+          "ann_vol_pct": 20.61,
+          "sharpe_vs_0": 0.9,
+          "sharpe_vs_rf": 0.68,
+          "max_drawdown_pct": 27.91,
+          "liquidation_events": 0,
+          "min_margin_ratio_observed": 0.5402
+        }
+      }
+    }
+  }
+}
