@@ -1,0 +1,4345 @@
+{
+  "generated_utc": "2026-12-10T06:55:40.388613+00:00",
+  "hypothesis_id": "F1_BTC_SPOT_PERP_FUNDING_CARRY",
+  "provenance_class": "RECONSTRUCTED",
+  "contamination_label": "TEMPORAL_EVAL_PRIOR_PRICE_OVERLAP_DISCLOSED",
+  "live_trading": "DISABLED",
+  "splits": {
+    "DEV": {
+      "start_utc": "2020-01-01T00:00:00.000Z",
+      "end_excl_utc": "2024-01-01T00:00:00.000Z"
+    },
+    "EVAL": {
+      "start_utc": "2024-01-01T00:00:00.000Z",
+      "end_excl_utc": "2026-12-01T00:00:00.000Z"
+    }
+  },
+  "data_qa": {
+    "spot_kline_5m": {
+      "dataset": "spot_kline_5m",
+      "archive_count": 83,
+      "first_month": "2020-01",
+      "last_month": "2026-11",
+      "raw_rows": 727026,
+      "unique_valid_bars": 727018,
+      "timestamp_unit_counts": {
+        "ms": 525714,
+        "us": 201312
+      },
+      "duplicate_count": 0,
+      "misaligned_count": 0,
+      "bad_close_time_count": 8,
+      "invalid_price_count": 0,
+      "first_bar_utc": "2020-01-01T00:00:00.000Z",
+      "last_bar_utc": "2026-11-30T23:55:00.000Z"
+    },
+    "um_kline_5m": {
+      "dataset": "um_kline_5m",
+      "archive_count": 83,
+      "first_month": "2020-01",
+      "last_month": "2026-11",
+      "raw_rows": 727488,
+      "unique_valid_bars": 727488,
+      "timestamp_unit_counts": {
+        "ms": 727488,
+        "us": 0
+      },
+      "duplicate_count": 0,
+      "misaligned_count": 0,
+      "bad_close_time_count": 0,
+      "invalid_price_count": 0,
+      "first_bar_utc": "2020-01-01T00:00:00.000Z",
+      "last_bar_utc": "2026-11-30T23:55:00.000Z"
+    },
+    "markPriceKlines": {
+      "dataset": "markPriceKlines",
+      "archive_count": 83,
+      "first_month": "2020-01",
+      "last_month": "2026-11",
+      "raw_rows": 724882,
+      "unique_valid_bars": 724882,
+      "timestamp_unit_counts": {
+        "ms": 724882,
+        "us": 0
+      },
+      "duplicate_count": 0,
+      "misaligned_count": 0,
+      "bad_close_time_count": 0,
+      "invalid_price_count": 0,
+      "first_bar_utc": "2020-01-01T00:00:00.000Z",
+      "last_bar_utc": "2026-11-30T23:55:00.000Z"
+    },
+    "premiumIndexKlines": {
+      "dataset": "premiumIndexKlines",
+      "archive_count": 83,
+      "first_month": "2020-01",
+      "last_month": "2026-11",
+      "raw_rows": 725150,
+      "unique_valid_bars": 725150,
+      "timestamp_unit_counts": {
+        "ms": 725150,
+        "us": 0
+      },
+      "duplicate_count": 0,
+      "misaligned_count": 0,
+      "bad_close_time_count": 0,
+      "invalid_price_count": 0,
+      "first_bar_utc": "2020-01-01T00:00:00.000Z",
+      "last_bar_utc": "2026-11-30T23:55:00.000Z"
+    },
+    "fundingRate": {
+      "dataset": "fundingRate",
+      "archive_count": 83,
+      "first_month": "2020-01",
+      "last_month": "2026-11",
+      "raw_rows": 7578,
+      "unique_valid_settlements": 7578,
+      "duplicate_count": 0,
+      "non_8h_interval_count": 0,
+      "invalid_value_count": 0,
+      "drift_violation_count": 0,
+      "max_abs_jitter_ms": 47,
+      "first_slot_utc": "2020-01-01T00:00:00.000Z",
+      "last_slot_utc": "2026-11-30T16:00:00.000Z",
+      "min_rate_bps": -30.0,
+      "max_rate_bps": 30.0,
+      "pct_positive_all": 0.8603853259435207,
+      "pct_negative_all": 0.1396146740564793
+    },
+    "panel_summary": {
+      "total_8h_slots": 7578,
+      "dev_slots": 4383,
+      "eval_slots": 3195,
+      "missing_funding_slots": 0,
+      "missing_exec_spot_slots": 4,
+      "missing_exec_perp_slots": 0,
+      "missing_intraperiod_mark_slots": 0,
+      "eligible_exec_slots_dev": 4379,
+      "eligible_exec_slots_eval": 3194
+    }
+  },
+  "predictive_evaluation_eval": {
+    "primary_5m_causal": {
+      "H1_8h": {
+        "horizon_slots": 1,
+        "horizon_hours": 8,
+        "n_dev": 4378,
+        "n_eval": 3194,
+        "dev_mean_target_bps": 1.36832501142074,
+        "eval_mean_target_bps": 0.6306915779586726,
+        "eval_std_target_bps": 0.8524785094701813,
+        "models": {
+          "M_AR1": {
+            "features": [
+              "f_last_bps"
+            ],
+            "dev_intercept": 0.2875803386424698,
+            "dev_coefs": {
+              "f_last_bps": 0.791428217584335
+            },
+            "oos_r2_vs_dev_mean": 0.7884222396958878,
+            "oos_r2_vs_zero": 0.7608838392210677,
+            "pearson_corr": 0.8150557074787348,
+            "spearman_rank_ic": 0.7400724221640361,
+            "sign_accuracy": 0.8772698810269255,
+            "mae_bps": 0.33629309314047207,
+            "rmse_bps": 0.5184878775991647,
+            "dm_vs_dev_mean_tstat": 16.77098310440695,
+            "dm_vs_dev_mean_pval": 3.978710893677339e-63,
+            "dm_vs_naive_persist_tstat": 0.06435718182995993,
+            "dm_vs_naive_persist_pval": 0.948685823260596
+          },
+          "M_FUNDING_EMA": {
+            "features": [
+              "f_ema3_bps",
+              "f_ema9_bps",
+              "f_ema21_bps"
+            ],
+            "dev_intercept": 0.0891721136826762,
+            "dev_coefs": {
+              "f_ema3_bps": 0.8310800158839446,
+              "f_ema9_bps": -0.13062853386160234,
+              "f_ema21_bps": 0.23834273963763164
+            },
+            "oos_r2_vs_dev_mean": 0.8371168402111264,
+            "oos_r2_vs_zero": 0.8159163998698412,
+            "pearson_corr": 0.8480154351740585,
+            "spearman_rank_ic": 0.78564131538851,
+            "sign_accuracy": 0.8835316217908579,
+            "mae_bps": 0.28325409860930945,
+            "rmse_bps": 0.45492697793355086,
+            "dm_vs_dev_mean_tstat": 17.11034779210959,
+            "dm_vs_dev_mean_pval": 1.2425534068913437e-65,
+            "dm_vs_naive_persist_tstat": 5.786116737858995,
+            "dm_vs_naive_persist_pval": 7.203216480696122e-09
+          },
+          "M_FUNDING_PLUS_BASIS": {
+            "features": [
+              "f_ema3_bps",
+              "f_ema9_bps",
+              "f_ema21_bps",
+              "basis_bps",
+              "basis_ema9_bps"
+            ],
+            "dev_intercept": 0.23277773437957783,
+            "dev_coefs": {
+              "f_ema3_bps": 0.48523695124622274,
+              "f_ema9_bps": 0.28404258925817927,
+              "f_ema21_bps": 0.07969342295429305,
+              "basis_bps": 0.19428201105915482,
+              "basis_ema9_bps": -0.1541645797978978
+            },
+            "oos_r2_vs_dev_mean": 0.8237701872042196,
+            "oos_r2_vs_zero": 0.8008325818840898,
+            "pearson_corr": 0.8385446315405617,
+            "spearman_rank_ic": 0.7554425949769463,
+            "sign_accuracy": 0.8778960551033187,
+            "mae_bps": 0.32365673461230365,
+            "rmse_bps": 0.4731984235268747,
+            "dm_vs_dev_mean_tstat": 16.411417095721443,
+            "dm_vs_dev_mean_pval": 1.5846323421485823e-60,
+            "dm_vs_naive_persist_tstat": 3.4389907647183593,
+            "dm_vs_naive_persist_pval": 0.0005838871525509194
+          }
+        }
+      },
+      "H3_24h": {
+        "horizon_slots": 3,
+        "horizon_hours": 24,
+        "n_dev": 4378,
+        "n_eval": 3192,
+        "dev_mean_target_bps": 4.10691790772042,
+        "eval_mean_target_bps": 1.8901002506265663,
+        "eval_std_target_bps": 2.3763637838920744,
+        "models": {
+          "M_AR1": {
+            "features": [
+              "f_last_bps"
+            ],
+            "dev_intercept": 1.0970949937239514,
+            "dev_coefs": {
+              "f_last_bps": 2.204090238950869
+            },
+            "oos_r2_vs_dev_mean": 0.8037559638104635,
+            "oos_r2_vs_zero": 0.7751894797344528,
+            "pearson_corr": 0.835732684204548,
+            "spearman_rank_ic": 0.7759120955256131,
+            "sign_accuracy": 0.8969298245614035,
+            "mae_bps": 0.9994211431027482,
+            "rmse_bps": 1.4395352398116283,
+            "dm_vs_dev_mean_tstat": 17.40794731336722,
+            "dm_vs_dev_mean_pval": 7.181298053339754e-68,
+            "dm_vs_naive_persist_tstat": -0.3403067891921264,
+            "dm_vs_naive_persist_pval": 0.7336255049172203
+          },
+          "M_FUNDING_EMA": {
+            "features": [
+              "f_ema3_bps",
+              "f_ema9_bps",
+              "f_ema21_bps"
+            ],
+            "dev_intercept": 0.40843205766810436,
+            "dev_coefs": {
+              "f_ema3_bps": 1.6758534035659616,
+              "f_ema9_bps": 0.5881984067272534,
+              "f_ema21_bps": 0.4510975258921312
+            },
+            "oos_r2_vs_dev_mean": 0.8764017081849498,
+            "oos_r2_vs_zero": 0.8584099836795148,
+            "pearson_corr": 0.88278104804078,
+            "spearman_rank_ic": 0.8489128427907353,
+            "sign_accuracy": 0.9085213032581454,
+            "mae_bps": 0.7192400414052993,
+            "rmse_bps": 1.1424318475980237,
+            "dm_vs_dev_mean_tstat": 17.645645891856294,
+            "dm_vs_dev_mean_pval": 1.0991039905336008e-69,
+            "dm_vs_naive_persist_tstat": 5.247205783274249,
+            "dm_vs_naive_persist_pval": 1.5442338154949188e-07
+          },
+          "M_FUNDING_PLUS_BASIS": {
+            "features": [
+              "f_ema3_bps",
+              "f_ema9_bps",
+              "f_ema21_bps",
+              "basis_bps",
+              "basis_ema9_bps"
+            ],
+            "dev_intercept": 0.9488994540746123,
+            "dev_coefs": {
+              "f_ema3_bps": 1.0019229966916763,
+              "f_ema9_bps": 1.3966694784969038,
+              "f_ema21_bps": -0.020393545657785284,
+              "basis_bps": 0.3466306818835541,
+              "basis_ema9_bps": -0.1991982168759608
+            },
+            "oos_r2_vs_dev_mean": 0.8739916442933621,
+            "oos_r2_vs_zero": 0.855649096124095,
+            "pearson_corr": 0.8796838450323728,
+            "spearman_rank_ic": 0.8359841318382322,
+            "sign_accuracy": 0.9069548872180451,
+            "mae_bps": 0.7593216795067337,
+            "rmse_bps": 1.1535163094448295,
+            "dm_vs_dev_mean_tstat": 17.26931953742465,
+            "dm_vs_dev_mean_pval": 8.0081059792808e-67,
+            "dm_vs_naive_persist_tstat": 4.778535592180156,
+            "dm_vs_naive_persist_pval": 1.7657650930196944e-06
+          }
+        }
+      },
+      "H9_72h": {
+        "horizon_slots": 9,
+        "horizon_hours": 72,
+        "n_dev": 4378,
+        "n_eval": 3186,
+        "dev_mean_target_bps": 12.344294837825492,
+        "eval_mean_target_bps": 5.642312617702448,
+        "eval_std_target_bps": 6.697319003563224,
+        "models": {
+          "M_AR1": {
+            "features": [
+              "f_last_bps"
+            ],
+            "dev_intercept": 4.157147944929974,
+            "dev_coefs": {
+              "f_last_bps": 5.995439288993697
+            },
+            "oos_r2_vs_dev_mean": 0.7747112063967444,
+            "oos_r2_vs_zero": 0.7362769369358027,
+            "pearson_corr": 0.8186148322053888,
+            "spearman_rank_ic": 0.7648929635305887,
+            "sign_accuracy": 0.8983050847457628,
+            "mae_bps": 3.338673263011936,
+            "rmse_bps": 4.496793207671655,
+            "dm_vs_dev_mean_tstat": 12.27669188074007,
+            "dm_vs_dev_mean_pval": 1.2083903888716606e-34,
+            "dm_vs_naive_persist_tstat": -0.3428838796581087,
+            "dm_vs_naive_persist_pval": 0.7316858195988775
+          },
+          "M_FUNDING_EMA": {
+            "features": [
+              "f_ema3_bps",
+              "f_ema9_bps",
+              "f_ema21_bps"
+            ],
+            "dev_intercept": 2.007016112490901,
+            "dev_coefs": {
+              "f_ema3_bps": 3.8420587934675368,
+              "f_ema9_bps": 2.3156530888396913,
+              "f_ema21_bps": 1.4341178826729333
+            },
+            "oos_r2_vs_dev_mean": 0.8670328911664686,
+            "oos_r2_vs_zero": 0.8443487016485908,
+            "pearson_corr": 0.8749744486763436,
+            "spearman_rank_ic": 0.8548530287606483,
+            "sign_accuracy": 0.9174513496547395,
+            "mae_bps": 2.276249452508012,
+            "rmse_bps": 3.4546593871832303,
+            "dm_vs_dev_mean_tstat": 12.32502028709388,
+            "dm_vs_dev_mean_pval": 6.642676453058376e-35,
+            "dm_vs_naive_persist_tstat": 4.654170991578554,
+            "dm_vs_naive_persist_pval": 3.252867823369055e-06
+          },
+          "M_FUNDING_PLUS_BASIS": {
+            "features": [
+              "f_ema3_bps",
+              "f_ema9_bps",
+              "f_ema21_bps",
+              "basis_bps",
+              "basis_ema9_bps"
+            ],
+            "dev_intercept": 4.51317263202807,
+            "dev_coefs": {
+              "f_ema3_bps": 2.4185135009793464,
+              "f_ema9_bps": 4.02557857943504,
+              "f_ema21_bps": -0.4117342141945275,
+              "basis_bps": 0.5648683005532911,
+              "basis_ema9_bps": 0.10915082230299451
+            },
+            "oos_r2_vs_dev_mean": 0.8747303287380415,
+            "oos_r2_vs_zero": 0.853359322113342,
+            "pearson_corr": 0.8789820995830031,
+            "spearman_rank_ic": 0.8533887616241701,
+            "sign_accuracy": 0.923728813559322,
+            "mae_bps": 2.128821212641698,
+            "rmse_bps": 3.3531740030574775,
+            "dm_vs_dev_mean_tstat": 11.800737801836041,
+            "dm_vs_dev_mean_pval": 3.8690417099266023e-32,
+            "dm_vs_naive_persist_tstat": 5.226413065362332,
+            "dm_vs_naive_persist_pval": 1.7283002225694834e-07
+          }
+        }
+      },
+      "H21_168h": {
+        "horizon_slots": 21,
+        "horizon_hours": 168,
+        "n_dev": 4378,
+        "n_eval": 3174,
+        "dev_mean_target_bps": 28.819081155778896,
+        "eval_mean_target_bps": 13.123817548834278,
+        "eval_std_target_bps": 14.926597733569714,
+        "models": {
+          "M_AR1": {
+            "features": [
+              "f_last_bps"
+            ],
+            "dev_intercept": 12.334116807279187,
+            "dev_coefs": {
+              "f_last_bps": 12.071922517772315
+            },
+            "oos_r2_vs_dev_mean": 0.7075247572321604,
+            "oos_r2_vs_zero": 0.6526484263602639,
+            "pearson_corr": 0.7751852952129102,
+            "spearman_rank_ic": 0.7236094800012791,
+            "sign_accuracy": 0.8944549464398236,
+            "mae_bps": 9.186412551503047,
+            "rmse_bps": 11.712926867525674,
+            "dm_vs_dev_mean_tstat": 9.15734792896595,
+            "dm_vs_dev_mean_pval": 5.3188361204664784e-20,
+            "dm_vs_naive_persist_tstat": -0.48137062209865394,
+            "dm_vs_naive_persist_pval": 0.6302531123809056
+          },
+          "M_FUNDING_EMA": {
+            "features": [
+              "f_ema3_bps",
+              "f_ema9_bps",
+              "f_ema21_bps"
+            ],
+            "dev_intercept": 7.2762593458722975,
+            "dev_coefs": {
+              "f_ema3_bps": 8.949430896306858,
+              "f_ema9_bps": -0.8829930748330934,
+              "f_ema21_bps": 7.7748210254476735
+            },
+            "oos_r2_vs_dev_mean": 0.8172839765395742,
+            "oos_r2_vs_zero": 0.7830014681668208,
+            "pearson_corr": 0.835607836977696,
+            "spearman_rank_ic": 0.8226487377480137,
+            "sign_accuracy": 0.8969754253308129,
+            "mae_bps": 6.5064182374029205,
+            "rmse_bps": 9.257829838336658,
+            "dm_vs_dev_mean_tstat": 9.518932533374599,
+            "dm_vs_dev_mean_pval": 1.749670369932953e-21,
+            "dm_vs_naive_persist_tstat": 2.956997104918094,
+            "dm_vs_naive_persist_pval": 0.0031065103465034633
+          },
+          "M_FUNDING_PLUS_BASIS": {
+            "features": [
+              "f_ema3_bps",
+              "f_ema9_bps",
+              "f_ema21_bps",
+              "basis_bps",
+              "basis_ema9_bps"
+            ],
+            "dev_intercept": 15.650896368545279,
+            "dev_coefs": {
+              "f_ema3_bps": 5.874461766675783,
+              "f_ema9_bps": 2.8153311574775395,
+              "f_ema21_bps": 1.943233366171694,
+              "basis_bps": 0.8570586049216249,
+              "basis_ema9_bps": 1.385743599313116
+            },
+            "oos_r2_vs_dev_mean": 0.8407821886535906,
+            "oos_r2_vs_zero": 0.8109085856318119,
+            "pearson_corr": 0.8473614262757937,
+            "spearman_rank_ic": 0.8211452339450058,
+            "sign_accuracy": 0.9039067422810334,
+            "mae_bps": 5.4833214413326195,
+            "rmse_bps": 8.642048543128546,
+            "dm_vs_dev_mean_tstat": 8.64688828222166,
+            "dm_vs_dev_mean_pval": 5.292273598634482e-18,
+            "dm_vs_naive_persist_tstat": 3.991383613689143,
+            "dm_vs_naive_persist_pval": 6.568892414074236e-05
+          }
+        }
+      }
+    },
+    "sensitivity_lag15m_prev_settlement": {
+      "H1_8h": {
+        "horizon_slots": 1,
+        "horizon_hours": 8,
+        "n_dev": 4378,
+        "n_eval": 3194,
+        "dev_mean_target_bps": 1.36832501142074,
+        "eval_mean_target_bps": 0.6306915779586726,
+        "eval_std_target_bps": 0.8524785094701813,
+        "models": {
+          "M_AR1": {
+            "features": [
+              "f_lag1_bps"
+            ],
+            "dev_intercept": 0.37349881709943045,
+            "dev_coefs": {
+              "f_lag1_bps": 0.728925080631177
+            },
+            "oos_r2_vs_dev_mean": 0.7289100492514602,
+            "oos_r2_vs_zero": 0.693625699810942,
+            "pearson_corr": 0.7643342281107913,
+            "spearman_rank_ic": 0.6893040680807369,
+            "sign_accuracy": 0.8656856606136506,
+            "mae_bps": 0.38640795685950874,
+            "rmse_bps": 0.5868948633626079,
+            "dm_vs_dev_mean_tstat": 17.214600399268498,
+            "dm_vs_dev_mean_pval": 2.063672119681182e-66,
+            "dm_vs_naive_persist_tstat": -0.05540065184863023,
+            "dm_vs_naive_persist_pval": 0.9558192765367505
+          },
+          "M_FUNDING_EMA": {
+            "features": [
+              "f_ema3_lag1_bps",
+              "f_ema9_lag1_bps",
+              "f_ema21_lag1_bps"
+            ],
+            "dev_intercept": 0.14071392663176804,
+            "dev_coefs": {
+              "f_ema3_lag1_bps": 0.5052460732953767,
+              "f_ema9_lag1_bps": 0.26089731251402715,
+              "f_ema21_lag1_bps": 0.13583684696244222
+            },
+            "oos_r2_vs_dev_mean": 0.804030698363953,
+            "oos_r2_vs_zero": 0.7785238534977095,
+            "pearson_corr": 0.8166630471816461,
+            "spearman_rank_ic": 0.7571835321660146,
+            "sign_accuracy": 0.873512836568566,
+            "mae_bps": 0.3116981854845127,
+            "rmse_bps": 0.4989966403734414,
+            "dm_vs_dev_mean_tstat": 17.251184881642885,
+            "dm_vs_dev_mean_pval": 1.0962789119080639e-66,
+            "dm_vs_naive_persist_tstat": 4.902061095492679,
+            "dm_vs_naive_persist_pval": 9.483632965901837e-07
+          },
+          "M_FUNDING_PLUS_BASIS": {
+            "features": [
+              "f_ema3_lag1_bps",
+              "f_ema9_lag1_bps",
+              "f_ema21_lag1_bps",
+              "basis_bps",
+              "basis_ema9_bps"
+            ],
+            "dev_intercept": 0.3514007468165321,
+            "dev_coefs": {
+              "f_ema3_lag1_bps": 0.30657420653401635,
+              "f_ema9_lag1_bps": 0.47171863063819547,
+              "f_ema21_lag1_bps": -0.005850550545411837,
+              "basis_bps": 0.259726093566955,
+              "basis_ema9_bps": -0.1952093422856913
+            },
+            "oos_r2_vs_dev_mean": 0.7880571883577578,
+            "oos_r2_vs_zero": 0.7604712737683691,
+            "pearson_corr": 0.810976514571525,
+            "spearman_rank_ic": 0.7137910847954771,
+            "sign_accuracy": 0.8638071383844709,
+            "mae_bps": 0.3619749727610312,
+            "rmse_bps": 0.5189349782799484,
+            "dm_vs_dev_mean_tstat": 15.671722024670533,
+            "dm_vs_dev_mean_pval": 2.360950357144059e-55,
+            "dm_vs_naive_persist_tstat": 3.0307887055813523,
+            "dm_vs_naive_persist_pval": 0.0024391587339087535
+          }
+        }
+      },
+      "H3_24h": {
+        "horizon_slots": 3,
+        "horizon_hours": 24,
+        "n_dev": 4378,
+        "n_eval": 3192,
+        "dev_mean_target_bps": 4.10691790772042,
+        "eval_mean_target_bps": 1.8901002506265663,
+        "eval_std_target_bps": 2.3763637838920744,
+        "models": {
+          "M_AR1": {
+            "features": [
+              "f_lag1_bps"
+            ],
+            "dev_intercept": 1.2575546557053894,
+            "dev_coefs": {
+              "f_lag1_bps": 2.0877740755907013
+            },
+            "oos_r2_vs_dev_mean": 0.7644769207895884,
+            "oos_r2_vs_zero": 0.7301927385925859,
+            "pearson_corr": 0.8037637898439753,
+            "spearman_rank_ic": 0.7451544020703149,
+            "sign_accuracy": 0.8897243107769424,
+            "mae_bps": 1.107213624974571,
+            "rmse_bps": 1.5770330770962064,
+            "dm_vs_dev_mean_tstat": 17.505626530524967,
+            "dm_vs_dev_mean_pval": 1.297910297405746e-68,
+            "dm_vs_naive_persist_tstat": -0.3729817825647644,
+            "dm_vs_naive_persist_pval": 0.7091620026362813
+          },
+          "M_FUNDING_EMA": {
+            "features": [
+              "f_ema3_lag1_bps",
+              "f_ema9_lag1_bps",
+              "f_ema21_lag1_bps"
+            ],
+            "dev_intercept": 0.5225810685464012,
+            "dev_coefs": {
+              "f_ema3_lag1_bps": 1.2386822120311636,
+              "f_ema9_lag1_bps": 1.0535750563713986,
+              "f_ema21_lag1_bps": 0.34169101480325587
+            },
+            "oos_r2_vs_dev_mean": 0.8507662792164393,
+            "oos_r2_vs_zero": 0.829042904630676,
+            "pearson_corr": 0.858990926249311,
+            "spearman_rank_ic": 0.8270603620643945,
+            "sign_accuracy": 0.900062656641604,
+            "mae_bps": 0.7947537624569119,
+            "rmse_bps": 1.2553289679691997,
+            "dm_vs_dev_mean_tstat": 17.62972460967676,
+            "dm_vs_dev_mean_pval": 1.456748403235706e-69,
+            "dm_vs_naive_persist_tstat": 4.663454970217586,
+            "dm_vs_naive_persist_pval": 3.1094424931181324e-06
+          },
+          "M_FUNDING_PLUS_BASIS": {
+            "features": [
+              "f_ema3_lag1_bps",
+              "f_ema9_lag1_bps",
+              "f_ema21_lag1_bps",
+              "basis_bps",
+              "basis_ema9_bps"
+            ],
+            "dev_intercept": 1.2298491577888684,
+            "dev_coefs": {
+              "f_ema3_lag1_bps": 0.7779005180260747,
+              "f_ema9_lag1_bps": 1.5507019102865325,
+              "f_ema21_lag1_bps": -0.13134787656807978,
+              "basis_bps": 0.5111738445742696,
+              "basis_ema9_bps": -0.3055245626683545
+            },
+            "oos_r2_vs_dev_mean": 0.8485601982103661,
+            "oos_r2_vs_zero": 0.8265156929591617,
+            "pearson_corr": 0.858526556453753,
+            "spearman_rank_ic": 0.8047942530209746,
+            "sign_accuracy": 0.8988095238095238,
+            "mae_bps": 0.8481022226220882,
+            "rmse_bps": 1.2645735196445178,
+            "dm_vs_dev_mean_tstat": 16.747527282541782,
+            "dm_vs_dev_mean_pval": 5.902935423720983e-63,
+            "dm_vs_naive_persist_tstat": 4.251720878136336,
+            "dm_vs_naive_persist_pval": 2.1213414841085964e-05
+          }
+        }
+      },
+      "H9_72h": {
+        "horizon_slots": 9,
+        "horizon_hours": 72,
+        "n_dev": 4378,
+        "n_eval": 3186,
+        "dev_mean_target_bps": 12.344294837825492,
+        "eval_mean_target_bps": 5.642312617702448,
+        "eval_std_target_bps": 6.697319003563224,
+        "models": {
+          "M_AR1": {
+            "features": [
+              "f_lag1_bps"
+            ],
+            "dev_intercept": 4.437359209089955,
+            "dev_coefs": {
+              "f_lag1_bps": 5.7935383322446965
+            },
+            "oos_r2_vs_dev_mean": 0.7492289120859997,
+            "oos_r2_vs_zero": 0.706447363071744,
+            "pearson_corr": 0.7977352148542743,
+            "spearman_rank_ic": 0.7444102894048991,
+            "sign_accuracy": 0.8948524795982423,
+            "mae_bps": 3.532818372726465,
+            "rmse_bps": 4.744296835218171,
+            "dm_vs_dev_mean_tstat": 12.2389646602309,
+            "dm_vs_dev_mean_pval": 1.9247212415856777e-34,
+            "dm_vs_naive_persist_tstat": -0.3325347295178253,
+            "dm_vs_naive_persist_pval": 0.7394855199053081
+          },
+          "M_FUNDING_EMA": {
+            "features": [
+              "f_ema3_lag1_bps",
+              "f_ema9_lag1_bps",
+              "f_ema21_lag1_bps"
+            ],
+            "dev_intercept": 2.258619249428298,
+            "dev_coefs": {
+              "f_ema3_lag1_bps": 3.550047964417096,
+              "f_ema9_lag1_bps": 2.3027994082208507,
+              "f_ema21_lag1_bps": 1.5612212345055527
+            },
+            "oos_r2_vs_dev_mean": 0.8471473373965676,
+            "oos_r2_vs_zero": 0.821070672293249,
+            "pearson_corr": 0.8568201882315473,
+            "spearman_rank_ic": 0.8384187093412145,
+            "sign_accuracy": 0.9111738857501569,
+            "mae_bps": 2.463593515041102,
+            "rmse_bps": 3.703988466627456,
+            "dm_vs_dev_mean_tstat": 12.290548707156253,
+            "dm_vs_dev_mean_pval": 1.0181259454954517e-34,
+            "dm_vs_naive_persist_tstat": 4.301159513783423,
+            "dm_vs_naive_persist_pval": 1.6990669189456268e-05
+          },
+          "M_FUNDING_PLUS_BASIS": {
+            "features": [
+              "f_ema3_lag1_bps",
+              "f_ema9_lag1_bps",
+              "f_ema21_lag1_bps",
+              "basis_bps",
+              "basis_ema9_bps"
+            ],
+            "dev_intercept": 5.158531385414998,
+            "dev_coefs": {
+              "f_ema3_lag1_bps": 2.299989681354833,
+              "f_ema9_lag1_bps": 3.688111136452209,
+              "f_ema21_lag1_bps": -0.37025001866392593,
+              "basis_bps": 0.9774132904283427,
+              "basis_ema9_bps": -0.16811270671921072
+            },
+            "oos_r2_vs_dev_mean": 0.8574214782555247,
+            "oos_r2_vs_zero": 0.8330975816407633,
+            "pearson_corr": 0.8649402806880246,
+            "spearman_rank_ic": 0.833871712894468,
+            "sign_accuracy": 0.9231010671688638,
+            "mae_bps": 2.2878089749179864,
+            "rmse_bps": 3.577339643894248,
+            "dm_vs_dev_mean_tstat": 11.514919726152844,
+            "dm_vs_dev_mean_pval": 1.1096282460814137e-30,
+            "dm_vs_naive_persist_tstat": 4.911019219681791,
+            "dm_vs_naive_persist_pval": 9.060420582617821e-07
+          }
+        }
+      },
+      "H21_168h": {
+        "horizon_slots": 21,
+        "horizon_hours": 168,
+        "n_dev": 4378,
+        "n_eval": 3174,
+        "dev_mean_target_bps": 28.819081155778896,
+        "eval_mean_target_bps": 13.123817548834278,
+        "eval_std_target_bps": 14.926597733569714,
+        "models": {
+          "M_AR1": {
+            "features": [
+              "f_lag1_bps"
+            ],
+            "dev_intercept": 12.836084230639173,
+            "dev_coefs": {
+              "f_lag1_bps": 11.710997749042479
+            },
+            "oos_r2_vs_dev_mean": 0.6881267919965115,
+            "oos_r2_vs_zero": 0.6296108738951482,
+            "pearson_corr": 0.7607920183399435,
+            "spearman_rank_ic": 0.7101205049025772,
+            "sign_accuracy": 0.8938248267170762,
+            "mae_bps": 9.515095540886536,
+            "rmse_bps": 12.095112449180853,
+            "dm_vs_dev_mean_tstat": 9.156492410255574,
+            "dm_vs_dev_mean_pval": 5.361156646709246e-20,
+            "dm_vs_naive_persist_tstat": -0.5004179301243268,
+            "dm_vs_naive_persist_pval": 0.6167808307936749
+          },
+          "M_FUNDING_EMA": {
+            "features": [
+              "f_ema3_lag1_bps",
+              "f_ema9_lag1_bps",
+              "f_ema21_lag1_bps"
+            ],
+            "dev_intercept": 7.740416578754773,
+            "dev_coefs": {
+              "f_ema3_lag1_bps": 8.338643612511394,
+              "f_ema9_lag1_bps": -0.8370444334900089,
+              "f_ema21_lag1_bps": 8.013130140225064
+            },
+            "oos_r2_vs_dev_mean": 0.8010505142938635,
+            "oos_r2_vs_zero": 0.7637221657434539,
+            "pearson_corr": 0.8216668883340132,
+            "spearman_rank_ic": 0.81082794650484,
+            "sign_accuracy": 0.8950850661625709,
+            "mae_bps": 6.826900191347902,
+            "rmse_bps": 9.660337222642669,
+            "dm_vs_dev_mean_tstat": 9.564051489514188,
+            "dm_vs_dev_mean_pval": 1.1323500112697134e-21,
+            "dm_vs_naive_persist_tstat": 2.774387714111796,
+            "dm_vs_naive_persist_pval": 0.005530572230895294
+          },
+          "M_FUNDING_PLUS_BASIS": {
+            "features": [
+              "f_ema3_lag1_bps",
+              "f_ema9_lag1_bps",
+              "f_ema21_lag1_bps",
+              "basis_bps",
+              "basis_ema9_bps"
+            ],
+            "dev_intercept": 16.80085789576679,
+            "dev_coefs": {
+              "f_ema3_lag1_bps": 5.252176601290128,
+              "f_ema9_lag1_bps": 2.6543625506659416,
+              "f_ema21_lag1_bps": 1.9888049217477888,
+              "basis_bps": 1.620419900926369,
+              "basis_ema9_bps": 0.8647090765159868
+            },
+            "oos_r2_vs_dev_mean": 0.8286495864844597,
+            "oos_r2_vs_zero": 0.7964995764592384,
+            "pearson_corr": 0.8381470511097466,
+            "spearman_rank_ic": 0.8077783857750058,
+            "sign_accuracy": 0.9013862633900441,
+            "mae_bps": 5.703463833668223,
+            "rmse_bps": 8.965271685023822,
+            "dm_vs_dev_mean_tstat": 8.475007954746918,
+            "dm_vs_dev_mean_pval": 2.3506347434926858e-17,
+            "dm_vs_naive_persist_tstat": 3.824729899777695,
+            "dm_vs_naive_persist_pval": 0.00013091553283705982
+          }
+        }
+      }
+    }
+  },
+  "economic_evaluation": {
+    "dev_reference": {
+      "RETAIL_TAKER": {
+        "B0_CASH": {
+          "policy": "B0_CASH",
+          "fee_scenario": "RETAIL_TAKER",
+          "round_trip_cost_bps": 40.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 4383,
+          "years_elapsed": 4.002739726027397,
+          "active_exposure_pct": 0.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 100000.0,
+          "net_pnl_usdt": 0.0,
+          "total_return_pct": 0.0,
+          "cagr_pct": 0.0,
+          "ann_mean_return_pct": 0.0,
+          "excess_cagr_over_rf_pct": -4.5,
+          "ann_vol_pct": 0.0,
+          "sharpe_vs_0": 0.0,
+          "sharpe_vs_rf": 0.0,
+          "max_drawdown_pct": 0.0,
+          "worst_8h_return_pct": 0.0,
+          "p01_8h_return_pct": 0.0,
+          "worst_7d_return_pct": 0.0,
+          "gross_funding_pnl_usdt": 0.0,
+          "funding_received_usdt": 0.0,
+          "funding_paid_usdt": 0.0,
+          "basis_and_mtm_pnl_usdt": 0.0,
+          "total_fees_usdt": 0.0,
+          "total_slippage_usdt": 0.0,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 0.0,
+          "friction_drag_pct_of_gross_funding": null,
+          "trade_entries": 0,
+          "trade_exits": 0,
+          "rebalance_count": 0,
+          "rebalance_notional_usdt": 0.0,
+          "total_turnover_notional_usdt": 0.0,
+          "annualized_turnover_multiple": 0.0,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": null,
+          "skipped_missing_exec_slots": 4,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              0.0,
+              0.0
+            ],
+            "sharpe_vs_rf_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "by_year": {
+            "2020": {
+              "slots": 1098,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2021": {
+              "slots": 1095,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 3794,
+              "active_pct": 0.0,
+              "mean_8h_ret_bps": 0.0,
+              "cum_return_pct": 0.0
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 589,
+              "active_pct": 0.0,
+              "mean_8h_ret_bps": 0.0,
+              "cum_return_pct": 0.0
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 0.0,
+          "net_pnl_after_final_unwind_usdt": 0.0
+        },
+        "B1_UNCONDITIONAL_CARRY": {
+          "policy": "B1_UNCONDITIONAL_CARRY",
+          "fee_scenario": "RETAIL_TAKER",
+          "round_trip_cost_bps": 40.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 4383,
+          "years_elapsed": 4.002739726027397,
+          "active_exposure_pct": 99.97718457677391,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 175588.7219438067,
+          "net_pnl_usdt": 75588.72194380671,
+          "total_return_pct": 75.58872194380672,
+          "cagr_pct": 15.101853512627027,
+          "ann_mean_return_pct": 14.31816823390417,
+          "excess_cagr_over_rf_pct": 10.601853512627029,
+          "ann_vol_pct": 7.3522519240193835,
+          "sharpe_vs_0": 1.947453430849879,
+          "sharpe_vs_rf": 1.3353960576117887,
+          "max_drawdown_pct": 3.1128561558715613,
+          "worst_8h_return_pct": -3.1128561558715613,
+          "p01_8h_return_pct": -0.06580468252838372,
+          "worst_7d_return_pct": -2.822368703653233,
+          "gross_funding_pnl_usdt": 60420.72743670578,
+          "funding_received_usdt": 65558.05893862933,
+          "funding_paid_usdt": -5137.331501923493,
+          "basis_and_mtm_pnl_usdt": 18219.232486322457,
+          "total_fees_usdt": 1638.580688631574,
+          "total_slippage_usdt": 648.1234451340166,
+          "liquidation_penalty_usdt": 764.5338454559399,
+          "total_friction_usdt": 3051.2379792215306,
+          "friction_drag_pct_of_gross_funding": 5.049985507734708,
+          "trade_entries": 2,
+          "trade_exits": 1,
+          "rebalance_count": 44,
+          "rebalance_notional_usdt": 1607220.4164913665,
+          "total_turnover_notional_usdt": 2286680.242353691,
+          "annualized_turnover_multiple": 5.712787737570822,
+          "margin_failures": 1,
+          "min_margin_ratio_observed": -0.11952023007849998,
+          "skipped_missing_exec_slots": 4,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              9.20922664311979,
+              22.473733474508077
+            ],
+            "sharpe_vs_rf_ci95": [
+              1.0373067650011647,
+              3.9636093323224966
+            ]
+          },
+          "by_year": {
+            "2020": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 12.833119614340859,
+              "ann_return_pct": 12.173536951986346,
+              "ann_vol_pct": 5.138531789874333,
+              "sharpe_0": 2.3690691134722086,
+              "excess_vs_rf_pct": 7.673536951986347
+            },
+            "2021": {
+              "slots": 1095,
+              "active_pct": 99.90867579908675,
+              "cum_return_pct": 42.586335006799736,
+              "ann_return_pct": 36.356413681310364,
+              "ann_vol_pct": 13.742959136006782,
+              "sharpe_0": 2.6454574536320896,
+              "excess_vs_rf_pct": 31.856413681310368
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 2.8230128799905385,
+              "ann_return_pct": 2.785324263953108,
+              "ann_vol_pct": 0.5272320925140954,
+              "sharpe_0": 5.282918668079073,
+              "excess_vs_rf_pct": -1.714675736046892
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 6.14310566842875,
+              "ann_return_pct": 5.963273740509106,
+              "ann_vol_pct": 0.511400539033899,
+              "sharpe_0": 11.660671597598416,
+              "excess_vs_rf_pct": 1.4632737405091059
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 3794,
+              "active_pct": 99.97364259356878,
+              "mean_8h_ret_bps": 1.5735748687067326,
+              "cum_return_pct": 79.86423513498484
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 589,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": -0.4056926527914541,
+              "cum_return_pct": -2.377078015520584
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 276.66749368550506,
+          "net_pnl_after_final_unwind_usdt": 75312.05445012121
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "policy": "B2_SIMPLE_FUNDING_THRESHOLD",
+          "fee_scenario": "RETAIL_TAKER",
+          "round_trip_cost_bps": 40.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 4383,
+          "years_elapsed": 4.002739726027397,
+          "active_exposure_pct": 37.00661647273557,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 141106.89055732402,
+          "net_pnl_usdt": 41106.89055732402,
+          "total_return_pct": 41.10689055732402,
+          "cagr_pct": 8.983679242014087,
+          "ann_mean_return_pct": 8.65159078790195,
+          "excess_cagr_over_rf_pct": 4.4836792420140865,
+          "ann_vol_pct": 3.113644146234785,
+          "sharpe_vs_0": 2.7786061545806384,
+          "sharpe_vs_rf": 1.333354292564973,
+          "max_drawdown_pct": 2.8560494931888436,
+          "worst_8h_return_pct": -2.8560494931888436,
+          "p01_8h_return_pct": -0.04763220052577828,
+          "worst_7d_return_pct": -2.596028640872372,
+          "gross_funding_pnl_usdt": 43830.39273844874,
+          "funding_received_usdt": 44385.38529439853,
+          "funding_paid_usdt": -554.992555949793,
+          "basis_and_mtm_pnl_usdt": 216.11556582835146,
+          "total_fees_usdt": 2204.6945732660793,
+          "total_slippage_usdt": 734.9231736869929,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 2939.617746953072,
+          "friction_drag_pct_of_gross_funding": 6.706802205708715,
+          "trade_entries": 7,
+          "trade_exits": 6,
+          "rebalance_count": 22,
+          "rebalance_notional_usdt": 744505.9798051879,
+          "total_turnover_notional_usdt": 2939692.694747972,
+          "annualized_turnover_multiple": 7.344201461896028,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.08728071113892427,
+          "skipped_missing_exec_slots": 4,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              6.150981235745176,
+              11.193005240074694
+            ],
+            "sharpe_vs_rf_ci95": [
+              0.5012050330387384,
+              3.224677316220517
+            ]
+          },
+          "by_year": {
+            "2020": {
+              "slots": 1098,
+              "active_pct": 56.102003642987256,
+              "cum_return_pct": 11.089081793153532,
+              "ann_return_pct": 10.60389341453085,
+              "ann_vol_pct": 4.816744085053204,
+              "sharpe_0": 2.201464978684605,
+              "excess_vs_rf_pct": 6.103893414530851
+            },
+            "2021": {
+              "slots": 1095,
+              "active_pct": 74.79452054794521,
+              "cum_return_pct": 25.035705164026865,
+              "ann_return_pct": 22.420960076065217,
+              "ann_vol_pct": 3.8947561700205227,
+              "sharpe_0": 5.756704424438225,
+              "excess_vs_rf_pct": 17.920960076065217
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 3.65296803652968,
+              "cum_return_pct": 0.09528939683842719,
+              "ann_return_pct": 0.09539848757578638,
+              "ann_vol_pct": 0.1757794661460527,
+              "sharpe_0": 0.5427169035575584,
+              "excess_vs_rf_pct": -4.404601512424213
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 13.424657534246576,
+              "cum_return_pct": 1.4913799223201574,
+              "ann_return_pct": 1.4807623991164196,
+              "ann_vol_pct": 0.2773100574251062,
+              "sharpe_0": 5.339735647764353,
+              "excess_vs_rf_pct": -3.01923760088358
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 3794,
+              "active_pct": 41.67105956773853,
+              "mean_8h_ret_bps": 0.9451821967302375,
+              "cum_return_pct": 42.87528099852827
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 589,
+              "active_pct": 6.960950764006792,
+              "mean_8h_ret_bps": -0.20885337926611258,
+              "cum_return_pct": -1.237716159748159
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 199.14434080216884,
+          "net_pnl_after_final_unwind_usdt": 40907.74621652185
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "policy": "F1_CARRY_REGIME_BASIS",
+          "fee_scenario": "RETAIL_TAKER",
+          "round_trip_cost_bps": 40.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 4383,
+          "years_elapsed": 4.002739726027397,
+          "active_exposure_pct": 34.42847364818618,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 139899.65469075178,
+          "net_pnl_usdt": 39899.65469075178,
+          "total_return_pct": 39.89965469075178,
+          "cagr_pct": 8.749985850848297,
+          "ann_mean_return_pct": 8.436882190781967,
+          "excess_cagr_over_rf_pct": 4.249985850848296,
+          "ann_vol_pct": 3.11261908876867,
+          "sharpe_vs_0": 2.710541171332191,
+          "sharpe_vs_rf": 1.2648133544472255,
+          "max_drawdown_pct": 2.856049493188843,
+          "worst_8h_return_pct": -2.856049493188843,
+          "p01_8h_return_pct": -0.04744900261742658,
+          "worst_7d_return_pct": -2.596028640872372,
+          "gross_funding_pnl_usdt": 42494.58909970567,
+          "funding_received_usdt": 43064.027954304904,
+          "funding_paid_usdt": -569.4388545992077,
+          "basis_and_mtm_pnl_usdt": 317.7206346768843,
+          "total_fees_usdt": 2184.4682376349847,
+          "total_slippage_usdt": 728.1868059957932,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 2912.655043630778,
+          "friction_drag_pct_of_gross_funding": 6.854178626828873,
+          "trade_entries": 7,
+          "trade_exits": 6,
+          "rebalance_count": 21,
+          "rebalance_notional_usdt": 710242.294866374,
+          "total_turnover_notional_usdt": 2912747.2239831737,
+          "annualized_turnover_multiple": 7.276883892907997,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.08728071113892436,
+          "skipped_missing_exec_slots": 4,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              5.9339101920993444,
+              10.976756446884323
+            ],
+            "sharpe_vs_rf_ci95": [
+              0.4438020631094538,
+              3.0265368017190166
+            ]
+          },
+          "by_year": {
+            "2020": {
+              "slots": 1098,
+              "active_pct": 56.01092896174863,
+              "cum_return_pct": 11.20913894783142,
+              "ann_return_pct": 10.71159471270771,
+              "ann_vol_pct": 4.816151157349363,
+              "sharpe_0": 2.224098530703714,
+              "excess_vs_rf_pct": 6.2115947127077105
+            },
+            "2021": {
+              "slots": 1095,
+              "active_pct": 75.06849315068493,
+              "cum_return_pct": 25.031481816663504,
+              "ann_return_pct": 22.41760927083236,
+              "ann_vol_pct": 3.895465841810728,
+              "sharpe_0": 5.754795493319483,
+              "excess_vs_rf_pct": 17.91760927083236
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 3.744292237442922,
+              "cum_return_pct": 0.10310819927603632,
+              "ann_return_pct": 0.10321205695552851,
+              "ann_vol_pct": 0.17720043522730106,
+              "sharpe_0": 0.5824593874339805,
+              "excess_vs_rf_pct": -4.396787943044472
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 2.8310502283105023,
+              "cum_return_pct": 0.5099885629359369,
+              "ann_return_pct": 0.508880633531102,
+              "ann_vol_pct": 0.1934137655484387,
+              "sharpe_0": 2.6310466170188773,
+              "excess_vs_rf_pct": -3.991119366468898
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 3794,
+              "active_pct": 38.63995782814971,
+              "mean_8h_ret_bps": 0.9187923241275704,
+              "cum_return_pct": 41.45204801568789
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 589,
+              "active_pct": 7.30050933786078,
+              "mean_8h_ret_bps": -0.1847771253894711,
+              "cum_return_pct": -1.0974696702619635
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 199.4726408474936,
+          "net_pnl_after_final_unwind_usdt": 39700.18204990428
+        },
+        "B3_DIRECTIONAL_BTC_MATCHED": {
+          "policy": "B3_DIRECTIONAL_BTC_MATCHED",
+          "fee_scenario": "RETAIL_TAKER",
+          "round_trip_cost_bps": 40.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 4383,
+          "years_elapsed": 4.002739726027397,
+          "active_exposure_pct": 100.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 463333.7997937823,
+          "net_pnl_usdt": 363333.7997937823,
+          "total_return_pct": 363.3337997937823,
+          "cagr_pct": 46.67616649732618,
+          "ann_mean_return_pct": 55.579203555586545,
+          "excess_cagr_over_rf_pct": 42.17616649732618,
+          "ann_vol_pct": 58.68579997740824,
+          "sharpe_vs_0": 0.947063916262237,
+          "sharpe_vs_rf": 0.8703843787636882,
+          "max_drawdown_pct": 74.35231122741806,
+          "worst_8h_return_pct": -14.68427951976242,
+          "p01_8h_return_pct": -5.4068231872462,
+          "worst_7d_return_pct": -36.36303618413292,
+          "gross_funding_pnl_usdt": 0.0,
+          "funding_received_usdt": 0.0,
+          "funding_paid_usdt": 0.0,
+          "basis_and_mtm_pnl_usdt": 363426.39238637494,
+          "total_fees_usdt": 74.07407407407408,
+          "total_slippage_usdt": 18.51851851851852,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 92.5925925925926,
+          "friction_drag_pct_of_gross_funding": null,
+          "trade_entries": 1,
+          "trade_exits": 0,
+          "rebalance_count": 0,
+          "rebalance_notional_usdt": 0.0,
+          "total_turnover_notional_usdt": 74074.07407407407,
+          "annualized_turnover_multiple": 0.18505843283392906,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 1.0,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              2.146858352189065,
+              113.45862708744858
+            ],
+            "sharpe_vs_rf_ci95": [
+              -0.0404638736270417,
+              1.8559133006964723
+            ]
+          },
+          "by_year": {
+            "2020": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 224.49600541171515,
+              "ann_return_pct": 130.82245326435492,
+              "ann_vol_pct": 51.457668583206676,
+              "sharpe_0": 2.542331529319405,
+              "excess_vs_rf_pct": 126.32245326435493
+            },
+            "2021": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 55.08017636116607,
+              "ann_return_pct": 75.94833343311306,
+              "ann_vol_pct": 80.02425294339336,
+              "sharpe_0": 0.9490664472286487,
+              "excess_vs_rf_pct": 71.44833343311306
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": -60.99102192894365,
+              "ann_return_pct": -78.01428131840382,
+              "ann_vol_pct": 56.68273066825438,
+              "sharpe_0": -1.376332445502601,
+              "excess_vs_rf_pct": -82.51428131840383
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 136.02813156425825,
+              "ann_return_pct": 93.35416295366898,
+              "ann_vol_pct": 38.727621907120216,
+              "sharpe_0": 2.4105317692255577,
+              "excess_vs_rf_pct": 88.85416295366898
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 3794,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": 5.574251416694025,
+              "cum_return_pct": 373.78198754650055
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 589,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": 1.8645139666448394,
+              "cum_return_pct": -2.205273317127099
+            }
+          }
+        }
+      },
+      "VIP0_LIMIT_BNB": {
+        "B0_CASH": {
+          "policy": "B0_CASH",
+          "fee_scenario": "VIP0_LIMIT_BNB",
+          "round_trip_cost_bps": 25.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 4383,
+          "years_elapsed": 4.002739726027397,
+          "active_exposure_pct": 0.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 100000.0,
+          "net_pnl_usdt": 0.0,
+          "total_return_pct": 0.0,
+          "cagr_pct": 0.0,
+          "ann_mean_return_pct": 0.0,
+          "excess_cagr_over_rf_pct": -4.5,
+          "ann_vol_pct": 0.0,
+          "sharpe_vs_0": 0.0,
+          "sharpe_vs_rf": 0.0,
+          "max_drawdown_pct": 0.0,
+          "worst_8h_return_pct": 0.0,
+          "p01_8h_return_pct": 0.0,
+          "worst_7d_return_pct": 0.0,
+          "gross_funding_pnl_usdt": 0.0,
+          "funding_received_usdt": 0.0,
+          "funding_paid_usdt": 0.0,
+          "basis_and_mtm_pnl_usdt": 0.0,
+          "total_fees_usdt": 0.0,
+          "total_slippage_usdt": 0.0,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 0.0,
+          "friction_drag_pct_of_gross_funding": null,
+          "trade_entries": 0,
+          "trade_exits": 0,
+          "rebalance_count": 0,
+          "rebalance_notional_usdt": 0.0,
+          "total_turnover_notional_usdt": 0.0,
+          "annualized_turnover_multiple": 0.0,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": null,
+          "skipped_missing_exec_slots": 4,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              0.0,
+              0.0
+            ],
+            "sharpe_vs_rf_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "by_year": {
+            "2020": {
+              "slots": 1098,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2021": {
+              "slots": 1095,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 3794,
+              "active_pct": 0.0,
+              "mean_8h_ret_bps": 0.0,
+              "cum_return_pct": 0.0
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 589,
+              "active_pct": 0.0,
+              "mean_8h_ret_bps": 0.0,
+              "cum_return_pct": 0.0
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 0.0,
+          "net_pnl_after_final_unwind_usdt": 0.0
+        },
+        "B1_UNCONDITIONAL_CARRY": {
+          "policy": "B1_UNCONDITIONAL_CARRY",
+          "fee_scenario": "VIP0_LIMIT_BNB",
+          "round_trip_cost_bps": 25.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 4383,
+          "years_elapsed": 4.002739726027397,
+          "active_exposure_pct": 99.97718457677391,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 176583.61087152662,
+          "net_pnl_usdt": 76583.61087152662,
+          "total_return_pct": 76.58361087152662,
+          "cagr_pct": 15.264439093966597,
+          "ann_mean_return_pct": 14.459287167116647,
+          "excess_cagr_over_rf_pct": 10.764439093966597,
+          "ann_vol_pct": 7.351528164057679,
+          "sharpe_vs_0": 1.9668410219537047,
+          "sharpe_vs_rf": 1.3547233914995456,
+          "max_drawdown_pct": 3.1128561558715626,
+          "worst_8h_return_pct": -3.1128561558715626,
+          "p01_8h_return_pct": -0.06328832556117704,
+          "worst_7d_return_pct": -2.8125420480997088,
+          "gross_funding_pnl_usdt": 60619.809007302734,
+          "funding_received_usdt": 65773.60229825185,
+          "funding_paid_usdt": -5153.793290949034,
+          "basis_and_mtm_pnl_usdt": 18279.623142360615,
+          "total_fees_usdt": 1097.3141511331962,
+          "total_slippage_usdt": 451.47432540948535,
+          "liquidation_penalty_usdt": 767.032801594051,
+          "total_friction_usdt": 2315.8212781367324,
+          "friction_drag_pct_of_gross_funding": 3.8202384930934876,
+          "trade_entries": 2,
+          "trade_exits": 1,
+          "rebalance_count": 44,
+          "rebalance_notional_usdt": 1612526.5008753417,
+          "total_turnover_notional_usdt": 2293931.5545754544,
+          "annualized_turnover_multiple": 5.730903609993436,
+          "margin_failures": 1,
+          "min_margin_ratio_observed": -0.11952023007850042,
+          "skipped_missing_exec_slots": 4,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              9.363889290261634,
+              22.633150794896107
+            ],
+            "sharpe_vs_rf_ci95": [
+              1.0547947309679941,
+              4.025391084845053
+            ]
+          },
+          "by_year": {
+            "2020": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 13.109323411682716,
+              "ann_return_pct": 12.417265552440153,
+              "ann_vol_pct": 5.13619721695947,
+              "sharpe_0": 2.417599057808558,
+              "excess_vs_rf_pct": 7.917265552440153
+            },
+            "2021": {
+              "slots": 1095,
+              "active_pct": 99.90867579908675,
+              "cum_return_pct": 42.85620810332635,
+              "ann_return_pct": 36.54549082947515,
+              "ann_vol_pct": 13.74240032125303,
+              "sharpe_0": 2.6593236971096283,
+              "excess_vs_rf_pct": 32.04549082947515
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 2.9126544028245105,
+              "ann_return_pct": 2.8724471747399893,
+              "ann_vol_pct": 0.5230849167272964,
+              "sharpe_0": 5.491359209345168,
+              "excess_vs_rf_pct": -1.6275528252600104
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 6.1901148249648985,
+              "ann_return_pct": 6.007539691577523,
+              "ann_vol_pct": 0.5084314165967062,
+              "sharpe_0": 11.815830996027481,
+              "excess_vs_rf_pct": 1.5075396915775232
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 3794,
+              "active_pct": 99.97364259356878,
+              "mean_8h_ret_bps": 1.5850465375035447,
+              "cum_return_pct": 80.64904976065903
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 589,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": -0.3836846314140149,
+              "cum_return_pct": -2.2504623713867855
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 173.88273139238402,
+          "net_pnl_after_final_unwind_usdt": 76409.72814013423
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "policy": "B2_SIMPLE_FUNDING_THRESHOLD",
+          "fee_scenario": "VIP0_LIMIT_BNB",
+          "round_trip_cost_bps": 25.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 4383,
+          "years_elapsed": 4.002739726027397,
+          "active_exposure_pct": 52.86333561487565,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 146936.47154331082,
+          "net_pnl_usdt": 46936.47154331082,
+          "total_return_pct": 46.93647154331082,
+          "cagr_pct": 10.091503585216998,
+          "ann_mean_return_pct": 9.662618673243925,
+          "excess_cagr_over_rf_pct": 5.591503585216999,
+          "ann_vol_pct": 3.099713802706955,
+          "sharpe_vs_0": 3.1172615564719677,
+          "sharpe_vs_rf": 1.6655146254907314,
+          "max_drawdown_pct": 2.856049493188855,
+          "worst_8h_return_pct": -2.856049493188855,
+          "p01_8h_return_pct": -0.05415596887567269,
+          "worst_7d_return_pct": -2.5840494787155666,
+          "gross_funding_pnl_usdt": 49100.93739488442,
+          "funding_received_usdt": 49801.524138166904,
+          "funding_paid_usdt": -700.5867432825028,
+          "basis_and_mtm_pnl_usdt": 308.46727573681983,
+          "total_fees_usdt": 1879.403656493277,
+          "total_slippage_usdt": 593.5294708171439,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 2472.933127310421,
+          "friction_drag_pct_of_gross_funding": 5.036427527691281,
+          "trade_entries": 9,
+          "trade_exits": 8,
+          "rebalance_count": 28,
+          "rebalance_notional_usdt": 951360.6100376912,
+          "total_turnover_notional_usdt": 3956863.13878096,
+          "annualized_turnover_multiple": 9.885387033915471,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.08728071113892431,
+          "skipped_missing_exec_slots": 4,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              7.250198751107831,
+              12.168343044720912
+            ],
+            "sharpe_vs_rf_ci95": [
+              0.7897487656161658,
+              3.9834800397750336
+            ]
+          },
+          "by_year": {
+            "2020": {
+              "slots": 1098,
+              "active_pct": 56.466302367941715,
+              "cum_return_pct": 11.379056134144538,
+              "ann_return_pct": 10.861722370363983,
+              "ann_vol_pct": 4.771136910282779,
+              "sharpe_0": 2.2765480376290905,
+              "excess_vs_rf_pct": 6.361722370363984
+            },
+            "2021": {
+              "slots": 1095,
+              "active_pct": 77.07762557077625,
+              "cum_return_pct": 25.50581064193258,
+              "ann_return_pct": 22.796315358039454,
+              "ann_vol_pct": 3.89491000659305,
+              "sharpe_0": 5.85284777297841,
+              "excess_vs_rf_pct": 18.296315358039454
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 3.65296803652968,
+              "cum_return_pct": 0.1451930956999803,
+              "ann_return_pct": 0.1451884784272284,
+              "ann_vol_pct": 0.141895050236454,
+              "sharpe_0": 1.0232103106153896,
+              "excess_vs_rf_pct": -4.354811521572771
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 74.24657534246575,
+              "cum_return_pct": 4.962008384254224,
+              "ann_return_pct": 4.843963270536487,
+              "ann_vol_pct": 0.4538238843322116,
+              "sharpe_0": 10.673663149448899,
+              "excess_vs_rf_pct": 0.3439632705364869
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 3794,
+              "active_pct": 58.645229309435955,
+              "mean_8h_ret_bps": 1.0387634587899208,
+              "cum_return_pct": 48.0409159012335
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 589,
+              "active_pct": 15.619694397283531,
+              "mean_8h_ret_bps": -0.12457351538913387,
+              "cum_return_pct": -0.7460399384857208
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 129.59668611440983,
+          "net_pnl_after_final_unwind_usdt": 46806.87485719641
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "policy": "F1_CARRY_REGIME_BASIS",
+          "fee_scenario": "VIP0_LIMIT_BNB",
+          "round_trip_cost_bps": 25.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 4383,
+          "years_elapsed": 4.002739726027397,
+          "active_exposure_pct": 60.96281086014146,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 149388.58306565418,
+          "net_pnl_usdt": 49388.58306565418,
+          "total_return_pct": 49.38858306565418,
+          "cagr_pct": 10.547652215620218,
+          "ann_mean_return_pct": 10.073339525685537,
+          "excess_cagr_over_rf_pct": 6.047652215620218,
+          "ann_vol_pct": 3.008169502713692,
+          "sharpe_vs_0": 3.3486608771873736,
+          "sharpe_vs_rf": 1.8527345352905769,
+          "max_drawdown_pct": 2.8560494931888423,
+          "worst_8h_return_pct": -2.8560494931888423,
+          "p01_8h_return_pct": -0.0574320096031169,
+          "worst_7d_return_pct": -2.5840494787155333,
+          "gross_funding_pnl_usdt": 51287.77220398375,
+          "funding_received_usdt": 52163.49817290697,
+          "funding_paid_usdt": -875.7259689232055,
+          "basis_and_mtm_pnl_usdt": 751.5505281647746,
+          "total_fees_usdt": 2014.536803677168,
+          "total_slippage_usdt": 636.2028628171798,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 2650.739666494348,
+          "friction_drag_pct_of_gross_funding": 5.168365777229944,
+          "trade_entries": 10,
+          "trade_exits": 9,
+          "rebalance_count": 25,
+          "rebalance_notional_usdt": 871239.4152190713,
+          "total_turnover_notional_usdt": 4241352.418781199,
+          "annualized_turnover_multiple": 10.596123428166582,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.08728071113892423,
+          "skipped_missing_exec_slots": 4,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              7.678988946010714,
+              12.596922649900083
+            ],
+            "sharpe_vs_rf_ci95": [
+              0.9159608846990457,
+              4.316624939812946
+            ]
+          },
+          "by_year": {
+            "2020": {
+              "slots": 1098,
+              "active_pct": 69.03460837887067,
+              "cum_return_pct": 12.854194439805045,
+              "ann_return_pct": 12.173908767715888,
+              "ann_vol_pct": 4.769310198933041,
+              "sharpe_0": 2.5525512621173934,
+              "excess_vs_rf_pct": 7.673908767715888
+            },
+            "2021": {
+              "slots": 1095,
+              "active_pct": 80.45662100456622,
+              "cum_return_pct": 25.674765389619214,
+              "ann_return_pct": 22.919690105433638,
+              "ann_vol_pct": 3.596093639403434,
+              "sharpe_0": 6.373496466915097,
+              "excess_vs_rf_pct": 18.419690105433638
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 3.744292237442922,
+              "cum_return_pct": 0.15359863989266032,
+              "ann_return_pct": 0.15358273469833514,
+              "ann_vol_pct": 0.14276619552767802,
+              "sharpe_0": 1.075764007933938,
+              "excess_vs_rf_pct": -4.346417265301665
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 90.59360730593608,
+              "cum_return_pct": 5.168350216670925,
+              "ann_return_pct": 5.040421510669547,
+              "ann_vol_pct": 0.46583651738311244,
+              "sharpe_0": 10.820151110060383,
+              "excess_vs_rf_pct": 0.5404215106695469
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 3794,
+              "active_pct": 66.42066420664207,
+              "mean_8h_ret_bps": 1.0839964855949458,
+              "cum_return_pct": 50.620150237631336
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 589,
+              "active_pct": 25.806451612903224,
+              "mean_8h_ret_bps": -0.13682009681642898,
+              "cum_return_pct": -0.817664283320696
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 131.75942708634744,
+          "net_pnl_after_final_unwind_usdt": 49256.82363856783
+        },
+        "B3_DIRECTIONAL_BTC_MATCHED": {
+          "policy": "B3_DIRECTIONAL_BTC_MATCHED",
+          "fee_scenario": "VIP0_LIMIT_BNB",
+          "round_trip_cost_bps": 25.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 4383,
+          "years_elapsed": 4.002739726027397,
+          "active_exposure_pct": 100.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 463487.0841550877,
+          "net_pnl_usdt": 363487.0841550877,
+          "total_return_pct": 363.4870841550877,
+          "cagr_pct": 46.688287880523724,
+          "ann_mean_return_pct": 55.58866848894287,
+          "excess_cagr_over_rf_pct": 42.18828788052373,
+          "ann_vol_pct": 58.687822662087186,
+          "sharpe_vs_0": 0.9471925514942234,
+          "sharpe_vs_rf": 0.8705156567675251,
+          "max_drawdown_pct": 74.35323197893598,
+          "worst_8h_return_pct": -14.685778527167626,
+          "p01_8h_return_pct": -5.406999979108792,
+          "worst_7d_return_pct": -36.36580491279526,
+          "gross_funding_pnl_usdt": 0.0,
+          "funding_received_usdt": 0.0,
+          "funding_paid_usdt": 0.0,
+          "basis_and_mtm_pnl_usdt": 363553.7508217544,
+          "total_fees_usdt": 55.55555555555556,
+          "total_slippage_usdt": 11.11111111111111,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 66.66666666666667,
+          "friction_drag_pct_of_gross_funding": null,
+          "trade_entries": 1,
+          "trade_exits": 0,
+          "rebalance_count": 0,
+          "rebalance_notional_usdt": 0.0,
+          "total_turnover_notional_usdt": 74074.07407407407,
+          "annualized_turnover_multiple": 0.18505843283392906,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 1.0,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              2.1491447800871515,
+              113.46399679023374
+            ],
+            "sharpe_vs_rf_ci95": [
+              -0.040423264637283254,
+              1.856041522531532
+            ]
+          },
+          "by_year": {
+            "2020": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 224.60063572743047,
+              "ann_return_pct": 130.85672991716993,
+              "ann_vol_pct": 51.461643118364364,
+              "sharpe_0": 2.542801239676566,
+              "excess_vs_rf_pct": 126.35672991716993
+            },
+            "2021": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 55.081718031388924,
+              "ann_return_pct": 75.95057802200648,
+              "ann_vol_pct": 80.02581632083475,
+              "sharpe_0": 0.9490759546583059,
+              "excess_vs_rf_pct": 71.45057802200647
+            },
+            "2022": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": -60.99212271132151,
+              "ann_return_pct": -78.01612542201657,
+              "ann_vol_pct": 56.68444909819359,
+              "sharpe_0": -1.3763232537881853,
+              "excess_vs_rf_pct": -82.51612542201657
+            },
+            "2023": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 136.03442535027716,
+              "ann_return_pct": 93.35727757168499,
+              "ann_vol_pct": 38.728787121165595,
+              "sharpe_0": 2.410539666001172,
+              "excess_vs_rf_pct": 88.85727757168499
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 3794,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": 5.574544383364401,
+              "cum_return_pct": 373.8190060302393
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 589,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": 1.8690590446203055,
+              "cum_return_pct": -2.1805629879037336
+            }
+          }
+        }
+      },
+      "VIP_MAKER": {},
+      "INSTITUTIONAL_MM": {}
+    },
+    "eval_locked": {
+      "RETAIL_TAKER": {
+        "B0_CASH": {
+          "policy": "B0_CASH",
+          "fee_scenario": "RETAIL_TAKER",
+          "round_trip_cost_bps": 40.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 0.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 100000.0,
+          "net_pnl_usdt": 0.0,
+          "total_return_pct": 0.0,
+          "cagr_pct": 0.0,
+          "ann_mean_return_pct": 0.0,
+          "excess_cagr_over_rf_pct": -4.5,
+          "ann_vol_pct": 0.0,
+          "sharpe_vs_0": 0.0,
+          "sharpe_vs_rf": 0.0,
+          "max_drawdown_pct": 0.0,
+          "worst_8h_return_pct": 0.0,
+          "p01_8h_return_pct": 0.0,
+          "worst_7d_return_pct": 0.0,
+          "gross_funding_pnl_usdt": 0.0,
+          "funding_received_usdt": 0.0,
+          "funding_paid_usdt": 0.0,
+          "basis_and_mtm_pnl_usdt": 0.0,
+          "total_fees_usdt": 0.0,
+          "total_slippage_usdt": 0.0,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 0.0,
+          "friction_drag_pct_of_gross_funding": null,
+          "trade_entries": 0,
+          "trade_exits": 0,
+          "rebalance_count": 0,
+          "rebalance_notional_usdt": 0.0,
+          "total_turnover_notional_usdt": 0.0,
+          "annualized_turnover_multiple": 0.0,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": null,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              0.0,
+              0.0
+            ],
+            "sharpe_vs_rf_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 0.0,
+              "mean_8h_ret_bps": 0.0,
+              "cum_return_pct": 0.0
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 0.0,
+              "mean_8h_ret_bps": 0.0,
+              "cum_return_pct": 0.0
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 0.0,
+          "net_pnl_after_final_unwind_usdt": 0.0
+        },
+        "B1_UNCONDITIONAL_CARRY": {
+          "policy": "B1_UNCONDITIONAL_CARRY",
+          "fee_scenario": "RETAIL_TAKER",
+          "round_trip_cost_bps": 40.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 100.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 115837.96475494363,
+          "net_pnl_usdt": 15837.964754943634,
+          "total_return_pct": 15.837964754943634,
+          "cagr_pct": 5.167894345093771,
+          "ann_mean_return_pct": 5.039953914238718,
+          "excess_cagr_over_rf_pct": 0.6678943450937711,
+          "ann_vol_pct": 0.45834326003539905,
+          "sharpe_vs_0": 10.996024930855247,
+          "sharpe_vs_rf": 1.178055752793258,
+          "max_drawdown_pct": 0.3812871257540789,
+          "worst_8h_return_pct": -0.11890237949699804,
+          "p01_8h_return_pct": -0.02460701787276683,
+          "worst_7d_return_pct": -0.1342993597747144,
+          "gross_funding_pnl_usdt": 16614.64364359766,
+          "funding_received_usdt": 17838.967112291335,
+          "funding_paid_usdt": -1224.3234686936876,
+          "basis_and_mtm_pnl_usdt": 60.65231490174256,
+          "total_fees_usdt": 627.9993093171425,
+          "total_slippage_usdt": 209.33189423862711,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 837.3312035557697,
+          "friction_drag_pct_of_gross_funding": 5.039718103604525,
+          "trade_entries": 1,
+          "trade_exits": 0,
+          "rebalance_count": 24,
+          "rebalance_notional_usdt": 689365.0328276556,
+          "total_turnover_notional_usdt": 837327.5769545082,
+          "annualized_turnover_multiple": 2.8697142308769528,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.0981704657079997,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              4.153306166759984,
+              6.0532442398133135
+            ],
+            "sharpe_vs_rf_ci95": [
+              -0.8523676322354187,
+              3.06837975711189
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 9.275724771887717,
+              "ann_return_pct": 8.848405324046718,
+              "ann_vol_pct": 0.6127765703290425,
+              "sharpe_0": 14.439855817750002,
+              "excess_vs_rf_pct": 4.348405324046718
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 3.7977965393086066,
+              "ann_return_pct": 3.728067234594304,
+              "ann_vol_pct": 0.3312595441186445,
+              "sharpe_0": 11.254218333582722,
+              "excess_vs_rf_pct": -0.771932765405696
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 100.0,
+              "cum_return_pct": 2.1266505566302163,
+              "ann_return_pct": 2.300269549210224,
+              "ann_vol_pct": 0.34025827346325194,
+              "sharpe_0": 6.760363314012567,
+              "excess_vs_rf_pct": -2.199730450789776
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": 0.5656920853527058,
+              "cum_return_pct": 16.676221948804514
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": -0.15401799408628372,
+              "cum_return_pct": -0.7184473235939182
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 171.06902586060048,
+          "net_pnl_after_final_unwind_usdt": 15666.895729083033
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "policy": "B2_SIMPLE_FUNDING_THRESHOLD",
+          "fee_scenario": "RETAIL_TAKER",
+          "round_trip_cost_bps": 40.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 31.67449139280125,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 108820.9102800012,
+          "net_pnl_usdt": 8820.910280001204,
+          "total_return_pct": 8.820910280001204,
+          "cagr_pct": 2.9395270128702355,
+          "ann_mean_return_pct": 2.8979612092144453,
+          "excess_cagr_over_rf_pct": -1.5604729871297642,
+          "ann_vol_pct": 0.3929015220132938,
+          "sharpe_vs_0": 7.375795324906868,
+          "sharpe_vs_rf": -4.077456311638695,
+          "max_drawdown_pct": 0.2999231011512179,
+          "worst_8h_return_pct": -0.16600796697184075,
+          "p01_8h_return_pct": -0.017074443066673158,
+          "worst_7d_return_pct": -0.1822582860290134,
+          "gross_funding_pnl_usdt": 9442.167331413757,
+          "funding_received_usdt": 9524.598849242939,
+          "funding_paid_usdt": -82.43151782917927,
+          "basis_and_mtm_pnl_usdt": 211.4857255300494,
+          "total_fees_usdt": 624.5517671081307,
+          "total_slippage_usdt": 208.1910098344715,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 832.7427769426022,
+          "friction_drag_pct_of_gross_funding": 8.819402873449365,
+          "trade_entries": 2,
+          "trade_exits": 2,
+          "rebalance_count": 7,
+          "rebalance_notional_usdt": 192301.84503953654,
+          "total_turnover_notional_usdt": 832764.0393378858,
+          "annualized_turnover_multiple": 2.854073937636885,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.11293456239052525,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              1.9959724291006564,
+              4.027414059951503
+            ],
+            "sharpe_vs_rf_ci95": [
+              -7.941666933975504,
+              -1.0517090534233042
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 75.591985428051,
+              "cum_return_pct": 8.17501979400399,
+              "ann_return_pct": 7.8386904209968,
+              "ann_vol_pct": 0.6088727891745442,
+              "sharpe_0": 12.87410204621527,
+              "excess_vs_rf_pct": 3.3386904209968
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 16.621004566210047,
+              "cum_return_pct": 0.5970791475032211,
+              "ann_return_pct": 0.595528749941248,
+              "ann_vol_pct": 0.21144713057735734,
+              "sharpe_0": 2.816442806838542,
+              "excess_vs_rf_pct": -3.904471250058752
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 35.35020168683535,
+              "mean_8h_ret_bps": 0.32019819704658836,
+              "cum_return_pct": 9.122082533454524
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 10.256410256410255,
+              "mean_8h_ret_bps": -0.05899782016138935,
+              "cum_return_pct": -0.275995698085163
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 0.0,
+          "net_pnl_after_final_unwind_usdt": 8820.910280001204
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "policy": "F1_CARRY_REGIME_BASIS",
+          "fee_scenario": "RETAIL_TAKER",
+          "round_trip_cost_bps": 40.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 37.339593114241005,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 109089.26207220537,
+          "net_pnl_usdt": 9089.262072205369,
+          "total_return_pct": 9.089262072205369,
+          "cagr_pct": 3.0264562655091254,
+          "ann_mean_return_pct": 2.9824075352953607,
+          "excess_cagr_over_rf_pct": -1.4735437344908744,
+          "ann_vol_pct": 0.40115861036262596,
+          "sharpe_vs_0": 7.434484660816389,
+          "sharpe_vs_rf": -3.7830235360841846,
+          "max_drawdown_pct": 0.2999231011512179,
+          "worst_8h_return_pct": -0.16600796697184075,
+          "p01_8h_return_pct": -0.018173497895698054,
+          "worst_7d_return_pct": -0.18551840715971268,
+          "gross_funding_pnl_usdt": 9760.75568298911,
+          "funding_received_usdt": 9947.420136301338,
+          "funding_paid_usdt": -186.66445331222297,
+          "basis_and_mtm_pnl_usdt": 232.90696601969873,
+          "total_fees_usdt": 678.2975419685231,
+          "total_slippage_usdt": 226.10303483491586,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 904.400576803439,
+          "friction_drag_pct_of_gross_funding": 9.265681942839876,
+          "trade_entries": 2,
+          "trade_exits": 2,
+          "rebalance_count": 9,
+          "rebalance_notional_usdt": 249491.11448337435,
+          "total_turnover_notional_usdt": 904412.1393396633,
+          "annualized_turnover_multiple": 3.099628458769738,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.11293456239052525,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              2.039036901433034,
+              4.093798577853967
+            ],
+            "sharpe_vs_rf_ci95": [
+              -7.382009711610143,
+              -0.8803131179167439
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 75.591985428051,
+              "cum_return_pct": 8.17501979400399,
+              "ann_return_pct": 7.8386904209968,
+              "ann_vol_pct": 0.6088727891745442,
+              "sharpe_0": 12.87410204621527,
+              "excess_vs_rf_pct": 3.3386904209968
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 33.15068493150685,
+              "cum_return_pct": 0.845151015403256,
+              "ann_return_pct": 0.8419269342595367,
+              "ann_vol_pct": 0.25466256036331186,
+              "sharpe_0": 3.3060491226445294,
+              "excess_vs_rf_pct": -3.6580730657404628
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 40.374037403740374,
+              "mean_8h_ret_bps": 0.3328450476875151,
+              "cum_return_pct": 9.49900640263197
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 19.65811965811966,
+              "mean_8h_ret_bps": -0.08004086132800976,
+              "cum_return_pct": -0.3741991310129644
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 0.0,
+          "net_pnl_after_final_unwind_usdt": 9089.262072205369
+        },
+        "B3_DIRECTIONAL_BTC_MATCHED": {
+          "policy": "B3_DIRECTIONAL_BTC_MATCHED",
+          "fee_scenario": "RETAIL_TAKER",
+          "round_trip_cost_bps": 40.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 100.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 128814.82723264505,
+          "net_pnl_usdt": 28814.827232645053,
+          "total_return_pct": 28.81482723264505,
+          "cagr_pct": 9.065608912088363,
+          "ann_mean_return_pct": 15.797354972003449,
+          "excess_cagr_over_rf_pct": 4.565608912088363,
+          "ann_vol_pct": 37.73945479698532,
+          "sharpe_vs_0": 0.4185899096047716,
+          "sharpe_vs_rf": 0.2993513031064216,
+          "max_drawdown_pct": 48.04557934807841,
+          "worst_8h_return_pct": -7.441698694755098,
+          "p01_8h_return_pct": -3.11184968493547,
+          "worst_7d_return_pct": -22.527924137179454,
+          "gross_funding_pnl_usdt": 0.0,
+          "funding_received_usdt": 0.0,
+          "funding_paid_usdt": 0.0,
+          "basis_and_mtm_pnl_usdt": 28907.419825237645,
+          "total_fees_usdt": 74.07407407407408,
+          "total_slippage_usdt": 18.51851851851852,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 92.5925925925926,
+          "friction_drag_pct_of_gross_funding": null,
+          "trade_entries": 1,
+          "trade_exits": 0,
+          "rebalance_count": 0,
+          "rebalance_notional_usdt": 0.0,
+          "total_turnover_notional_usdt": 74074.07407407407,
+          "annualized_turnover_multiple": 0.2538688923665449,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 1.0,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              -26.95066353125971,
+              60.52343313245521
+            ],
+            "sharpe_vs_rf_ci95": [
+              -0.8267627174663523,
+              1.4635792029458001
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 89.36103637263257,
+              "ann_return_pct": 71.76044780941457,
+              "ann_vol_pct": 40.17576714821682,
+              "sharpe_0": 1.786162478109634,
+              "excess_vs_rf_pct": 67.26044780941457
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": -5.491481710988067,
+              "ann_return_pct": 1.501725853550037,
+              "ann_vol_pct": 37.83906240649497,
+              "sharpe_0": 0.03968718456650422,
+              "excess_vs_rf_pct": -2.9982741464499627
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 100.0,
+              "cum_return_pct": -28.021253495227704,
+              "ann_return_pct": -29.905002364095285,
+              "ann_vol_pct": 34.72179078749325,
+              "sharpe_0": -0.861274769700733,
+              "excess_vs_rf_pct": -34.40500236409528
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": -0.03686627473919439,
+              "cum_return_pct": -16.45433765403377
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": 10.063887925368213,
+              "cum_return_pct": 54.18493745278701
+            }
+          }
+        }
+      },
+      "VIP0_LIMIT_BNB": {
+        "B0_CASH": {
+          "policy": "B0_CASH",
+          "fee_scenario": "VIP0_LIMIT_BNB",
+          "round_trip_cost_bps": 25.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 0.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 100000.0,
+          "net_pnl_usdt": 0.0,
+          "total_return_pct": 0.0,
+          "cagr_pct": 0.0,
+          "ann_mean_return_pct": 0.0,
+          "excess_cagr_over_rf_pct": -4.5,
+          "ann_vol_pct": 0.0,
+          "sharpe_vs_0": 0.0,
+          "sharpe_vs_rf": 0.0,
+          "max_drawdown_pct": 0.0,
+          "worst_8h_return_pct": 0.0,
+          "p01_8h_return_pct": 0.0,
+          "worst_7d_return_pct": 0.0,
+          "gross_funding_pnl_usdt": 0.0,
+          "funding_received_usdt": 0.0,
+          "funding_paid_usdt": 0.0,
+          "basis_and_mtm_pnl_usdt": 0.0,
+          "total_fees_usdt": 0.0,
+          "total_slippage_usdt": 0.0,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 0.0,
+          "friction_drag_pct_of_gross_funding": null,
+          "trade_entries": 0,
+          "trade_exits": 0,
+          "rebalance_count": 0,
+          "rebalance_notional_usdt": 0.0,
+          "total_turnover_notional_usdt": 0.0,
+          "annualized_turnover_multiple": 0.0,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": null,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              0.0,
+              0.0
+            ],
+            "sharpe_vs_rf_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 0.0,
+              "mean_8h_ret_bps": 0.0,
+              "cum_return_pct": 0.0
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 0.0,
+              "mean_8h_ret_bps": 0.0,
+              "cum_return_pct": 0.0
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 0.0,
+          "net_pnl_after_final_unwind_usdt": 0.0
+        },
+        "B1_UNCONDITIONAL_CARRY": {
+          "policy": "B1_UNCONDITIONAL_CARRY",
+          "fee_scenario": "VIP0_LIMIT_BNB",
+          "round_trip_cost_bps": 25.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 100.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 116176.1466064399,
+          "net_pnl_usdt": 16176.1466064399,
+          "total_return_pct": 16.176146606439897,
+          "cagr_pct": 5.2730202158775,
+          "ann_mean_return_pct": 5.139840324135666,
+          "excess_cagr_over_rf_pct": 0.7730202158774999,
+          "ann_vol_pct": 0.4521190164675724,
+          "sharpe_vs_0": 11.368334745778856,
+          "sharpe_vs_rf": 1.4152033000840574,
+          "max_drawdown_pct": 0.3527013086722685,
+          "worst_8h_return_pct": -0.10430123689338042,
+          "p01_8h_return_pct": -0.02389537171142414,
+          "worst_7d_return_pct": -0.1238166589545786,
+          "gross_funding_pnl_usdt": 16639.57883424893,
+          "funding_received_usdt": 17866.427197827736,
+          "funding_paid_usdt": -1226.8483635787877,
+          "basis_and_mtm_pnl_usdt": 60.69169543857271,
+          "total_fees_usdt": 398.3351509675977,
+          "total_slippage_usdt": 125.78877228000442,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 524.1239232476021,
+          "friction_drag_pct_of_gross_funding": 3.14986291701571,
+          "trade_entries": 1,
+          "trade_exits": 0,
+          "rebalance_count": 24,
+          "rebalance_notional_usdt": 690547.1244833104,
+          "total_turnover_notional_usdt": 838591.8152000296,
+          "annualized_turnover_multiple": 2.8740470661785054,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.09817046570799971,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              4.262593552348315,
+              6.163631439689656
+            ],
+            "sharpe_vs_rf_ci95": [
+              -0.6297655702622645,
+              3.3210539761815294
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 9.45608878579247,
+              "ann_return_pct": 9.012815969352564,
+              "ann_vol_pct": 0.6012178125811195,
+              "sharpe_0": 14.990933037494639,
+              "excess_vs_rf_pct": 4.512815969352564
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 3.847478862243525,
+              "ann_return_pct": 3.7759166072596946,
+              "ann_vol_pct": 0.3296419422924734,
+              "sharpe_0": 11.45460004573547,
+              "excess_vs_rf_pct": -0.7240833927403052
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 100.0,
+              "cum_return_pct": 2.2071044040298027,
+              "ann_return_pct": 2.3863165831486786,
+              "ann_vol_pct": 0.33694939173335536,
+              "sharpe_0": 7.082121652966474,
+              "excess_vs_rf_pct": -2.1136834168513214
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": 0.5748002716443517,
+              "cum_return_pct": 16.96645072999381
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": -0.1448151847682655,
+              "cum_return_pct": -0.6756673547160807
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 107.23469702265093,
+          "net_pnl_after_final_unwind_usdt": 16068.911909417247
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "policy": "B2_SIMPLE_FUNDING_THRESHOLD",
+          "fee_scenario": "VIP0_LIMIT_BNB",
+          "round_trip_cost_bps": 25.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 31.83098591549296,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 109255.75857361146,
+          "net_pnl_usdt": 9255.758573611456,
+          "total_return_pct": 9.255758573611455,
+          "cagr_pct": 3.080320119167923,
+          "ann_mean_return_pct": 3.0345855689002352,
+          "excess_cagr_over_rf_pct": -1.4196798808320767,
+          "ann_vol_pct": 0.3777299418589454,
+          "sharpe_vs_0": 8.03374377462889,
+          "sharpe_vs_rf": -3.879529443411161,
+          "max_drawdown_pct": 0.2236293214636534,
+          "worst_8h_return_pct": -0.10376078487779226,
+          "p01_8h_return_pct": -0.017096190116608026,
+          "worst_7d_return_pct": -0.13323082223223315,
+          "gross_funding_pnl_usdt": 9638.895551485259,
+          "funding_received_usdt": 9723.868780557072,
+          "funding_paid_usdt": -84.97322907181345,
+          "basis_and_mtm_pnl_usdt": 153.68895137305248,
+          "total_fees_usdt": 407.98536948242804,
+          "total_slippage_usdt": 128.84055976442704,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 536.8259292468551,
+          "friction_drag_pct_of_gross_funding": 5.569371785174449,
+          "trade_entries": 2,
+          "trade_exits": 2,
+          "rebalance_count": 7,
+          "rebalance_notional_usdt": 196485.62155816547,
+          "total_turnover_notional_usdt": 858937.0650961804,
+          "annualized_turnover_multiple": 2.943774917935266,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.11293456239052531,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              2.1110920263855886,
+              4.144439513394463
+            ],
+            "sharpe_vs_rf_ci95": [
+              -7.989026145583104,
+              -0.7879685363955847
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 76.04735883424408,
+              "cum_return_pct": 8.469292435303144,
+              "ann_return_pct": 8.109478750476033,
+              "ann_vol_pct": 0.5831067366869891,
+              "sharpe_0": 13.907365907914713,
+              "excess_vs_rf_pct": 3.6094787504760335
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 16.621004566210047,
+              "cum_return_pct": 0.7250587891293847,
+              "ann_return_pct": 0.7226422142589642,
+              "ann_vol_pct": 0.1985506750697301,
+              "sharpe_0": 3.6395857833531693,
+              "excess_vs_rf_pct": -3.777357785741035
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 35.533553355335535,
+              "mean_8h_ret_bps": 0.3309946921206686,
+              "cum_return_pct": 9.443861742536463
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 10.256410256410255,
+              "mean_8h_ret_bps": -0.036727893032976244,
+              "cum_return_pct": -0.17187183084530488
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 0.0,
+          "net_pnl_after_final_unwind_usdt": 9255.758573611456
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "policy": "F1_CARRY_REGIME_BASIS",
+          "fee_scenario": "VIP0_LIMIT_BNB",
+          "round_trip_cost_bps": 25.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 37.8716744913928,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 109624.77567997575,
+          "net_pnl_usdt": 9624.775679975748,
+          "total_return_pct": 9.624775679975748,
+          "cagr_pct": 3.199510098383529,
+          "ann_mean_return_pct": 3.1501545019355954,
+          "excess_cagr_over_rf_pct": -1.3004899016164708,
+          "ann_vol_pct": 0.37884639508338924,
+          "sharpe_vs_0": 8.315123339743547,
+          "sharpe_vs_rf": -3.5630416854495475,
+          "max_drawdown_pct": 0.15835531845121928,
+          "worst_8h_return_pct": -0.10376078487779226,
+          "p01_8h_return_pct": -0.01774764449303936,
+          "worst_7d_return_pct": -0.12642261294346646,
+          "gross_funding_pnl_usdt": 9999.4822874363,
+          "funding_received_usdt": 10186.733671495902,
+          "funding_paid_usdt": -187.251384059601,
+          "basis_and_mtm_pnl_usdt": 212.22925386440892,
+          "total_fees_usdt": 446.0672689085051,
+          "total_slippage_usdt": 140.8685924164556,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 586.9358613249608,
+          "friction_drag_pct_of_gross_funding": 5.869662493051341,
+          "trade_entries": 2,
+          "trade_exits": 2,
+          "rebalance_count": 10,
+          "rebalance_notional_usdt": 282841.38089641114,
+          "total_turnover_notional_usdt": 939123.9494430373,
+          "annualized_turnover_multiple": 3.2185938173399866,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.10015634606533405,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              2.198037866248529,
+              4.272418937777054
+            ],
+            "sharpe_vs_rf_ci95": [
+              -7.5378692949078,
+              -0.5001279993550266
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 77.14025500910748,
+              "cum_return_pct": 8.610575750268934,
+              "ann_return_pct": 8.239261782443903,
+              "ann_vol_pct": 0.5765263664199595,
+              "sharpe_0": 14.291214179165868,
+              "excess_vs_rf_pct": 3.739261782443902
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 33.15068493150685,
+              "cum_return_pct": 0.9337948194279022,
+              "ann_return_pct": 0.929711595032713,
+              "ann_vol_pct": 0.22178596554155583,
+              "sharpe_0": 4.1919315893706255,
+              "excess_vs_rf_pct": -3.570288404967287
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 40.997433076641,
+              "mean_8h_ret_bps": 0.3459441218720175,
+              "cum_return_pct": 9.890935741333085
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 19.65811965811966,
+              "mean_8h_ret_bps": -0.05178408248320495,
+              "cum_return_pct": -0.24220383561357473
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 0.0,
+          "net_pnl_after_final_unwind_usdt": 9624.775679975748
+        },
+        "B3_DIRECTIONAL_BTC_MATCHED": {
+          "policy": "B3_DIRECTIONAL_BTC_MATCHED",
+          "fee_scenario": "VIP0_LIMIT_BNB",
+          "round_trip_cost_bps": 25.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 100.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 128850.88341833452,
+          "net_pnl_usdt": 28850.883418334517,
+          "total_return_pct": 28.850883418334515,
+          "cagr_pct": 9.076070679626348,
+          "ann_mean_return_pct": 15.80777359729435,
+          "excess_cagr_over_rf_pct": 4.576070679626347,
+          "ann_vol_pct": 37.7416429727079,
+          "sharpe_vs_0": 0.4188416918872721,
+          "sharpe_vs_rf": 0.2996099985756141,
+          "max_drawdown_pct": 48.04736811088806,
+          "worst_8h_return_pct": -7.442228191226333,
+          "p01_8h_return_pct": -3.112001476590821,
+          "worst_7d_return_pct": -22.529101640082594,
+          "gross_funding_pnl_usdt": 0.0,
+          "funding_received_usdt": 0.0,
+          "funding_paid_usdt": 0.0,
+          "basis_and_mtm_pnl_usdt": 28917.55008500118,
+          "total_fees_usdt": 55.55555555555556,
+          "total_slippage_usdt": 11.11111111111111,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 66.66666666666667,
+          "friction_drag_pct_of_gross_funding": null,
+          "trade_entries": 1,
+          "trade_exits": 0,
+          "rebalance_count": 0,
+          "rebalance_notional_usdt": 0.0,
+          "total_turnover_notional_usdt": 74074.07407407407,
+          "annualized_turnover_multiple": 0.2538688923665449,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 1.0,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              -26.94280016941676,
+              60.53659081580383
+            ],
+            "sharpe_vs_rf_ci95": [
+              -0.8267312274431077,
+              1.463854689295183
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 89.41831025364124,
+              "ann_return_pct": 71.79167502193347,
+              "ann_vol_pct": 40.17837780907815,
+              "sharpe_0": 1.7868236334248524,
+              "excess_vs_rf_pct": 67.29167502193347
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": -5.491745109374946,
+              "ann_return_pct": 1.5021177528200254,
+              "ann_vol_pct": 37.840837749780206,
+              "sharpe_0": 0.03969567911663768,
+              "excess_vs_rf_pct": -2.997882247179975
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 100.0,
+              "cum_return_pct": -28.02267563206131,
+              "ann_return_pct": -29.906428612839758,
+              "ann_vol_pct": 34.72390274708512,
+              "sharpe_0": -0.86126345965965,
+              "excess_vs_rf_pct": -34.406428612839754
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": -0.0358733514696812,
+              "cum_return_pct": -16.433357936732808
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": 10.064597868305544,
+              "cum_return_pct": 54.18937537394803
+            }
+          }
+        }
+      },
+      "VIP_MAKER": {
+        "B0_CASH": {
+          "policy": "B0_CASH",
+          "fee_scenario": "VIP_MAKER",
+          "round_trip_cost_bps": 14.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 0.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 100000.0,
+          "net_pnl_usdt": 0.0,
+          "total_return_pct": 0.0,
+          "cagr_pct": 0.0,
+          "ann_mean_return_pct": 0.0,
+          "excess_cagr_over_rf_pct": -4.5,
+          "ann_vol_pct": 0.0,
+          "sharpe_vs_0": 0.0,
+          "sharpe_vs_rf": 0.0,
+          "max_drawdown_pct": 0.0,
+          "worst_8h_return_pct": 0.0,
+          "p01_8h_return_pct": 0.0,
+          "worst_7d_return_pct": 0.0,
+          "gross_funding_pnl_usdt": 0.0,
+          "funding_received_usdt": 0.0,
+          "funding_paid_usdt": 0.0,
+          "basis_and_mtm_pnl_usdt": 0.0,
+          "total_fees_usdt": 0.0,
+          "total_slippage_usdt": 0.0,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 0.0,
+          "friction_drag_pct_of_gross_funding": null,
+          "trade_entries": 0,
+          "trade_exits": 0,
+          "rebalance_count": 0,
+          "rebalance_notional_usdt": 0.0,
+          "total_turnover_notional_usdt": 0.0,
+          "annualized_turnover_multiple": 0.0,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": null,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              0.0,
+              0.0
+            ],
+            "sharpe_vs_rf_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 0.0,
+              "mean_8h_ret_bps": 0.0,
+              "cum_return_pct": 0.0
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 0.0,
+              "mean_8h_ret_bps": 0.0,
+              "cum_return_pct": 0.0
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 0.0,
+          "net_pnl_after_final_unwind_usdt": 0.0
+        },
+        "B1_UNCONDITIONAL_CARRY": {
+          "policy": "B1_UNCONDITIONAL_CARRY",
+          "fee_scenario": "VIP_MAKER",
+          "round_trip_cost_bps": 14.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 100.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 116424.77993893901,
+          "net_pnl_usdt": 16424.779938939013,
+          "total_return_pct": 16.424779938939015,
+          "cagr_pct": 5.3501811582048475,
+          "ann_mean_return_pct": 5.213103910196396,
+          "excess_cagr_over_rf_pct": 0.8501811582048477,
+          "ann_vol_pct": 0.4501121648489757,
+          "sharpe_vs_0": 11.581788534743394,
+          "sharpe_vs_rf": 1.5842804658160272,
+          "max_drawdown_pct": 0.3378501272044971,
+          "worst_8h_return_pct": -0.10430123689338816,
+          "p01_8h_return_pct": -0.02341828630629076,
+          "worst_7d_return_pct": -0.11612766360878934,
+          "gross_funding_pnl_usdt": 16657.893397227286,
+          "funding_received_usdt": 17886.596877818713,
+          "funding_paid_usdt": -1228.7034805914493,
+          "basis_and_mtm_pnl_usdt": 60.72055686492494,
+          "total_fees_usdt": 230.86998026215025,
+          "total_slippage_usdt": 62.96403489104794,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 293.8340151531982,
+          "friction_drag_pct_of_gross_funding": 1.763932618287178,
+          "trade_entries": 1,
+          "trade_exits": 0,
+          "rebalance_count": 24,
+          "rebalance_notional_usdt": 691415.4930713089,
+          "total_turnover_notional_usdt": 839520.4652139726,
+          "annualized_turnover_multiple": 2.8772297634093897,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.0981704657079999,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              4.311127111644878,
+              6.246166679822666
+            ],
+            "sharpe_vs_rf_ci95": [
+              -0.47704571527935324,
+              3.5009106827846757
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 9.588542512490017,
+              "ann_return_pct": 9.13340805780305,
+              "ann_vol_pct": 0.5970192636422404,
+              "sharpe_0": 15.298347329837888,
+              "excess_vs_rf_pct": 4.633408057803051
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 3.8839307968465464,
+              "ann_return_pct": 3.811012076969642,
+              "ann_vol_pct": 0.32933759034670174,
+              "sharpe_0": 11.571749440923815,
+              "excess_vs_rf_pct": -0.6889879230303576
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 100.0,
+              "cum_return_pct": 2.266148592379058,
+              "ann_return_pct": 2.4494278655967805,
+              "ann_vol_pct": 0.3361009484059467,
+              "sharpe_0": 7.287774334508371,
+              "excess_vs_rf_pct": -2.050572134403219
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": 0.5814808572861735,
+              "cum_return_pct": 17.17974696982505
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": -0.13806528666528028,
+              "cum_return_pct": -0.6442811581427454
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 60.17886839033973,
+          "net_pnl_after_final_unwind_usdt": 16364.601070548673
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "policy": "B2_SIMPLE_FUNDING_THRESHOLD",
+          "fee_scenario": "VIP_MAKER",
+          "round_trip_cost_bps": 14.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 31.83098591549296,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 109500.58794724886,
+          "net_pnl_usdt": 9500.58794724886,
+          "total_return_pct": 9.500587947248858,
+          "cagr_pct": 3.1594277987561536,
+          "ann_mean_return_pct": 3.1112584563124623,
+          "excess_cagr_over_rf_pct": -1.3405722012438461,
+          "ann_vol_pct": 0.3660228175114501,
+          "sharpe_vs_0": 8.500176238917495,
+          "sharpe_vs_rf": -3.794139264676017,
+          "max_drawdown_pct": 0.13738131500117917,
+          "worst_8h_return_pct": -0.10311356323384885,
+          "p01_8h_return_pct": -0.01707444306665342,
+          "worst_7d_return_pct": -0.0881876437650253,
+          "gross_funding_pnl_usdt": 9647.688667177736,
+          "funding_received_usdt": 9732.747961123163,
+          "funding_paid_usdt": -85.05929394542902,
+          "basis_and_mtm_pnl_usdt": 153.85608399799983,
+          "total_fees_usdt": 236.46511247721418,
+          "total_slippage_usdt": 64.49169144966172,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 300.95680392687586,
+          "friction_drag_pct_of_gross_funding": 3.1194705209627744,
+          "trade_entries": 2,
+          "trade_exits": 2,
+          "rebalance_count": 7,
+          "rebalance_notional_usdt": 196661.88083276103,
+          "total_turnover_notional_usdt": 859889.219328823,
+          "annualized_turnover_multiple": 2.947038169530708,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.11293456239052499,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              2.178090069405069,
+              4.231454383951304
+            ],
+            "sharpe_vs_rf_ci95": [
+              -8.196657585351742,
+              -0.6086747737235704
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 76.04735883424408,
+              "cum_return_pct": 8.655366960029776,
+              "ann_return_pct": 8.280325791943376,
+              "ann_vol_pct": 0.5663526078840838,
+              "sharpe_0": 14.62044259472735,
+              "excess_vs_rf_pct": 3.7803257919433757
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 16.621004566210047,
+              "cum_return_pct": 0.7778916135184222,
+              "ann_return_pct": 0.7750438797849227,
+              "ann_vol_pct": 0.17869145937090566,
+              "sharpe_0": 4.337330292748812,
+              "excess_vs_rf_pct": -3.7249561202150767
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 35.533553355335535,
+              "mean_8h_ret_bps": 0.3358719760915687,
+              "cum_return_pct": 9.58957519565744
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 10.256410256410255,
+              "mean_8h_ret_bps": -0.017344720555825522,
+              "cum_return_pct": -0.08120046842898798
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 0.0,
+          "net_pnl_after_final_unwind_usdt": 9500.58794724886
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "policy": "F1_CARRY_REGIME_BASIS",
+          "fee_scenario": "VIP_MAKER",
+          "round_trip_cost_bps": 14.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 68.51330203442879,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 114114.36952260109,
+          "net_pnl_usdt": 14114.36952260109,
+          "total_return_pct": 14.11436952260109,
+          "cagr_pct": 4.6289463753584,
+          "ann_mean_return_pct": 4.525998173443457,
+          "excess_cagr_over_rf_pct": 0.12894637535840053,
+          "ann_vol_pct": 0.42403248215010286,
+          "sharpe_vs_0": 10.67370629366385,
+          "sharpe_vs_rf": 0.061311749778297495,
+          "max_drawdown_pct": 0.140384698729388,
+          "worst_8h_return_pct": -0.10311356323384885,
+          "p01_8h_return_pct": -0.021564963844308633,
+          "worst_7d_return_pct": -0.08052588075073697,
+          "gross_funding_pnl_usdt": 14481.255250735796,
+          "funding_received_usdt": 14833.993026804985,
+          "funding_paid_usdt": -352.73777606918986,
+          "basis_and_mtm_pnl_usdt": 177.41903820625714,
+          "total_fees_usdt": 427.6712522497411,
+          "total_slippage_usdt": 116.63351409122241,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 544.3047663409635,
+          "friction_drag_pct_of_gross_funding": 3.758684982182793,
+          "trade_entries": 4,
+          "trade_exits": 3,
+          "rebalance_count": 15,
+          "rebalance_notional_usdt": 419926.8971622869,
+          "total_turnover_notional_usdt": 1555113.5212162994,
+          "annualized_turnover_multiple": 5.3297317863281615,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.11293456239052499,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              3.641393415438739,
+              5.603909490313384
+            ],
+            "sharpe_vs_rf_ci95": [
+              -2.326529244855451,
+              2.34984697619599
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 81.51183970856101,
+              "cum_return_pct": 9.076200679986425,
+              "ann_return_pct": 8.665995328967028,
+              "ann_vol_pct": 0.5894604487926175,
+              "sharpe_0": 14.701572169460137,
+              "excess_vs_rf_pct": 4.165995328967028
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 80.6392694063927,
+              "cum_return_pct": 3.1200840900124094,
+              "ann_return_pct": 3.072931295939045,
+              "ann_vol_pct": 0.31300140352543976,
+              "sharpe_0": 9.817627848717576,
+              "excess_vs_rf_pct": -1.4270687040609547
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 41.01796407185629,
+              "cum_return_pct": 1.4535093925974074,
+              "ann_return_pct": 1.5772869499928084,
+              "ann_vol_pct": 0.24214229088674044,
+              "sharpe_0": 6.513884642854759,
+              "excess_vs_rf_pct": -2.9227130500071916
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 73.45067840117345,
+              "mean_8h_ret_bps": 0.49261042954050754,
+              "cum_return_pct": 14.374410495068712
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 39.743589743589745,
+              "mean_8h_ret_bps": -0.048609346818661095,
+              "cum_return_pct": -0.22735939913678394
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 53.07598861287532,
+          "net_pnl_after_final_unwind_usdt": 14061.293533988215
+        },
+        "B3_DIRECTIONAL_BTC_MATCHED": {
+          "policy": "B3_DIRECTIONAL_BTC_MATCHED",
+          "fee_scenario": "VIP_MAKER",
+          "round_trip_cost_bps": 14.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 100.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 128894.66592952886,
+          "net_pnl_usdt": 28894.665929528855,
+          "total_return_pct": 28.894665929528855,
+          "cagr_pct": 9.088771667972262,
+          "ann_mean_return_pct": 15.820423704360817,
+          "excess_cagr_over_rf_pct": 4.588771667972262,
+          "ann_vol_pct": 37.74430657368364,
+          "sharpe_vs_0": 0.41914728711405835,
+          "sharpe_vs_rf": 0.29992400793643736,
+          "max_drawdown_pct": 48.04953867471697,
+          "worst_8h_return_pct": -7.442870753883272,
+          "p01_8h_return_pct": -3.1121856720142334,
+          "worst_7d_return_pct": -22.530530521691862,
+          "gross_funding_pnl_usdt": 0.0,
+          "funding_received_usdt": 0.0,
+          "funding_paid_usdt": 0.0,
+          "basis_and_mtm_pnl_usdt": 28929.85111471404,
+          "total_fees_usdt": 29.62962962962963,
+          "total_slippage_usdt": 5.555555555555555,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 35.18518518518518,
+          "friction_drag_pct_of_gross_funding": null,
+          "trade_entries": 1,
+          "trade_exits": 0,
+          "rebalance_count": 0,
+          "rebalance_notional_usdt": 0.0,
+          "total_turnover_notional_usdt": 74074.07407407407,
+          "annualized_turnover_multiple": 0.2538688923665449,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 1.0,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              -26.933250919534675,
+              60.55256464606727
+            ],
+            "sharpe_vs_rf_ci95": [
+              -0.8266929908129869,
+              1.4641888200920343
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 89.48785710914935,
+              "ann_return_pct": 71.82958984229751,
+              "ann_vol_pct": 40.181568389439065,
+              "sharpe_0": 1.7876253397111426,
+              "excess_vs_rf_pct": 67.32958984229751
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": -5.492064736210079,
+              "ann_return_pct": 1.5025933527654372,
+              "ann_vol_pct": 37.842992079970294,
+              "sharpe_0": 0.039705987031631584,
+              "excess_vs_rf_pct": -2.9974066472345626
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 100.0,
+              "cum_return_pct": -28.024401367378605,
+              "ann_return_pct": -29.908159314059894,
+              "ann_vol_pct": 34.72646563031814,
+              "sharpe_0": -0.8612497347829261,
+              "excess_vs_rf_pct": -34.408159314059894
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": -0.03466768284342188,
+              "cum_return_pct": -16.407882451424825
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": 10.06545940739399,
+              "cum_return_pct": 54.194761072572504
+            }
+          }
+        }
+      },
+      "INSTITUTIONAL_MM": {
+        "B0_CASH": {
+          "policy": "B0_CASH",
+          "fee_scenario": "INSTITUTIONAL_MM",
+          "round_trip_cost_bps": 6.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 0.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 100000.0,
+          "net_pnl_usdt": 0.0,
+          "total_return_pct": 0.0,
+          "cagr_pct": 0.0,
+          "ann_mean_return_pct": 0.0,
+          "excess_cagr_over_rf_pct": -4.5,
+          "ann_vol_pct": 0.0,
+          "sharpe_vs_0": 0.0,
+          "sharpe_vs_rf": 0.0,
+          "max_drawdown_pct": 0.0,
+          "worst_8h_return_pct": 0.0,
+          "p01_8h_return_pct": 0.0,
+          "worst_7d_return_pct": 0.0,
+          "gross_funding_pnl_usdt": 0.0,
+          "funding_received_usdt": 0.0,
+          "funding_paid_usdt": 0.0,
+          "basis_and_mtm_pnl_usdt": 0.0,
+          "total_fees_usdt": 0.0,
+          "total_slippage_usdt": 0.0,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 0.0,
+          "friction_drag_pct_of_gross_funding": null,
+          "trade_entries": 0,
+          "trade_exits": 0,
+          "rebalance_count": 0,
+          "rebalance_notional_usdt": 0.0,
+          "total_turnover_notional_usdt": 0.0,
+          "annualized_turnover_multiple": 0.0,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": null,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              0.0,
+              0.0
+            ],
+            "sharpe_vs_rf_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 0.0,
+              "mean_8h_ret_bps": 0.0,
+              "cum_return_pct": 0.0
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 0.0,
+              "mean_8h_ret_bps": 0.0,
+              "cum_return_pct": 0.0
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 0.0,
+          "net_pnl_after_final_unwind_usdt": 0.0
+        },
+        "B1_UNCONDITIONAL_CARRY": {
+          "policy": "B1_UNCONDITIONAL_CARRY",
+          "fee_scenario": "INSTITUTIONAL_MM",
+          "round_trip_cost_bps": 6.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 100.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 116605.94112039919,
+          "net_pnl_usdt": 16605.94112039919,
+          "total_return_pct": 16.605941120399194,
+          "cagr_pct": 5.406334590804374,
+          "ann_mean_return_pct": 5.266393607403624,
+          "excess_cagr_over_rf_pct": 0.9063345908043738,
+          "ann_vol_pct": 0.4500355373007109,
+          "sharpe_vs_0": 11.70217276393587,
+          "sharpe_vs_rf": 1.7029624193689514,
+          "max_drawdown_pct": 0.32704969737800377,
+          "worst_8h_return_pct": -0.10430123689338662,
+          "p01_8h_return_pct": -0.023354098615432896,
+          "worst_7d_return_pct": -0.11053625722801108,
+          "gross_funding_pnl_usdt": 16671.23019842493,
+          "funding_received_usdt": 17901.28482562748,
+          "funding_paid_usdt": -1230.0546272026033,
+          "basis_and_mtm_pnl_usdt": 60.7415529233,
+          "total_fees_usdt": 63.01587478651376,
+          "total_slippage_usdt": 63.014756162526545,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 126.0306309490403,
+          "friction_drag_pct_of_gross_funding": 0.755976790248793,
+          "trade_entries": 1,
+          "trade_exits": 0,
+          "rebalance_count": 24,
+          "rebalance_notional_usdt": 692047.8986985945,
+          "total_turnover_notional_usdt": 840196.7488336872,
+          "annualized_turnover_multiple": 2.8795475429511344,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.09817046570799984,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              4.360985252364786,
+              6.300847488016313
+            ],
+            "sharpe_vs_rf_ci95": [
+              -0.36281529056527817,
+              3.606885273938372
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 9.68498621702414,
+              "ann_return_pct": 9.221137342255686,
+              "ann_vol_pct": 0.5962989685431105,
+              "sharpe_0": 15.463949845133813,
+              "excess_vs_rf_pct": 4.721137342255685
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": 3.910445551099162,
+              "ann_return_pct": 3.836533973388171,
+              "ann_vol_pct": 0.32958690682534036,
+              "sharpe_0": 11.640431989069532,
+              "excess_vs_rf_pct": -0.6634660266118287
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 100.0,
+              "cum_return_pct": 2.3091052292580683,
+              "ann_return_pct": 2.4953234261454993,
+              "ann_vol_pct": 0.33633098934922423,
+              "sharpe_0": 7.419249207376837,
+              "excess_vs_rf_pct": -2.0046765738545003
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": 0.5863402941064327,
+              "cum_return_pct": 17.335122682058234
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": -0.13315668101991762,
+              "cum_return_pct": -0.6214520810066237
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 25.831874858519953,
+          "net_pnl_after_final_unwind_usdt": 16580.109245540672
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "policy": "B2_SIMPLE_FUNDING_THRESHOLD",
+          "fee_scenario": "INSTITUTIONAL_MM",
+          "round_trip_cost_bps": 6.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 31.83098591549296,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 109678.984621317,
+          "net_pnl_usdt": 9678.984621316995,
+          "total_return_pct": 9.678984621316996,
+          "cagr_pct": 3.216996986718912,
+          "ann_mean_return_pct": 3.1670356372635955,
+          "excess_cagr_over_rf_pct": -1.283003013281088,
+          "ann_vol_pct": 0.3619333624997872,
+          "sharpe_vs_0": 8.750328003446926,
+          "sharpe_vs_rf": -3.6828999502282365,
+          "max_drawdown_pct": 0.10311356323384437,
+          "worst_8h_return_pct": -0.10311356323384437,
+          "p01_8h_return_pct": -0.016773477792451707,
+          "worst_7d_return_pct": -0.055430981104864774,
+          "gross_funding_pnl_usdt": 9654.091572885096,
+          "funding_received_usdt": 9739.213536820196,
+          "funding_paid_usdt": -85.12196393509595,
+          "basis_and_mtm_pnl_usdt": 153.9777925451139,
+          "total_fees_usdt": 64.54104582073843,
+          "total_slippage_usdt": 64.54369829247655,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 129.08474411321498,
+          "friction_drag_pct_of_gross_funding": 1.337098815964912,
+          "trade_entries": 2,
+          "trade_exits": 2,
+          "rebalance_count": 7,
+          "rebalance_notional_usdt": 196790.22918375322,
+          "total_turnover_notional_usdt": 860582.6438996874,
+          "annualized_turnover_multiple": 2.9494146950552667,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.11293456239052523,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              2.2095093111982234,
+              4.296354313500502
+            ],
+            "sharpe_vs_rf_ci95": [
+              -8.191330445076934,
+              -0.45747636927945046
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 76.04735883424408,
+              "cum_return_pct": 8.790905651710545,
+              "ann_return_pct": 8.404624433668694,
+              "ann_vol_pct": 0.560260329080177,
+              "sharpe_0": 15.001284219904024,
+              "excess_vs_rf_pct": 3.904624433668695
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 16.621004566210047,
+              "cum_return_pct": 0.8163172870806701,
+              "ann_return_pct": 0.8131518108575009,
+              "ann_vol_pct": 0.17058567868053134,
+              "sharpe_0": 4.766823435280002,
+              "excess_vs_rf_pct": -3.686848189142499
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 0.0,
+              "cum_return_pct": 0.0,
+              "ann_return_pct": 0.0,
+              "ann_vol_pct": 0.0,
+              "sharpe_0": 0.0,
+              "excess_vs_rf_pct": -4.5
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 35.533553355335535,
+              "mean_8h_ret_bps": 0.3394208850911006,
+              "cum_return_pct": 9.695698638356575
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 10.256410256410255,
+              "mean_8h_ret_bps": -0.0032489152984395597,
+              "cum_return_pct": -0.015236711418198379
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 0.0,
+          "net_pnl_after_final_unwind_usdt": 9678.984621316995
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "policy": "F1_CARRY_REGIME_BASIS",
+          "fee_scenario": "INSTITUTIONAL_MM",
+          "round_trip_cost_bps": 6.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 86.76056338028168,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 116612.67158298357,
+          "net_pnl_usdt": 16612.671582983574,
+          "total_return_pct": 16.612671582983573,
+          "cagr_pct": 5.408419686376331,
+          "ann_mean_return_pct": 5.268292459142173,
+          "excess_cagr_over_rf_pct": 0.9084196863763314,
+          "ann_vol_pct": 0.43203303123091774,
+          "sharpe_vs_0": 12.194189051082805,
+          "sharpe_vs_rf": 1.7783187941746237,
+          "max_drawdown_pct": 0.10862407422897565,
+          "worst_8h_return_pct": -0.10557382965009307,
+          "p01_8h_return_pct": -0.02165032558317856,
+          "worst_7d_return_pct": -0.07229396793096976,
+          "gross_funding_pnl_usdt": 16820.499864501893,
+          "funding_received_usdt": 17274.940301300736,
+          "funding_paid_usdt": -454.44043679883475,
+          "basis_and_mtm_pnl_usdt": 91.55385688956409,
+          "total_fees_usdt": 149.7005103008933,
+          "total_slippage_usdt": 149.68162810699005,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 299.38213840788336,
+          "friction_drag_pct_of_gross_funding": 1.7798646937936824,
+          "trade_entries": 5,
+          "trade_exits": 4,
+          "rebalance_count": 18,
+          "rebalance_notional_usdt": 508526.24829905323,
+          "total_turnover_notional_usdt": 1995755.041426534,
+          "annualized_turnover_multiple": 6.83991164432568,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.11293456239052523,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              4.3704527806910285,
+              6.310940971198697
+            ],
+            "sharpe_vs_rf_ci95": [
+              -0.3669963526376715,
+              3.7480958393514037
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 90.0728597449909,
+              "cum_return_pct": 9.680725042720638,
+              "ann_return_pct": 9.217210503766394,
+              "ann_vol_pct": 0.5874840623461265,
+              "sharpe_0": 15.689294560532117,
+              "excess_vs_rf_pct": 4.717210503766394
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 98.17351598173516,
+              "cum_return_pct": 3.7628337460368755,
+              "ann_return_pct": 3.6943402622151296,
+              "ann_vol_pct": 0.32000948421314657,
+              "sharpe_0": 11.544471162468625,
+              "excess_vs_rf_pct": -0.8056597377848702
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 70.65868263473054,
+              "cum_return_pct": 2.4645432967521197,
+              "ann_return_pct": 2.661072541614945,
+              "ann_vol_pct": 0.28478893298462515,
+              "sharpe_0": 9.344016685362588,
+              "excess_vs_rf_pct": -1.8389274583850546
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 92.84928492849285,
+              "mean_8h_ret_bps": 0.5723263130859506,
+              "cum_return_pct": 16.887713217806997
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 51.28205128205128,
+              "mean_8h_ret_bps": -0.050314427251053166,
+              "cum_return_pct": -0.23530414553555312
+            }
+          },
+          "open_position_exit_cost_if_unwound_usdt": 23.81202893315131,
+          "net_pnl_after_final_unwind_usdt": 16588.85955405042
+        },
+        "B3_DIRECTIONAL_BTC_MATCHED": {
+          "policy": "B3_DIRECTIONAL_BTC_MATCHED",
+          "fee_scenario": "INSTITUTIONAL_MM",
+          "round_trip_cost_bps": 6.0,
+          "margin_target": 0.35,
+          "capital_utilization_notional_per_equity": 0.7407407407407407,
+          "rf_hurdle_annual_pct": 4.5,
+          "n_slots": 3195,
+          "years_elapsed": 2.9178082191780823,
+          "active_exposure_pct": 100.0,
+          "initial_capital_usdt": 100000.0,
+          "final_equity_usdt": 128920.42034787849,
+          "net_pnl_usdt": 28920.42034787849,
+          "total_return_pct": 28.92042034787849,
+          "cagr_pct": 9.09624151302435,
+          "ann_mean_return_pct": 15.827864390514776,
+          "excess_cagr_over_rf_pct": 4.59624151302435,
+          "ann_vol_pct": 37.74587674358257,
+          "sharpe_vs_0": 0.41932697703745286,
+          "sharpe_vs_rf": 0.3001086573632364,
+          "max_drawdown_pct": 48.05081470646119,
+          "worst_8h_return_pct": -7.443248528510373,
+          "p01_8h_return_pct": -3.112293959294027,
+          "worst_7d_return_pct": -22.53137055739969,
+          "gross_funding_pnl_usdt": 0.0,
+          "funding_received_usdt": 0.0,
+          "funding_paid_usdt": 0.0,
+          "basis_and_mtm_pnl_usdt": 28937.087014545155,
+          "total_fees_usdt": 11.11111111111111,
+          "total_slippage_usdt": 5.555555555555555,
+          "liquidation_penalty_usdt": 0.0,
+          "total_friction_usdt": 16.666666666666664,
+          "friction_drag_pct_of_gross_funding": null,
+          "trade_entries": 1,
+          "trade_exits": 0,
+          "rebalance_count": 0,
+          "rebalance_notional_usdt": 0.0,
+          "total_turnover_notional_usdt": 74074.07407407407,
+          "annualized_turnover_multiple": 0.2538688923665449,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 1.0,
+          "skipped_missing_exec_slots": 0,
+          "bootstrap_ci95": {
+            "ann_ret_pct_ci95": [
+              -26.9276332623067,
+              60.56195929847134
+            ],
+            "sharpe_vs_rf_ci95": [
+              -0.8266704993334355,
+              1.464385168649844
+            ]
+          },
+          "by_year": {
+            "2024": {
+              "slots": 1098,
+              "active_pct": 100.0,
+              "cum_return_pct": 89.52876702415583,
+              "ann_return_pct": 71.85189066201512,
+              "ann_vol_pct": 40.18345569889629,
+              "sharpe_0": 1.7880963548883793,
+              "excess_vs_rf_pct": 67.35189066201512
+            },
+            "2025": {
+              "slots": 1095,
+              "active_pct": 100.0,
+              "cum_return_pct": -5.492252642420148,
+              "ann_return_pct": 1.5028729752513172,
+              "ann_vol_pct": 37.8442585939713,
+              "sharpe_0": 0.03971204698116954,
+              "excess_vs_rf_pct": -2.9971270247486825
+            },
+            "2026": {
+              "slots": 1002,
+              "active_pct": 100.0,
+              "cum_return_pct": -28.025415919629726,
+              "ann_return_pct": -29.90917677355099,
+              "ann_vol_pct": 34.72797236961935,
+              "sharpe_0": -0.8612416658024086,
+              "excess_vs_rf_pct": -34.40917677355099
+            }
+          },
+          "by_funding_regime": {
+            "POSITIVE_FUNDING_SLOTS": {
+              "slots": 2727,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": -0.03395847824992649,
+              "cum_return_pct": -16.392896813322988
+            },
+            "NEGATIVE_FUNDING_SLOTS": {
+              "slots": 468,
+              "active_pct": 100.0,
+              "mean_8h_ret_bps": 10.06596592148624,
+              "cum_return_pct": 54.19792748951908
+            }
+          }
+        }
+      }
+    },
+    "eval_paired_bootstrap_contrasts": {
+      "VIP0_LIMIT_BNB": {
+        "F1_vs_B1_unconditional": {
+          "ann_diff_ci95": [
+            -0.024367643692847604,
+            -0.015226637438793452
+          ],
+          "sharpe_diff_ci95": [
+            -4.234613495884734,
+            -1.9109379813971918
+          ]
+        },
+        "B2_vs_B1_unconditional": {
+          "ann_diff_ci95": [
+            -0.025444309502277957,
+            -0.016710328456838067
+          ],
+          "sharpe_diff_ci95": [
+            -4.620621264705609,
+            -2.232897468103483
+          ]
+        },
+        "F1_vs_B2_threshold": {
+          "ann_diff_ci95": [
+            -0.00040206362921794844,
+            0.0029537951550977384
+          ],
+          "sharpe_diff_ci95": [
+            -0.44952767090880574,
+            1.0391627865682351
+          ]
+        },
+        "B1_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.0034640825135221994,
+            0.016655517053939483
+          ],
+          "sharpe_diff_ci95": [
+            9.955621646930984,
+            12.860797476450472
+          ]
+        },
+        "B2_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.024707707854502128,
+            -0.004010859682959039
+          ],
+          "sharpe_diff_ci95": [
+            6.2602016391705995,
+            9.738863692179708
+          ]
+        },
+        "F1_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.02343682503134747,
+            -0.00230768344390284
+          ],
+          "sharpe_diff_ci95": [
+            6.602756468817966,
+            9.998566912697424
+          ]
+        }
+      },
+      "RETAIL_TAKER": {
+        "F1_vs_B1_unconditional": {
+          "ann_diff_ci95": [
+            -0.0253957995081731,
+            -0.015877792109548768
+          ],
+          "sharpe_diff_ci95": [
+            -5.128242160501203,
+            -2.1129147703276763
+          ]
+        },
+        "B2_vs_B1_unconditional": {
+          "ann_diff_ci95": [
+            -0.026226738782414546,
+            -0.01678571336194772
+          ],
+          "sharpe_diff_ci95": [
+            -5.135560849161107,
+            -2.2258447321396533
+          ]
+        },
+        "F1_vs_B2_threshold": {
+          "ann_diff_ci95": [
+            -0.0008455944601490257,
+            0.00262586586263193
+          ],
+          "sharpe_diff_ci95": [
+            -0.9034917252579561,
+            0.9698591842987259
+          ]
+        },
+        "B1_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.004377542289174141,
+            0.015424653324273731
+          ],
+          "sharpe_diff_ci95": [
+            9.506931039017772,
+            12.551727688248189
+          ]
+        },
+        "B2_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.026011603915616237,
+            -0.0052540058098092925
+          ],
+          "sharpe_diff_ci95": [
+            5.496259020426478,
+            9.297307293539266
+          ]
+        },
+        "F1_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.025175701337159743,
+            -0.0038594295826939427
+          ],
+          "sharpe_diff_ci95": [
+            5.5024854630253035,
+            9.406360473107675
+          ]
+        }
+      },
+      "VIP_MAKER": {
+        "F1_vs_B1_unconditional": {
+          "ann_diff_ci95": [
+            -0.009987754085631283,
+            -0.004028337854618332
+          ],
+          "sharpe_diff_ci95": [
+            -1.6276910981989714,
+            -0.17462337513970194
+          ]
+        },
+        "B2_vs_B1_unconditional": {
+          "ann_diff_ci95": [
+            -0.02539852381937206,
+            -0.016764870600124916
+          ],
+          "sharpe_diff_ci95": [
+            -4.220376846513751,
+            -2.04672065693831
+          ]
+        },
+        "F1_vs_B2_threshold": {
+          "ann_diff_ci95": [
+            0.010446191260965387,
+            0.01816870492965474
+          ],
+          "sharpe_diff_ci95": [
+            1.3602424948164151,
+            3.115087487369512
+          ]
+        },
+        "B1_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.002715886767003895,
+            0.01752769637358617
+          ],
+          "sharpe_diff_ci95": [
+            10.152852870999618,
+            13.066956965319475
+          ]
+        },
+        "B2_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.02385558866133137,
+            -0.003121764001035413
+          ],
+          "sharpe_diff_ci95": [
+            6.8669464392933515,
+            10.14184634059824
+          ]
+        },
+        "F1_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.009935293835203463,
+            0.010595970210411353
+          ],
+          "sharpe_diff_ci95": [
+            9.155778720305563,
+            12.18512929344977
+          ]
+        }
+      },
+      "INSTITUTIONAL_MM": {
+        "F1_vs_B1_unconditional": {
+          "ann_diff_ci95": [
+            -0.0011103552261609315,
+            0.0012406231758499318
+          ],
+          "sharpe_diff_ci95": [
+            0.13579348996637616,
+            0.9797904901042567
+          ]
+        },
+        "B2_vs_B1_unconditional": {
+          "ann_diff_ci95": [
+            -0.025424340891700627,
+            -0.01668913924904409
+          ],
+          "sharpe_diff_ci95": [
+            -4.024290501846416,
+            -1.9199235477617111
+          ]
+        },
+        "F1_vs_B2_threshold": {
+          "ann_diff_ci95": [
+            0.017160691111767185,
+            0.02528893544740996
+          ],
+          "sharpe_diff_ci95": [
+            2.502044002789917,
+            4.496309138333061
+          ]
+        },
+        "B1_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.0022632120229292745,
+            0.018058473494713935
+          ],
+          "sharpe_diff_ci95": [
+            10.268699816013866,
+            13.19425831447526
+          ]
+        },
+        "B2_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.023191258374394074,
+            -0.002478240515927316
+          ],
+          "sharpe_diff_ci95": [
+            7.189104444661369,
+            10.38327507081129
+          ]
+        },
+        "F1_vs_4p5pct_TBill": {
+          "ann_diff_ci95": [
+            -0.0021149607455036106,
+            0.017729971591294573
+          ],
+          "sharpe_diff_ci95": [
+            10.757416788906337,
+            13.680565499301842
+          ]
+        }
+      }
+    },
+    "eval_sensitivities_primary_fee": {
+      "MARGIN_20PCT": {
+        "B1_UNCONDITIONAL_CARRY": {
+          "cagr_pct": 5.722262027088454,
+          "excess_cagr_over_rf_pct": 1.222262027088454,
+          "sharpe_vs_0": 11.34074156827265,
+          "sharpe_vs_rf": 2.1717724698443064,
+          "max_drawdown_pct": 0.40423778128477966,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.04134078506397603,
+          "rebalance_count": 32,
+          "active_exposure_pct": 100.0
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "cagr_pct": 3.323826108374228,
+          "excess_cagr_over_rf_pct": -1.1761738916257716,
+          "sharpe_vs_0": 8.074750195487399,
+          "sharpe_vs_rf": -3.0350829837167845,
+          "max_drawdown_pct": 0.23651795406314197,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.04453712012554353,
+          "rebalance_count": 13,
+          "active_exposure_pct": 31.83098591549296
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "cagr_pct": 3.4910500841464076,
+          "excess_cagr_over_rf_pct": -1.0089499158535922,
+          "sharpe_vs_0": 8.387628901208283,
+          "sharpe_vs_rf": -2.6089006630941918,
+          "max_drawdown_pct": 0.1630930930400415,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.04453712012554353,
+          "rebalance_count": 17,
+          "active_exposure_pct": 37.8716744913928
+        }
+      },
+      "MARGIN_50PCT": {
+        "B1_UNCONDITIONAL_CARRY": {
+          "cagr_pct": 4.675561171334008,
+          "excess_cagr_over_rf_pct": 0.17556117133400856,
+          "sharpe_vs_0": 11.230385409928722,
+          "sharpe_vs_rf": 0.17316053012431215,
+          "max_drawdown_pct": 0.3311536991672798,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.1851771416069734,
+          "rebalance_count": 19,
+          "active_exposure_pct": 100.0
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "cagr_pct": 2.7387050687630587,
+          "excess_cagr_over_rf_pct": -1.761294931236941,
+          "sharpe_vs_0": 7.985354766603881,
+          "sharpe_vs_rf": -5.311360451900838,
+          "max_drawdown_pct": 0.20129265034099947,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.21275590774832193,
+          "rebalance_count": 7,
+          "active_exposure_pct": 31.83098591549296
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "cagr_pct": 2.934292905663871,
+          "excess_cagr_over_rf_pct": -1.5657070943361286,
+          "sharpe_vs_0": 8.425588363879445,
+          "sharpe_vs_rf": -4.6816225023577775,
+          "max_drawdown_pct": 0.14253359607847518,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.21275590774832193,
+          "rebalance_count": 6,
+          "active_exposure_pct": 37.8716744913928
+        }
+      },
+      "MMR_STRESS_2P5PCT": {
+        "B1_UNCONDITIONAL_CARRY": {
+          "cagr_pct": 5.2730202158775,
+          "excess_cagr_over_rf_pct": 0.7730202158774999,
+          "sharpe_vs_0": 11.368334745778856,
+          "sharpe_vs_rf": 1.4152033000840574,
+          "max_drawdown_pct": 0.3527013086722685,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.09817046570799971,
+          "rebalance_count": 24,
+          "active_exposure_pct": 100.0
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "cagr_pct": 3.080320119167923,
+          "excess_cagr_over_rf_pct": -1.4196798808320767,
+          "sharpe_vs_0": 8.03374377462889,
+          "sharpe_vs_rf": -3.879529443411161,
+          "max_drawdown_pct": 0.2236293214636534,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.11293456239052531,
+          "rebalance_count": 7,
+          "active_exposure_pct": 31.83098591549296
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "cagr_pct": 3.199510098383529,
+          "excess_cagr_over_rf_pct": -1.3004899016164708,
+          "sharpe_vs_0": 8.315123339743547,
+          "sharpe_vs_rf": -3.5630416854495475,
+          "max_drawdown_pct": 0.15835531845121928,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.10015634606533405,
+          "rebalance_count": 10,
+          "active_exposure_pct": 37.8716744913928
+        }
+      },
+      "FUNDING_HAIRCUT_MINUS25PCT": {
+        "B1_UNCONDITIONAL_CARRY": {
+          "cagr_pct": 3.846566365251869,
+          "excess_cagr_over_rf_pct": -0.6534336347481309,
+          "sharpe_vs_0": 8.802188446015755,
+          "sharpe_vs_rf": -1.6893344500867382,
+          "max_drawdown_pct": 0.27871342747848077,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.09824158178230931,
+          "rebalance_count": 24,
+          "active_exposure_pct": 100.0
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "cagr_pct": 2.223997215989959,
+          "excess_cagr_over_rf_pct": -2.276002784010041,
+          "sharpe_vs_0": 6.3312064975264715,
+          "sharpe_vs_rf": -6.6175010110268255,
+          "max_drawdown_pct": 0.22436442380851918,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.1098854206369271,
+          "rebalance_count": 7,
+          "active_exposure_pct": 31.83098591549296
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "cagr_pct": 2.3225958004599923,
+          "excess_cagr_over_rf_pct": -2.1774041995400077,
+          "sharpe_vs_0": 6.563641504568732,
+          "sharpe_vs_rf": -6.296885622360513,
+          "max_drawdown_pct": 0.16214813110619936,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.09970731463689401,
+          "rebalance_count": 8,
+          "active_exposure_pct": 37.8716744913928
+        }
+      },
+      "FUNDING_HAIRCUT_MINUS50PCT": {
+        "B1_UNCONDITIONAL_CARRY": {
+          "cagr_pct": 2.506260852245701,
+          "excess_cagr_over_rf_pct": -1.993739147754299,
+          "sharpe_vs_0": 6.007965802314952,
+          "sharpe_vs_rf": -4.910110715785103,
+          "max_drawdown_pct": 0.17595046054243993,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.10683627888332826,
+          "rebalance_count": 18,
+          "active_exposure_pct": 100.0
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "cagr_pct": 1.4453068779465506,
+          "excess_cagr_over_rf_pct": -3.0546931220534494,
+          "sharpe_vs_0": 4.386313296345449,
+          "sharpe_vs_rf": -9.36382190096921,
+          "max_drawdown_pct": 0.20735292943207273,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.10683627888332826,
+          "rebalance_count": 6,
+          "active_exposure_pct": 31.83098591549296
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "cagr_pct": 1.5137251508179128,
+          "excess_cagr_over_rf_pct": -2.986274849182087,
+          "sharpe_vs_0": 4.547194686058529,
+          "sharpe_vs_rf": -9.067713640822044,
+          "max_drawdown_pct": 0.14818394107923863,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.0992582832084538,
+          "rebalance_count": 7,
+          "active_exposure_pct": 37.8716744913928
+        }
+      },
+      "LAG_15M_PREV_SETTLEMENT": {
+        "B1_UNCONDITIONAL_CARRY": {
+          "cagr_pct": 5.2730202158775,
+          "excess_cagr_over_rf_pct": 0.7730202158774999,
+          "sharpe_vs_0": 11.368334745778856,
+          "sharpe_vs_rf": 1.4152033000840574,
+          "max_drawdown_pct": 0.3527013086722685,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.09817046570799971,
+          "rebalance_count": 24,
+          "active_exposure_pct": 100.0
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "cagr_pct": 3.085345296358688,
+          "excess_cagr_over_rf_pct": -1.4146547036413117,
+          "sharpe_vs_0": 8.138154144593523,
+          "sharpe_vs_rf": -3.9106567804558203,
+          "max_drawdown_pct": 0.19432623928552373,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.11293456239052531,
+          "rebalance_count": 8,
+          "active_exposure_pct": 31.8622848200313
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "cagr_pct": 3.1970261594026494,
+          "excess_cagr_over_rf_pct": -1.3029738405973503,
+          "sharpe_vs_0": 8.309653277710815,
+          "sharpe_vs_rf": -3.569775382685046,
+          "max_drawdown_pct": 0.1653669927365588,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.10015634606533413,
+          "rebalance_count": 10,
+          "active_exposure_pct": 37.90297339593114
+        }
+      },
+      "IDLE_CASH_EARNS_4P5PCT_TBILL": {
+        "B1_UNCONDITIONAL_CARRY": {
+          "cagr_pct": 5.2730202158775,
+          "excess_cagr_over_rf_pct": 0.7730202158774999,
+          "sharpe_vs_0": 11.368334745778856,
+          "sharpe_vs_rf": 1.4152033000840574,
+          "max_drawdown_pct": 0.3527013086722685,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.09817046570799971,
+          "rebalance_count": 24,
+          "active_exposure_pct": 100.0
+        },
+        "B2_SIMPLE_FUNDING_THRESHOLD": {
+          "cagr_pct": 6.291350933248174,
+          "excess_cagr_over_rf_pct": 1.7913509332481745,
+          "sharpe_vs_0": 16.98293699099239,
+          "sharpe_vs_rf": 4.459033644433323,
+          "max_drawdown_pct": 0.1291267084304181,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.11293456239052531,
+          "rebalance_count": 7,
+          "active_exposure_pct": 31.83098591549296
+        },
+        "F1_CARRY_REGIME_BASIS": {
+          "cagr_pct": 6.125385586395815,
+          "excess_cagr_over_rf_pct": 1.6253855863958153,
+          "sharpe_vs_0": 16.414400378828134,
+          "sharpe_vs_rf": 3.99164268375891,
+          "max_drawdown_pct": 0.13423302545327756,
+          "margin_failures": 0,
+          "min_margin_ratio_observed": 0.10015634606533406,
+          "rebalance_count": 10,
+          "active_exposure_pct": 37.8716744913928
+        }
+      }
+    }
+  },
+  "phase5_basis_reversion_dev_diagnostic": {
+    "population": "DEV_ONLY_2020_2023",
+    "n_dev_basis": 4378,
+    "mean_basis_bps": -0.5770664073262174,
+    "std_basis_bps": 6.1346459391582755,
+    "q05_basis_bps": -6.821016535322139,
+    "q50_basis_bps": -2.9613245863502744,
+    "q95_basis_bps": 10.976028341651414,
+    "ar1_phi_8h": 0.832892121761717,
+    "half_life_8h_slots": 3.790772861892296,
+    "half_life_hours": 30.326182895138366,
+    "tail_q95_reversion_8h_bps": 3.458493480137687,
+    "tail_q05_reversion_8h_bps": 2.699469939714925,
+    "tail_q95_reversion_24h_bps": 4.517501020065966,
+    "tail_q05_reversion_24h_bps": 3.7797157393802725,
+    "retail_taker_rt_cost_bps": 40.0,
+    "vip0_bnb_rt_cost_bps": 25.0,
+    "vip_maker_rt_cost_bps": 14.0
+  }
+}
