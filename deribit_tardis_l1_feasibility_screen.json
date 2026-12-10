@@ -1,0 +1,564 @@
+{
+  "generated_utc": "2026-12-10T10:17:10.241076+00:00",
+  "experiment_id": "D1_DERIBIT_L1_OPTIONS_SURFACE_SCREEN",
+  "data_source": "Tardis.dev free 1st-of-month deribit/options_chain L1 ticks + verified Binance 1h Perp & funding",
+  "live_trading": "DISABLED",
+  "snapshot_qa": {
+    "total_snapshots": 3,
+    "median_latency_ms_p50": 11.15,
+    "median_btc_two_sided_instruments": 255.0,
+    "median_eth_two_sided_instruments": 264.0,
+    "per_snapshot": [
+      {
+        "date": "2022-01-01",
+        "parsed_rows": 43080,
+        "two_sided_rows": 26708,
+        "btc_two_sided_instruments": 255,
+        "eth_two_sided_instruments": 264,
+        "latency_ms_p50": 19.03,
+        "latency_ms_p95": 63.26,
+        "split": "DEV"
+      },
+      {
+        "date": "2022-03-01",
+        "parsed_rows": 46539,
+        "two_sided_rows": 36645,
+        "btc_two_sided_instruments": 328,
+        "eth_two_sided_instruments": 291,
+        "latency_ms_p50": 9.93,
+        "latency_ms_p95": 24.92,
+        "split": "DEV"
+      },
+      {
+        "date": "2022-05-01",
+        "parsed_rows": 45867,
+        "two_sided_rows": 26837,
+        "btc_two_sided_instruments": 236,
+        "eth_two_sided_instruments": 212,
+        "latency_ms_p50": 11.15,
+        "latency_ms_p95": 24.67,
+        "split": "DEV"
+      }
+    ]
+  },
+  "surface_and_friction_summary": {
+    "DEV": {
+      "BTC": {
+        "n_snapshots": 3,
+        "mean_iv_7d_atm": 66.62,
+        "mean_iv_28d_atm": 65.62,
+        "mean_term_slope_7d_minus_28d_iv": 1.0,
+        "mean_skew_28d_25p_minus_25c_iv": 3.4,
+        "median_atm7_half_spread_bps": 12.5,
+        "median_atm28_half_spread_bps": 15.0,
+        "median_calendar_entry_half_spread_bps": 25.0,
+        "median_rr28_half_spread_bps": 12.5
+      },
+      "ETH": {
+        "n_snapshots": 3,
+        "mean_iv_7d_atm": 73.24,
+        "mean_iv_28d_atm": 72.83,
+        "mean_term_slope_7d_minus_28d_iv": 0.41,
+        "mean_skew_28d_25p_minus_25c_iv": 3.95,
+        "median_atm7_half_spread_bps": 15.0,
+        "median_atm28_half_spread_bps": 15.0,
+        "median_calendar_entry_half_spread_bps": 30.0,
+        "median_rr28_half_spread_bps": 15.0
+      }
+    },
+    "EVAL": {
+      "BTC": {
+        "n_snapshots": 0,
+        "mean_iv_7d_atm": null,
+        "mean_iv_28d_atm": null,
+        "mean_term_slope_7d_minus_28d_iv": null,
+        "mean_skew_28d_25p_minus_25c_iv": null,
+        "median_atm7_half_spread_bps": null,
+        "median_atm28_half_spread_bps": null,
+        "median_calendar_entry_half_spread_bps": null,
+        "median_rr28_half_spread_bps": null
+      },
+      "ETH": {
+        "n_snapshots": 0,
+        "mean_iv_7d_atm": null,
+        "mean_iv_28d_atm": null,
+        "mean_term_slope_7d_minus_28d_iv": null,
+        "mean_skew_28d_25p_minus_25c_iv": null,
+        "median_atm7_half_spread_bps": null,
+        "median_atm28_half_spread_bps": null,
+        "median_calendar_entry_half_spread_bps": null,
+        "median_rr28_half_spread_bps": null
+      }
+    }
+  },
+  "strategy_results_l1_executable": {
+    "DEV": {
+      "BTC": {
+        "H1_VRP_7D_SHORT_STRADDLE": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": 22.06,
+          "mean_l1_half_spread_bps": 13.37,
+          "mean_opt_fees_bps": 7.4,
+          "mean_hedge_cost_bps": 21.04,
+          "mean_net_l1_bps": -19.76,
+          "median_net_l1_bps": -15.59,
+          "std_net_l1_bps": 147.67,
+          "win_rate_pct": 33.3,
+          "worst_trade_bps": -169.47,
+          "best_trade_bps": 125.78,
+          "t_stat": -0.23,
+          "p_val": 0.8167,
+          "net_bps_boot_ci95": [
+            -169.47,
+            125.78
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -0.79,
+          "median_min_l1_depth_usd": 295748.0
+        },
+        "H2_VRP_28D_SHORT_STRADDLE": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": 170.11,
+          "mean_l1_half_spread_bps": 15.07,
+          "mean_opt_fees_bps": 7.32,
+          "mean_hedge_cost_bps": 26.72,
+          "mean_net_l1_bps": 121.0,
+          "median_net_l1_bps": 180.05,
+          "std_net_l1_bps": 265.26,
+          "win_rate_pct": 66.7,
+          "worst_trade_bps": -168.8,
+          "best_trade_bps": 351.76,
+          "t_stat": 0.79,
+          "p_val": 0.4295,
+          "net_bps_boot_ci95": [
+            -168.8,
+            351.76
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": 4.84,
+          "median_min_l1_depth_usd": 176788.0
+        },
+        "H3_VRP_28D_SHORT_25D_STRANGLE": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": 13.98,
+          "mean_l1_half_spread_bps": 11.73,
+          "mean_opt_fees_bps": 6.81,
+          "mean_hedge_cost_bps": 17.08,
+          "mean_net_l1_bps": -21.65,
+          "median_net_l1_bps": 82.48,
+          "std_net_l1_bps": 212.38,
+          "win_rate_pct": 66.7,
+          "worst_trade_bps": -265.99,
+          "best_trade_bps": 118.57,
+          "t_stat": -0.18,
+          "p_val": 0.8599,
+          "net_bps_boot_ci95": [
+            -265.99,
+            118.57
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -0.87,
+          "median_min_l1_depth_usd": 323474.0
+        },
+        "H4_SKEW_28D_SELL_PUT_BUY_CALL_RR": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": -43.39,
+          "mean_l1_half_spread_bps": 11.73,
+          "mean_opt_fees_bps": 6.81,
+          "mean_hedge_cost_bps": 10.18,
+          "mean_net_l1_bps": -72.11,
+          "median_net_l1_bps": -17.47,
+          "std_net_l1_bps": 160.6,
+          "win_rate_pct": 33.3,
+          "worst_trade_bps": -252.9,
+          "best_trade_bps": 54.03,
+          "t_stat": -0.78,
+          "p_val": 0.4367,
+          "net_bps_boot_ci95": [
+            -252.9,
+            54.03
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -2.88,
+          "median_min_l1_depth_usd": 142935.0
+        },
+        "H4B_SKEW_28D_SELL_RICH_WING_RR": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": -51.66,
+          "mean_l1_half_spread_bps": 11.73,
+          "mean_opt_fees_bps": 6.81,
+          "mean_hedge_cost_bps": 10.18,
+          "mean_net_l1_bps": -80.38,
+          "median_net_l1_bps": -42.27,
+          "std_net_l1_bps": 156.97,
+          "win_rate_pct": 33.3,
+          "worst_trade_bps": -252.9,
+          "best_trade_bps": 54.03,
+          "t_stat": -0.89,
+          "p_val": 0.3751,
+          "net_bps_boot_ci95": [
+            -252.9,
+            54.03
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -3.22,
+          "median_min_l1_depth_usd": 323474.0
+        }
+      },
+      "ETH": {
+        "H1_VRP_7D_SHORT_STRADDLE": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": 87.82,
+          "mean_l1_half_spread_bps": 15.9,
+          "mean_opt_fees_bps": 7.4,
+          "mean_hedge_cost_bps": 19.62,
+          "mean_net_l1_bps": 44.9,
+          "median_net_l1_bps": 32.52,
+          "std_net_l1_bps": 41.85,
+          "win_rate_pct": 100.0,
+          "worst_trade_bps": 10.64,
+          "best_trade_bps": 91.54,
+          "t_stat": 1.86,
+          "p_val": 0.0631,
+          "net_bps_boot_ci95": [
+            10.64,
+            91.54
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": 1.8,
+          "median_min_l1_depth_usd": 111729.0
+        },
+        "H2_VRP_28D_SHORT_STRADDLE": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": 20.9,
+          "mean_l1_half_spread_bps": 18.41,
+          "mean_opt_fees_bps": 7.21,
+          "mean_hedge_cost_bps": 29.63,
+          "mean_net_l1_bps": -34.33,
+          "median_net_l1_bps": 80.44,
+          "std_net_l1_bps": 366.83,
+          "win_rate_pct": 66.7,
+          "worst_trade_bps": -444.83,
+          "best_trade_bps": 261.39,
+          "t_stat": -0.16,
+          "p_val": 0.8712,
+          "net_bps_boot_ci95": [
+            -444.83,
+            261.39
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -1.37,
+          "median_min_l1_depth_usd": 3676.0
+        },
+        "H3_VRP_28D_SHORT_25D_STRANGLE": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": -50.57,
+          "mean_l1_half_spread_bps": 15.06,
+          "mean_opt_fees_bps": 6.67,
+          "mean_hedge_cost_bps": 17.26,
+          "mean_net_l1_bps": -89.55,
+          "median_net_l1_bps": 27.93,
+          "std_net_l1_bps": 320.6,
+          "win_rate_pct": 66.7,
+          "worst_trade_bps": -452.32,
+          "best_trade_bps": 155.73,
+          "t_stat": -0.48,
+          "p_val": 0.6285,
+          "net_bps_boot_ci95": [
+            -452.32,
+            155.73
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -3.58,
+          "median_min_l1_depth_usd": 178123.0
+        },
+        "H4_SKEW_28D_SELL_PUT_BUY_CALL_RR": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": -97.98,
+          "mean_l1_half_spread_bps": 15.06,
+          "mean_opt_fees_bps": 6.67,
+          "mean_hedge_cost_bps": 10.14,
+          "mean_net_l1_bps": -129.86,
+          "median_net_l1_bps": -72.41,
+          "std_net_l1_bps": 229.97,
+          "win_rate_pct": 33.3,
+          "worst_trade_bps": -383.1,
+          "best_trade_bps": 65.94,
+          "t_stat": -0.98,
+          "p_val": 0.328,
+          "net_bps_boot_ci95": [
+            -383.1,
+            65.94
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -5.19,
+          "median_min_l1_depth_usd": 178123.0
+        },
+        "H4B_SKEW_28D_SELL_RICH_WING_RR": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": -69.72,
+          "mean_l1_half_spread_bps": 15.06,
+          "mean_opt_fees_bps": 6.67,
+          "mean_hedge_cost_bps": 10.14,
+          "mean_net_l1_bps": -101.59,
+          "median_net_l1_bps": 12.39,
+          "std_net_l1_bps": 245.26,
+          "win_rate_pct": 66.7,
+          "worst_trade_bps": -383.1,
+          "best_trade_bps": 65.94,
+          "t_stat": -0.72,
+          "p_val": 0.4731,
+          "net_bps_boot_ci95": [
+            -383.1,
+            65.94
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -4.06,
+          "median_min_l1_depth_usd": 178123.0
+        }
+      }
+    },
+    "EVAL": {
+      "BTC": {
+        "H1_VRP_7D_SHORT_STRADDLE": {
+          "n": 0
+        },
+        "H2_VRP_28D_SHORT_STRADDLE": {
+          "n": 0
+        },
+        "H3_VRP_28D_SHORT_25D_STRANGLE": {
+          "n": 0
+        },
+        "H4_SKEW_28D_SELL_PUT_BUY_CALL_RR": {
+          "n": 0
+        },
+        "H4B_SKEW_28D_SELL_RICH_WING_RR": {
+          "n": 0
+        }
+      },
+      "ETH": {
+        "H1_VRP_7D_SHORT_STRADDLE": {
+          "n": 0
+        },
+        "H2_VRP_28D_SHORT_STRADDLE": {
+          "n": 0
+        },
+        "H3_VRP_28D_SHORT_25D_STRANGLE": {
+          "n": 0
+        },
+        "H4_SKEW_28D_SELL_PUT_BUY_CALL_RR": {
+          "n": 0
+        },
+        "H4B_SKEW_28D_SELL_RICH_WING_RR": {
+          "n": 0
+        }
+      }
+    },
+    "ALL": {
+      "BTC": {
+        "H1_VRP_7D_SHORT_STRADDLE": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": 22.06,
+          "mean_l1_half_spread_bps": 13.37,
+          "mean_opt_fees_bps": 7.4,
+          "mean_hedge_cost_bps": 21.04,
+          "mean_net_l1_bps": -19.76,
+          "median_net_l1_bps": -15.59,
+          "std_net_l1_bps": 147.67,
+          "win_rate_pct": 33.3,
+          "worst_trade_bps": -169.47,
+          "best_trade_bps": 125.78,
+          "t_stat": -0.23,
+          "p_val": 0.8167,
+          "net_bps_boot_ci95": [
+            -169.47,
+            125.78
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -0.79,
+          "median_min_l1_depth_usd": 295748.0
+        },
+        "H2_VRP_28D_SHORT_STRADDLE": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": 170.11,
+          "mean_l1_half_spread_bps": 15.07,
+          "mean_opt_fees_bps": 7.32,
+          "mean_hedge_cost_bps": 26.72,
+          "mean_net_l1_bps": 121.0,
+          "median_net_l1_bps": 180.05,
+          "std_net_l1_bps": 265.26,
+          "win_rate_pct": 66.7,
+          "worst_trade_bps": -168.8,
+          "best_trade_bps": 351.76,
+          "t_stat": 0.79,
+          "p_val": 0.4295,
+          "net_bps_boot_ci95": [
+            -168.8,
+            351.76
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": 4.84,
+          "median_min_l1_depth_usd": 176788.0
+        },
+        "H3_VRP_28D_SHORT_25D_STRANGLE": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": 13.98,
+          "mean_l1_half_spread_bps": 11.73,
+          "mean_opt_fees_bps": 6.81,
+          "mean_hedge_cost_bps": 17.08,
+          "mean_net_l1_bps": -21.65,
+          "median_net_l1_bps": 82.48,
+          "std_net_l1_bps": 212.38,
+          "win_rate_pct": 66.7,
+          "worst_trade_bps": -265.99,
+          "best_trade_bps": 118.57,
+          "t_stat": -0.18,
+          "p_val": 0.8599,
+          "net_bps_boot_ci95": [
+            -265.99,
+            118.57
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -0.87,
+          "median_min_l1_depth_usd": 323474.0
+        },
+        "H4_SKEW_28D_SELL_PUT_BUY_CALL_RR": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": -43.39,
+          "mean_l1_half_spread_bps": 11.73,
+          "mean_opt_fees_bps": 6.81,
+          "mean_hedge_cost_bps": 10.18,
+          "mean_net_l1_bps": -72.11,
+          "median_net_l1_bps": -17.47,
+          "std_net_l1_bps": 160.6,
+          "win_rate_pct": 33.3,
+          "worst_trade_bps": -252.9,
+          "best_trade_bps": 54.03,
+          "t_stat": -0.78,
+          "p_val": 0.4367,
+          "net_bps_boot_ci95": [
+            -252.9,
+            54.03
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -2.88,
+          "median_min_l1_depth_usd": 142935.0
+        },
+        "H4B_SKEW_28D_SELL_RICH_WING_RR": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": -51.66,
+          "mean_l1_half_spread_bps": 11.73,
+          "mean_opt_fees_bps": 6.81,
+          "mean_hedge_cost_bps": 10.18,
+          "mean_net_l1_bps": -80.38,
+          "median_net_l1_bps": -42.27,
+          "std_net_l1_bps": 156.97,
+          "win_rate_pct": 33.3,
+          "worst_trade_bps": -252.9,
+          "best_trade_bps": 54.03,
+          "t_stat": -0.89,
+          "p_val": 0.3751,
+          "net_bps_boot_ci95": [
+            -252.9,
+            54.03
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -3.22,
+          "median_min_l1_depth_usd": 323474.0
+        }
+      },
+      "ETH": {
+        "H1_VRP_7D_SHORT_STRADDLE": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": 87.82,
+          "mean_l1_half_spread_bps": 15.9,
+          "mean_opt_fees_bps": 7.4,
+          "mean_hedge_cost_bps": 19.62,
+          "mean_net_l1_bps": 44.9,
+          "median_net_l1_bps": 32.52,
+          "std_net_l1_bps": 41.85,
+          "win_rate_pct": 100.0,
+          "worst_trade_bps": 10.64,
+          "best_trade_bps": 91.54,
+          "t_stat": 1.86,
+          "p_val": 0.0631,
+          "net_bps_boot_ci95": [
+            10.64,
+            91.54
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": 1.8,
+          "median_min_l1_depth_usd": 111729.0
+        },
+        "H2_VRP_28D_SHORT_STRADDLE": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": 20.9,
+          "mean_l1_half_spread_bps": 18.41,
+          "mean_opt_fees_bps": 7.21,
+          "mean_hedge_cost_bps": 29.63,
+          "mean_net_l1_bps": -34.33,
+          "median_net_l1_bps": 80.44,
+          "std_net_l1_bps": 366.83,
+          "win_rate_pct": 66.7,
+          "worst_trade_bps": -444.83,
+          "best_trade_bps": 261.39,
+          "t_stat": -0.16,
+          "p_val": 0.8712,
+          "net_bps_boot_ci95": [
+            -444.83,
+            261.39
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -1.37,
+          "median_min_l1_depth_usd": 3676.0
+        },
+        "H3_VRP_28D_SHORT_25D_STRANGLE": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": -50.57,
+          "mean_l1_half_spread_bps": 15.06,
+          "mean_opt_fees_bps": 6.67,
+          "mean_hedge_cost_bps": 17.26,
+          "mean_net_l1_bps": -89.55,
+          "median_net_l1_bps": 27.93,
+          "std_net_l1_bps": 320.6,
+          "win_rate_pct": 66.7,
+          "worst_trade_bps": -452.32,
+          "best_trade_bps": 155.73,
+          "t_stat": -0.48,
+          "p_val": 0.6285,
+          "net_bps_boot_ci95": [
+            -452.32,
+            155.73
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -3.58,
+          "median_min_l1_depth_usd": 178123.0
+        },
+        "H4_SKEW_28D_SELL_PUT_BUY_CALL_RR": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": -97.98,
+          "mean_l1_half_spread_bps": 15.06,
+          "mean_opt_fees_bps": 6.67,
+          "mean_hedge_cost_bps": 10.14,
+          "mean_net_l1_bps": -129.86,
+          "median_net_l1_bps": -72.41,
+          "std_net_l1_bps": 229.97,
+          "win_rate_pct": 33.3,
+          "worst_trade_bps": -383.1,
+          "best_trade_bps": 65.94,
+          "t_stat": -0.98,
+          "p_val": 0.328,
+          "net_bps_boot_ci95": [
+            -383.1,
+            65.94
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -5.19,
+          "median_min_l1_depth_usd": 178123.0
+        },
+        "H4B_SKEW_28D_SELL_RICH_WING_RR": {
+          "n_trades": 3,
+          "mean_gross_mid_bps": -69.72,
+          "mean_l1_half_spread_bps": 15.06,
+          "mean_opt_fees_bps": 6.67,
+          "mean_hedge_cost_bps": 10.14,
+          "mean_net_l1_bps": -101.59,
+          "median_net_l1_bps": 12.39,
+          "std_net_l1_bps": 245.26,
+          "win_rate_pct": 66.7,
+          "worst_trade_bps": -383.1,
+          "best_trade_bps": 65.94,
+          "t_stat": -0.72,
+          "p_val": 0.4731,
+          "net_bps_boot_ci95": [
+            -383.1,
+            65.94
+          ],
+          "est_return_on_25pct_margin_per_trade_pct": -4.06,
+          "median_min_l1_depth_usd": 178123.0
+        }
+      }
+    }
+  }
+}
