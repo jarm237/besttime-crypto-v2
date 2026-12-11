@@ -1,0 +1,2386 @@
+{
+  "dev_evaluation": {
+    "causal_trigger_count": 27,
+    "control_pool_size": 4268,
+    "execution_classification": "EXECUTION_PROXY_ONLY (Binance ETHUSDT Spot 1m OHLC; short-perp funding/margin/slippage not modeled)",
+    "intrabar_mae_limitation": "Computed from 1m bar highs over [entry, exit); intrabar tick spikes/fill timing not observed.",
+    "lag_horizon_grid": {
+      "lag_12s": {
+        "h_15m": {
+          "control_adjusted_net_22bps": 8.16,
+          "drop_top_2_gross_bps": 6.15,
+          "drop_top_2_net_22bps": -15.85,
+          "excess_ci95_bps": [
+            -20.29,
+            91.42
+          ],
+          "gross_ci95_bps": [
+            -11.64,
+            92.44
+          ],
+          "largest_loss_net_22bps": -155.71,
+          "mae_up_mean_bps": 67.29,
+          "mae_up_p95_bps": 182.76,
+          "mae_up_worst_bps": 312.84,
+          "matched_control_mean_gross_bps": 5.03,
+          "mean_gross_bps": 35.19,
+          "mean_net_10bps": 25.19,
+          "mean_net_22bps": 13.19,
+          "median_gross_bps": -10.73,
+          "median_net_22bps": -32.73,
+          "n_triggers": 27,
+          "net_22bps_ci95": [
+            -33.64,
+            70.44
+          ],
+          "net_excess_vs_control_bps": 30.16,
+          "p95_loss_net_22bps": -107.36,
+          "performance_by_calendar_week": {
+            "2026-W42": {
+              "mean_net_22bps": -100.37,
+              "n": 1,
+              "sum_net_22bps": -100.37
+            },
+            "2026-W43": {
+              "mean_net_22bps": -86.62,
+              "n": 1,
+              "sum_net_22bps": -86.62
+            },
+            "2026-W44": {
+              "mean_net_22bps": -20.07,
+              "n": 3,
+              "sum_net_22bps": -60.22
+            },
+            "2026-W45": {
+              "mean_net_22bps": 156.16,
+              "n": 1,
+              "sum_net_22bps": 156.16
+            },
+            "2026-W46": {
+              "mean_net_22bps": -9.7,
+              "n": 9,
+              "sum_net_22bps": -87.28
+            },
+            "2026-W47": {
+              "mean_net_22bps": -2.61,
+              "n": 4,
+              "sum_net_22bps": -10.45
+            },
+            "2026-W48": {
+              "mean_net_22bps": -23.6,
+              "n": 1,
+              "sum_net_22bps": -23.6
+            },
+            "2026-W49": {
+              "mean_net_22bps": 81.22,
+              "n": 7,
+              "sum_net_22bps": 568.55
+            }
+          },
+          "top_2_winners_sum_net_22bps": 752.41,
+          "total_sum_net_22bps": 356.17,
+          "win_rate_gross_pct": 44.4,
+          "win_rate_net_22bps_pct": 40.7
+        },
+        "h_5m": {
+          "control_adjusted_net_22bps": -33.27,
+          "drop_top_2_gross_bps": -5.37,
+          "drop_top_2_net_22bps": -27.37,
+          "excess_ci95_bps": [
+            -47.73,
+            20.77
+          ],
+          "gross_ci95_bps": [
+            -28.28,
+            36.53
+          ],
+          "largest_loss_net_22bps": -292.91,
+          "mae_up_mean_bps": 47.29,
+          "mae_up_p95_bps": 136.43,
+          "mae_up_worst_bps": 312.84,
+          "matched_control_mean_gross_bps": 17.53,
+          "mean_gross_bps": 6.26,
+          "mean_net_10bps": -3.74,
+          "mean_net_22bps": -15.74,
+          "median_gross_bps": 0.25,
+          "median_net_22bps": -21.75,
+          "n_triggers": 27,
+          "net_22bps_ci95": [
+            -50.28,
+            14.53
+          ],
+          "net_excess_vs_control_bps": -11.27,
+          "p95_loss_net_22bps": -151.55,
+          "performance_by_calendar_week": {
+            "2026-W42": {
+              "mean_net_22bps": 3.94,
+              "n": 1,
+              "sum_net_22bps": 3.94
+            },
+            "2026-W43": {
+              "mean_net_22bps": -70.32,
+              "n": 1,
+              "sum_net_22bps": -70.32
+            },
+            "2026-W44": {
+              "mean_net_22bps": -13.09,
+              "n": 3,
+              "sum_net_22bps": -39.26
+            },
+            "2026-W45": {
+              "mean_net_22bps": 130.89,
+              "n": 1,
+              "sum_net_22bps": 130.89
+            },
+            "2026-W46": {
+              "mean_net_22bps": -4.98,
+              "n": 9,
+              "sum_net_22bps": -44.79
+            },
+            "2026-W47": {
+              "mean_net_22bps": -28.27,
+              "n": 4,
+              "sum_net_22bps": -113.1
+            },
+            "2026-W48": {
+              "mean_net_22bps": -34.89,
+              "n": 1,
+              "sum_net_22bps": -34.89
+            },
+            "2026-W49": {
+              "mean_net_22bps": -36.79,
+              "n": 7,
+              "sum_net_22bps": -257.5
+            }
+          },
+          "top_2_winners_sum_net_22bps": 259.17,
+          "total_sum_net_22bps": -425.03,
+          "win_rate_gross_pct": 51.9,
+          "win_rate_net_22bps_pct": 37.0
+        },
+        "h_60m": {
+          "control_adjusted_net_22bps": 23.49,
+          "drop_top_2_gross_bps": 5.36,
+          "drop_top_2_net_22bps": -16.64,
+          "excess_ci95_bps": [
+            -42.3,
+            131.81
+          ],
+          "gross_ci95_bps": [
+            -35.04,
+            118.05
+          ],
+          "largest_loss_net_22bps": -442.5,
+          "mae_up_mean_bps": 112.88,
+          "mae_up_p95_bps": 312.84,
+          "mae_up_worst_bps": 448.07,
+          "matched_control_mean_gross_bps": -4.01,
+          "mean_gross_bps": 41.48,
+          "mean_net_10bps": 31.48,
+          "mean_net_22bps": 19.48,
+          "median_gross_bps": 29.97,
+          "median_net_22bps": 7.97,
+          "n_triggers": 27,
+          "net_22bps_ci95": [
+            -57.04,
+            96.05
+          ],
+          "net_excess_vs_control_bps": 45.49,
+          "p95_loss_net_22bps": -253.67,
+          "performance_by_calendar_week": {
+            "2026-W42": {
+              "mean_net_22bps": -84.34,
+              "n": 1,
+              "sum_net_22bps": -84.34
+            },
+            "2026-W43": {
+              "mean_net_22bps": 153.59,
+              "n": 1,
+              "sum_net_22bps": 153.59
+            },
+            "2026-W44": {
+              "mean_net_22bps": -74.38,
+              "n": 3,
+              "sum_net_22bps": -223.15
+            },
+            "2026-W45": {
+              "mean_net_22bps": 125.56,
+              "n": 1,
+              "sum_net_22bps": 125.56
+            },
+            "2026-W46": {
+              "mean_net_22bps": 0.32,
+              "n": 9,
+              "sum_net_22bps": 2.86
+            },
+            "2026-W47": {
+              "mean_net_22bps": 55.42,
+              "n": 4,
+              "sum_net_22bps": 221.7
+            },
+            "2026-W48": {
+              "mean_net_22bps": -179.59,
+              "n": 1,
+              "sum_net_22bps": -179.59
+            },
+            "2026-W49": {
+              "mean_net_22bps": 72.78,
+              "n": 7,
+              "sum_net_22bps": 509.44
+            }
+          },
+          "top_2_winners_sum_net_22bps": 942.05,
+          "total_sum_net_22bps": 526.07,
+          "win_rate_gross_pct": 51.9,
+          "win_rate_net_22bps_pct": 51.9
+        }
+      },
+      "lag_36s": {
+        "h_15m": {
+          "control_adjusted_net_22bps": 10.95,
+          "drop_top_2_gross_bps": 6.75,
+          "drop_top_2_net_22bps": -15.25,
+          "excess_ci95_bps": [
+            -16.8,
+            86.41
+          ],
+          "gross_ci95_bps": [
+            -11.0,
+            84.01
+          ],
+          "largest_loss_net_22bps": -178.81,
+          "mae_up_mean_bps": 70.78,
+          "mae_up_p95_bps": 225.19,
+          "mae_up_worst_bps": 312.84,
+          "matched_control_mean_gross_bps": 0.05,
+          "mean_gross_bps": 33.0,
+          "mean_net_10bps": 23.0,
+          "mean_net_22bps": 11.0,
+          "median_gross_bps": -5.05,
+          "median_net_22bps": -27.05,
+          "n_triggers": 27,
+          "net_22bps_ci95": [
+            -33.0,
+            62.01
+          ],
+          "net_excess_vs_control_bps": 32.95,
+          "p95_loss_net_22bps": -100.37,
+          "performance_by_calendar_week": {
+            "2026-W42": {
+              "mean_net_22bps": -100.37,
+              "n": 1,
+              "sum_net_22bps": -100.37
+            },
+            "2026-W43": {
+              "mean_net_22bps": -86.62,
+              "n": 1,
+              "sum_net_22bps": -86.62
+            },
+            "2026-W44": {
+              "mean_net_22bps": 2.14,
+              "n": 3,
+              "sum_net_22bps": 6.41
+            },
+            "2026-W45": {
+              "mean_net_22bps": 156.16,
+              "n": 1,
+              "sum_net_22bps": 156.16
+            },
+            "2026-W46": {
+              "mean_net_22bps": -15.34,
+              "n": 9,
+              "sum_net_22bps": -138.1
+            },
+            "2026-W47": {
+              "mean_net_22bps": 0.84,
+              "n": 4,
+              "sum_net_22bps": 3.35
+            },
+            "2026-W48": {
+              "mean_net_22bps": -19.35,
+              "n": 1,
+              "sum_net_22bps": -19.35
+            },
+            "2026-W49": {
+              "mean_net_22bps": 67.92,
+              "n": 7,
+              "sum_net_22bps": 475.45
+            }
+          },
+          "top_2_winners_sum_net_22bps": 678.27,
+          "total_sum_net_22bps": 296.93,
+          "win_rate_gross_pct": 48.1,
+          "win_rate_net_22bps_pct": 37.0
+        },
+        "h_5m": {
+          "control_adjusted_net_22bps": -33.19,
+          "drop_top_2_gross_bps": -9.09,
+          "drop_top_2_net_22bps": -31.09,
+          "excess_ci95_bps": [
+            -46.83,
+            21.06
+          ],
+          "gross_ci95_bps": [
+            -29.23,
+            36.73
+          ],
+          "largest_loss_net_22bps": -292.91,
+          "mae_up_mean_bps": 51.74,
+          "mae_up_p95_bps": 92.67,
+          "mae_up_worst_bps": 312.84,
+          "matched_control_mean_gross_bps": 16.23,
+          "mean_gross_bps": 5.04,
+          "mean_net_10bps": -4.96,
+          "mean_net_22bps": -16.96,
+          "median_gross_bps": -3.89,
+          "median_net_22bps": -25.89,
+          "n_triggers": 27,
+          "net_22bps_ci95": [
+            -51.23,
+            14.73
+          ],
+          "net_excess_vs_control_bps": -11.19,
+          "p95_loss_net_22bps": -92.39,
+          "performance_by_calendar_week": {
+            "2026-W42": {
+              "mean_net_22bps": 3.94,
+              "n": 1,
+              "sum_net_22bps": 3.94
+            },
+            "2026-W43": {
+              "mean_net_22bps": -70.32,
+              "n": 1,
+              "sum_net_22bps": -70.32
+            },
+            "2026-W44": {
+              "mean_net_22bps": -21.34,
+              "n": 3,
+              "sum_net_22bps": -64.02
+            },
+            "2026-W45": {
+              "mean_net_22bps": 130.89,
+              "n": 1,
+              "sum_net_22bps": 130.89
+            },
+            "2026-W46": {
+              "mean_net_22bps": -16.32,
+              "n": 9,
+              "sum_net_22bps": -146.84
+            },
+            "2026-W47": {
+              "mean_net_22bps": -22.65,
+              "n": 4,
+              "sum_net_22bps": -90.61
+            },
+            "2026-W48": {
+              "mean_net_22bps": -17.93,
+              "n": 1,
+              "sum_net_22bps": -17.93
+            },
+            "2026-W49": {
+              "mean_net_22bps": -29.0,
+              "n": 7,
+              "sum_net_22bps": -203.02
+            }
+          },
+          "top_2_winners_sum_net_22bps": 319.4,
+          "total_sum_net_22bps": -457.91,
+          "win_rate_gross_pct": 44.4,
+          "win_rate_net_22bps_pct": 29.6
+        },
+        "h_60m": {
+          "control_adjusted_net_22bps": 24.65,
+          "drop_top_2_gross_bps": 5.95,
+          "drop_top_2_net_22bps": -16.05,
+          "excess_ci95_bps": [
+            -34.65,
+            128.58
+          ],
+          "gross_ci95_bps": [
+            -36.37,
+            116.53
+          ],
+          "largest_loss_net_22bps": -442.5,
+          "mae_up_mean_bps": 116.39,
+          "mae_up_p95_bps": 320.94,
+          "mae_up_worst_bps": 448.07,
+          "matched_control_mean_gross_bps": -5.88,
+          "mean_gross_bps": 40.77,
+          "mean_net_10bps": 30.77,
+          "mean_net_22bps": 18.77,
+          "median_gross_bps": 35.93,
+          "median_net_22bps": 13.93,
+          "n_triggers": 27,
+          "net_22bps_ci95": [
+            -58.37,
+            94.53
+          ],
+          "net_excess_vs_control_bps": 46.65,
+          "p95_loss_net_22bps": -279.06,
+          "performance_by_calendar_week": {
+            "2026-W42": {
+              "mean_net_22bps": -84.34,
+              "n": 1,
+              "sum_net_22bps": -84.34
+            },
+            "2026-W43": {
+              "mean_net_22bps": 153.59,
+              "n": 1,
+              "sum_net_22bps": 153.59
+            },
+            "2026-W44": {
+              "mean_net_22bps": -52.34,
+              "n": 3,
+              "sum_net_22bps": -157.03
+            },
+            "2026-W45": {
+              "mean_net_22bps": 125.56,
+              "n": 1,
+              "sum_net_22bps": 125.56
+            },
+            "2026-W46": {
+              "mean_net_22bps": -4.62,
+              "n": 9,
+              "sum_net_22bps": -41.59
+            },
+            "2026-W47": {
+              "mean_net_22bps": 59.38,
+              "n": 4,
+              "sum_net_22bps": 237.54
+            },
+            "2026-W48": {
+              "mean_net_22bps": -179.94,
+              "n": 1,
+              "sum_net_22bps": -179.94
+            },
+            "2026-W49": {
+              "mean_net_22bps": 64.72,
+              "n": 7,
+              "sum_net_22bps": 453.01
+            }
+          },
+          "top_2_winners_sum_net_22bps": 908.16,
+          "total_sum_net_22bps": 506.8,
+          "win_rate_gross_pct": 51.9,
+          "win_rate_net_22bps_pct": 51.9
+        }
+      },
+      "lag_60s": {
+        "h_15m": {
+          "control_adjusted_net_22bps": 5.4,
+          "drop_top_2_gross_bps": -0.54,
+          "drop_top_2_net_22bps": -22.54,
+          "excess_ci95_bps": [
+            -20.51,
+            80.57
+          ],
+          "gross_ci95_bps": [
+            -18.09,
+            77.61
+          ],
+          "largest_loss_net_22bps": -178.81,
+          "mae_up_mean_bps": 72.76,
+          "mae_up_p95_bps": 225.19,
+          "mae_up_worst_bps": 247.9,
+          "matched_control_mean_gross_bps": -1.14,
+          "mean_gross_bps": 26.25,
+          "mean_net_10bps": 16.25,
+          "mean_net_22bps": 4.25,
+          "median_gross_bps": -5.05,
+          "median_net_22bps": -27.05,
+          "n_triggers": 27,
+          "net_22bps_ci95": [
+            -40.09,
+            55.61
+          ],
+          "net_excess_vs_control_bps": 27.4,
+          "p95_loss_net_22bps": -122.04,
+          "performance_by_calendar_week": {
+            "2026-W42": {
+              "mean_net_22bps": -100.37,
+              "n": 1,
+              "sum_net_22bps": -100.37
+            },
+            "2026-W43": {
+              "mean_net_22bps": -69.74,
+              "n": 1,
+              "sum_net_22bps": -69.74
+            },
+            "2026-W44": {
+              "mean_net_22bps": -2.53,
+              "n": 3,
+              "sum_net_22bps": -7.59
+            },
+            "2026-W45": {
+              "mean_net_22bps": -63.9,
+              "n": 1,
+              "sum_net_22bps": -63.9
+            },
+            "2026-W46": {
+              "mean_net_22bps": -5.84,
+              "n": 9,
+              "sum_net_22bps": -52.57
+            },
+            "2026-W47": {
+              "mean_net_22bps": -14.32,
+              "n": 4,
+              "sum_net_22bps": -57.28
+            },
+            "2026-W48": {
+              "mean_net_22bps": -19.35,
+              "n": 1,
+              "sum_net_22bps": -19.35
+            },
+            "2026-W49": {
+              "mean_net_22bps": 69.38,
+              "n": 7,
+              "sum_net_22bps": 485.67
+            }
+          },
+          "top_2_winners_sum_net_22bps": 678.27,
+          "total_sum_net_22bps": 114.87,
+          "win_rate_gross_pct": 48.1,
+          "win_rate_net_22bps_pct": 37.0
+        },
+        "h_5m": {
+          "control_adjusted_net_22bps": -34.0,
+          "drop_top_2_gross_bps": -9.94,
+          "drop_top_2_net_22bps": -31.94,
+          "excess_ci95_bps": [
+            -40.61,
+            16.2
+          ],
+          "gross_ci95_bps": [
+            -25.09,
+            31.18
+          ],
+          "largest_loss_net_22bps": -170.96,
+          "mae_up_mean_bps": 54.57,
+          "mae_up_p95_bps": 133.17,
+          "mae_up_worst_bps": 247.9,
+          "matched_control_mean_gross_bps": 15.69,
+          "mean_gross_bps": 3.69,
+          "mean_net_10bps": -6.31,
+          "mean_net_22bps": -18.31,
+          "median_gross_bps": -3.89,
+          "median_net_22bps": -25.89,
+          "n_triggers": 27,
+          "net_22bps_ci95": [
+            -47.09,
+            9.18
+          ],
+          "net_excess_vs_control_bps": -12.0,
+          "p95_loss_net_22bps": -98.88,
+          "performance_by_calendar_week": {
+            "2026-W42": {
+              "mean_net_22bps": 3.94,
+              "n": 1,
+              "sum_net_22bps": 3.94
+            },
+            "2026-W43": {
+              "mean_net_22bps": -49.87,
+              "n": 1,
+              "sum_net_22bps": -49.87
+            },
+            "2026-W44": {
+              "mean_net_22bps": -29.15,
+              "n": 3,
+              "sum_net_22bps": -87.46
+            },
+            "2026-W45": {
+              "mean_net_22bps": -98.88,
+              "n": 1,
+              "sum_net_22bps": -98.88
+            },
+            "2026-W46": {
+              "mean_net_22bps": -11.29,
+              "n": 9,
+              "sum_net_22bps": -101.61
+            },
+            "2026-W47": {
+              "mean_net_22bps": -25.89,
+              "n": 4,
+              "sum_net_22bps": -103.56
+            },
+            "2026-W48": {
+              "mean_net_22bps": -17.93,
+              "n": 1,
+              "sum_net_22bps": -17.93
+            },
+            "2026-W49": {
+              "mean_net_22bps": -5.56,
+              "n": 7,
+              "sum_net_22bps": -38.94
+            }
+          },
+          "top_2_winners_sum_net_22bps": 304.24,
+          "total_sum_net_22bps": -494.31,
+          "win_rate_gross_pct": 44.4,
+          "win_rate_net_22bps_pct": 29.6
+        },
+        "h_60m": {
+          "control_adjusted_net_22bps": 22.91,
+          "drop_top_2_gross_bps": 3.04,
+          "drop_top_2_net_22bps": -18.96,
+          "excess_ci95_bps": [
+            -30.35,
+            124.24
+          ],
+          "gross_ci95_bps": [
+            -33.76,
+            115.29
+          ],
+          "largest_loss_net_22bps": -377.03,
+          "mae_up_mean_bps": 118.97,
+          "mae_up_p95_bps": 320.94,
+          "mae_up_worst_bps": 410.15,
+          "matched_control_mean_gross_bps": -6.4,
+          "mean_gross_bps": 38.51,
+          "mean_net_10bps": 28.51,
+          "mean_net_22bps": 16.51,
+          "median_gross_bps": -18.46,
+          "median_net_22bps": -40.46,
+          "n_triggers": 27,
+          "net_22bps_ci95": [
+            -55.76,
+            93.29
+          ],
+          "net_excess_vs_control_bps": 44.91,
+          "p95_loss_net_22bps": -279.06,
+          "performance_by_calendar_week": {
+            "2026-W42": {
+              "mean_net_22bps": -84.34,
+              "n": 1,
+              "sum_net_22bps": -84.34
+            },
+            "2026-W43": {
+              "mean_net_22bps": 162.05,
+              "n": 1,
+              "sum_net_22bps": 162.05
+            },
+            "2026-W44": {
+              "mean_net_22bps": -64.91,
+              "n": 3,
+              "sum_net_22bps": -194.72
+            },
+            "2026-W45": {
+              "mean_net_22bps": -99.02,
+              "n": 1,
+              "sum_net_22bps": -99.02
+            },
+            "2026-W46": {
+              "mean_net_22bps": 4.57,
+              "n": 9,
+              "sum_net_22bps": 41.16
+            },
+            "2026-W47": {
+              "mean_net_22bps": 65.39,
+              "n": 4,
+              "sum_net_22bps": 261.57
+            },
+            "2026-W48": {
+              "mean_net_22bps": -179.94,
+              "n": 1,
+              "sum_net_22bps": -179.94
+            },
+            "2026-W49": {
+              "mean_net_22bps": 77.0,
+              "n": 7,
+              "sum_net_22bps": 538.99
+            }
+          },
+          "top_2_winners_sum_net_22bps": 919.66,
+          "total_sum_net_22bps": 445.75,
+          "win_rate_gross_pct": 48.1,
+          "win_rate_net_22bps_pct": 44.4
+        }
+      }
+    },
+    "latency_provenance": "PIT_RECONSTRUCTED_LATENCY_SCENARIO",
+    "primary_config": {
+      "cooldown_s": 3600,
+      "friction_bps": 22.0,
+      "horizon_min": 15,
+      "lag_s": 60,
+      "rolling_window_s": 3600,
+      "threshold_weth": 10.0
+    },
+    "primary_result": {
+      "control_adjusted_net_22bps": 5.4,
+      "drop_top_2_gross_bps": -0.54,
+      "drop_top_2_net_22bps": -22.54,
+      "excess_ci95_bps": [
+        -20.51,
+        80.57
+      ],
+      "gross_ci95_bps": [
+        -18.09,
+        77.61
+      ],
+      "largest_loss_net_22bps": -178.81,
+      "mae_up_mean_bps": 72.76,
+      "mae_up_p95_bps": 225.19,
+      "mae_up_worst_bps": 247.9,
+      "matched_control_mean_gross_bps": -1.14,
+      "mean_gross_bps": 26.25,
+      "mean_net_10bps": 16.25,
+      "mean_net_22bps": 4.25,
+      "median_gross_bps": -5.05,
+      "median_net_22bps": -27.05,
+      "n_triggers": 27,
+      "net_22bps_ci95": [
+        -40.09,
+        55.61
+      ],
+      "net_excess_vs_control_bps": 27.4,
+      "p95_loss_net_22bps": -122.04,
+      "performance_by_calendar_week": {
+        "2026-W42": {
+          "mean_net_22bps": -100.37,
+          "n": 1,
+          "sum_net_22bps": -100.37
+        },
+        "2026-W43": {
+          "mean_net_22bps": -69.74,
+          "n": 1,
+          "sum_net_22bps": -69.74
+        },
+        "2026-W44": {
+          "mean_net_22bps": -2.53,
+          "n": 3,
+          "sum_net_22bps": -7.59
+        },
+        "2026-W45": {
+          "mean_net_22bps": -63.9,
+          "n": 1,
+          "sum_net_22bps": -63.9
+        },
+        "2026-W46": {
+          "mean_net_22bps": -5.84,
+          "n": 9,
+          "sum_net_22bps": -52.57
+        },
+        "2026-W47": {
+          "mean_net_22bps": -14.32,
+          "n": 4,
+          "sum_net_22bps": -57.28
+        },
+        "2026-W48": {
+          "mean_net_22bps": -19.35,
+          "n": 1,
+          "sum_net_22bps": -19.35
+        },
+        "2026-W49": {
+          "mean_net_22bps": 69.38,
+          "n": 7,
+          "sum_net_22bps": 485.67
+        }
+      },
+      "top_2_winners_sum_net_22bps": 678.27,
+      "total_sum_net_22bps": 114.87,
+      "win_rate_gross_pct": 48.1,
+      "win_rate_net_22bps_pct": 37.0
+    },
+    "primary_trades": [
+      {
+        "adverse_excursion_up_bps": 110.73,
+        "block_number": 26194904,
+        "block_utc": "2026-10-15T02:23:59Z",
+        "calendar_week": "2026-W42",
+        "crossing_log_index": 45,
+        "crossing_tx_hash": "0xf433af766de1f8665f49b9c7c7139cfd5747487babfae2b2159938f3eada934a",
+        "current_rolling_weth": 56.69675,
+        "entry_utc": "2026-10-15T02:25:00Z",
+        "excess_vs_control_bps": -72.48,
+        "matched_control_short_gross_bps": -5.89,
+        "previous_rolling_weth": 9.567667,
+        "short_gross_bps": -78.37,
+        "short_net_10bps": -88.37,
+        "short_net_22bps": -100.37,
+        "trigger_id": 1
+      },
+      {
+        "adverse_excursion_up_bps": 66.12,
+        "block_number": 26263050,
+        "block_utc": "2026-10-24T14:17:23Z",
+        "calendar_week": "2026-W43",
+        "crossing_log_index": 23,
+        "crossing_tx_hash": "0x945761ca9a1c3a162e692bca6deb87aab7c0a6dbfd647084b0d150f843a7b556",
+        "current_rolling_weth": 15.718361,
+        "entry_utc": "2026-10-24T14:19:00Z",
+        "excess_vs_control_bps": -33.93,
+        "matched_control_short_gross_bps": -13.81,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": -47.74,
+        "short_net_10bps": -57.74,
+        "short_net_22bps": -69.74,
+        "trigger_id": 2
+      },
+      {
+        "adverse_excursion_up_bps": 77.59,
+        "block_number": 26300862,
+        "block_utc": "2026-10-29T20:42:47Z",
+        "calendar_week": "2026-W44",
+        "crossing_log_index": 413,
+        "crossing_tx_hash": "0x44aff7ebd6acc0bef2b77242da6e2c5481c10ed860295f57a73acf7ac8532073",
+        "current_rolling_weth": 12.480545,
+        "entry_utc": "2026-10-29T20:44:00Z",
+        "excess_vs_control_bps": 22.52,
+        "matched_control_short_gross_bps": -9.38,
+        "previous_rolling_weth": 2.610619,
+        "short_gross_bps": 13.14,
+        "short_net_10bps": 3.14,
+        "short_net_22bps": -8.86,
+        "trigger_id": 3
+      },
+      {
+        "adverse_excursion_up_bps": 7.43,
+        "block_number": 26301940,
+        "block_utc": "2026-10-30T00:19:23Z",
+        "calendar_week": "2026-W44",
+        "crossing_log_index": 18,
+        "crossing_tx_hash": "0x37c554a104fe58f9a51e50b3cdb7df1afa0283457468c62b40d33d0d702212d9",
+        "current_rolling_weth": 315.343424,
+        "entry_utc": "2026-10-30T00:21:00Z",
+        "excess_vs_control_bps": 61.25,
+        "matched_control_short_gross_bps": -10.93,
+        "previous_rolling_weth": 0.001001,
+        "short_gross_bps": 50.32,
+        "short_net_10bps": 40.32,
+        "short_net_22bps": 28.32,
+        "trigger_id": 4
+      },
+      {
+        "adverse_excursion_up_bps": 67.62,
+        "block_number": 26302299,
+        "block_utc": "2026-10-30T01:31:35Z",
+        "calendar_week": "2026-W44",
+        "crossing_log_index": 187,
+        "crossing_tx_hash": "0xd9994fea36a57fcb52d4c31c2325e394a79cef8af42e10514277d3961fc5593b",
+        "current_rolling_weth": 89.068753,
+        "entry_utc": "2026-10-30T01:33:00Z",
+        "excess_vs_control_bps": 39.42,
+        "matched_control_short_gross_bps": -44.48,
+        "previous_rolling_weth": 0.123603,
+        "short_gross_bps": -5.05,
+        "short_net_10bps": -15.05,
+        "short_net_22bps": -27.05,
+        "trigger_id": 5
+      },
+      {
+        "adverse_excursion_up_bps": 133.17,
+        "block_number": 26372976,
+        "block_utc": "2026-11-08T21:54:11Z",
+        "calendar_week": "2026-W45",
+        "crossing_log_index": 18,
+        "crossing_tx_hash": "0xa39384880594f773f18be76cdc3373bfd7d9bda0e4fe464f6c13728577c2d72b",
+        "current_rolling_weth": 86.06107,
+        "entry_utc": "2026-11-08T21:56:00Z",
+        "excess_vs_control_bps": -36.01,
+        "matched_control_short_gross_bps": -5.89,
+        "previous_rolling_weth": 8.880414,
+        "short_gross_bps": -41.9,
+        "short_net_10bps": -51.9,
+        "short_net_22bps": -63.9,
+        "trigger_id": 6
+      },
+      {
+        "adverse_excursion_up_bps": 81.71,
+        "block_number": 26384822,
+        "block_utc": "2026-11-10T13:30:35Z",
+        "calendar_week": "2026-W46",
+        "crossing_log_index": 879,
+        "crossing_tx_hash": "0xa2fac937b1a7907b0964a3d5ff5563c7cbe8f88cf15613f5c71452b0a3df5c63",
+        "current_rolling_weth": 35.685545,
+        "entry_utc": "2026-11-10T13:32:00Z",
+        "excess_vs_control_bps": -122.44,
+        "matched_control_short_gross_bps": 52.29,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": -70.15,
+        "short_net_10bps": -80.15,
+        "short_net_22bps": -92.15,
+        "trigger_id": 7
+      },
+      {
+        "adverse_excursion_up_bps": 7.38,
+        "block_number": 26385442,
+        "block_utc": "2026-11-10T15:35:11Z",
+        "calendar_week": "2026-W46",
+        "crossing_log_index": 339,
+        "crossing_tx_hash": "0xbafbcea28d45824dc082da34c37eabb61265a0cfe5616ef3146588e7ffaaa7e4",
+        "current_rolling_weth": 236.844831,
+        "entry_utc": "2026-11-10T15:37:00Z",
+        "excess_vs_control_bps": 91.56,
+        "matched_control_short_gross_bps": 37.15,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": 128.71,
+        "short_net_10bps": 118.71,
+        "short_net_22bps": 106.71,
+        "trigger_id": 8
+      },
+      {
+        "adverse_excursion_up_bps": 91.36,
+        "block_number": 26399071,
+        "block_utc": "2026-11-12T13:10:35Z",
+        "calendar_week": "2026-W46",
+        "crossing_log_index": 245,
+        "crossing_tx_hash": "0xf8f169623037dc655f25c0cfb64fee4ecf65ca3d9c1643c564302a4cfb4ae2e8",
+        "current_rolling_weth": 68.066313,
+        "entry_utc": "2026-11-12T13:12:00Z",
+        "excess_vs_control_bps": -68.07,
+        "matched_control_short_gross_bps": -1.41,
+        "previous_rolling_weth": 0.001773,
+        "short_gross_bps": -69.48,
+        "short_net_10bps": -79.48,
+        "short_net_22bps": -91.48,
+        "trigger_id": 9
+      },
+      {
+        "adverse_excursion_up_bps": 51.02,
+        "block_number": 26403173,
+        "block_utc": "2026-11-13T02:52:59Z",
+        "calendar_week": "2026-W46",
+        "crossing_log_index": 332,
+        "crossing_tx_hash": "0x6192c13abb896b1b3e3c8a83e8fa8e525290f7430da55d3031ddb50fdfbe2a15",
+        "current_rolling_weth": 33.535907,
+        "entry_utc": "2026-11-13T02:54:00Z",
+        "excess_vs_control_bps": -22.48,
+        "matched_control_short_gross_bps": 11.75,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": -10.73,
+        "short_net_10bps": -20.73,
+        "short_net_22bps": -32.73,
+        "trigger_id": 10
+      },
+      {
+        "adverse_excursion_up_bps": 40.52,
+        "block_number": 26403971,
+        "block_utc": "2026-11-13T05:32:35Z",
+        "calendar_week": "2026-W46",
+        "crossing_log_index": 207,
+        "crossing_tx_hash": "0xc058f775216f2911352bb65a19a5e1d98f834ce59202853fe1ed2f011472d8fc",
+        "current_rolling_weth": 22.7461,
+        "entry_utc": "2026-11-13T05:34:00Z",
+        "excess_vs_control_bps": 2.36,
+        "matched_control_short_gross_bps": -23.8,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": -21.43,
+        "short_net_10bps": -31.43,
+        "short_net_22bps": -43.43,
+        "trigger_id": 11
+      },
+      {
+        "adverse_excursion_up_bps": 84.66,
+        "block_number": 26410235,
+        "block_utc": "2026-11-14T02:28:47Z",
+        "calendar_week": "2026-W46",
+        "crossing_log_index": 377,
+        "crossing_tx_hash": "0x6f2dc6ff21f8fe7ed879f6fb8ed4f83d49d4dfa80b555704476b09ae21a654aa",
+        "current_rolling_weth": 120.334916,
+        "entry_utc": "2026-11-14T02:30:00Z",
+        "excess_vs_control_bps": -110.44,
+        "matched_control_short_gross_bps": 37.15,
+        "previous_rolling_weth": 0.180686,
+        "short_gross_bps": -73.29,
+        "short_net_10bps": -83.29,
+        "short_net_22bps": -95.29,
+        "trigger_id": 12
+      },
+      {
+        "adverse_excursion_up_bps": 29.38,
+        "block_number": 26413692,
+        "block_utc": "2026-11-14T14:02:11Z",
+        "calendar_week": "2026-W46",
+        "crossing_log_index": 119,
+        "crossing_tx_hash": "0xadf31be91613e39d5ddce91011538259aa650cd56c8c0ff9266b720d2eef136c",
+        "current_rolling_weth": 3504.907519,
+        "entry_utc": "2026-11-14T14:04:00Z",
+        "excess_vs_control_bps": -17.78,
+        "matched_control_short_gross_bps": 3.25,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": -14.53,
+        "short_net_10bps": -24.53,
+        "short_net_22bps": -36.53,
+        "trigger_id": 13
+      },
+      {
+        "adverse_excursion_up_bps": 3.96,
+        "block_number": 26415730,
+        "block_utc": "2026-11-14T20:51:59Z",
+        "calendar_week": "2026-W46",
+        "crossing_log_index": 175,
+        "crossing_tx_hash": "0x8804b3f49ac40ceed92a093ed4669af5e66b50771ca7205c636249437692f2a5",
+        "current_rolling_weth": 24.092269,
+        "entry_utc": "2026-11-14T20:53:00Z",
+        "excess_vs_control_bps": 167.19,
+        "matched_control_short_gross_bps": 10.05,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": 177.24,
+        "short_net_10bps": 167.24,
+        "short_net_22bps": 155.24,
+        "trigger_id": 14
+      },
+      {
+        "adverse_excursion_up_bps": 0.0,
+        "block_number": 26417084,
+        "block_utc": "2026-11-15T01:23:23Z",
+        "calendar_week": "2026-W46",
+        "crossing_log_index": 246,
+        "crossing_tx_hash": "0x92ff61e8a9455b72e4912bc0a5ab1f3bc5c3e0cf834e5b4e0b409ac266847675",
+        "current_rolling_weth": 21.543218,
+        "entry_utc": "2026-11-15T01:25:00Z",
+        "excess_vs_control_bps": 106.19,
+        "matched_control_short_gross_bps": -7.1,
+        "previous_rolling_weth": 3.516608,
+        "short_gross_bps": 99.09,
+        "short_net_10bps": 89.09,
+        "short_net_22bps": 77.09,
+        "trigger_id": 15
+      },
+      {
+        "adverse_excursion_up_bps": 2.84,
+        "block_number": 26457145,
+        "block_utc": "2026-11-20T15:17:11Z",
+        "calendar_week": "2026-W47",
+        "crossing_log_index": 213,
+        "crossing_tx_hash": "0xfbb1d78cb941a06480f82757770f34e33c186476c6335c89ec2e79bf5179fa28",
+        "current_rolling_weth": 62.364842,
+        "entry_utc": "2026-11-20T15:19:00Z",
+        "excess_vs_control_bps": 93.48,
+        "matched_control_short_gross_bps": -5.89,
+        "previous_rolling_weth": 8.78005,
+        "short_gross_bps": 87.59,
+        "short_net_10bps": 77.59,
+        "short_net_22bps": 65.59,
+        "trigger_id": 16
+      },
+      {
+        "adverse_excursion_up_bps": 31.03,
+        "block_number": 26457854,
+        "block_utc": "2026-11-20T17:39:23Z",
+        "calendar_week": "2026-W47",
+        "crossing_log_index": 241,
+        "crossing_tx_hash": "0xb6db341a233ceb7caf649102dcc98b3a1ead4b4948a5a40da21296b9965a5d77",
+        "current_rolling_weth": 49.896544,
+        "entry_utc": "2026-11-20T17:41:00Z",
+        "excess_vs_control_bps": 0.56,
+        "matched_control_short_gross_bps": 5.1,
+        "previous_rolling_weth": 0.001529,
+        "short_gross_bps": 5.65,
+        "short_net_10bps": -4.35,
+        "short_net_22bps": -16.35,
+        "trigger_id": 17
+      },
+      {
+        "adverse_excursion_up_bps": 95.09,
+        "block_number": 26458194,
+        "block_utc": "2026-11-20T18:47:47Z",
+        "calendar_week": "2026-W47",
+        "crossing_log_index": 653,
+        "crossing_tx_hash": "0xa32a0f6dae63440547f5285a0ba5f10491cd3c0095c4aa00d427c1d41daa083b",
+        "current_rolling_weth": 274.949231,
+        "entry_utc": "2026-11-20T18:49:00Z",
+        "excess_vs_control_bps": 45.34,
+        "matched_control_short_gross_bps": -7.82,
+        "previous_rolling_weth": 0.023808,
+        "short_gross_bps": 37.52,
+        "short_net_10bps": 27.52,
+        "short_net_22bps": 15.52,
+        "trigger_id": 18
+      },
+      {
+        "adverse_excursion_up_bps": 138.43,
+        "block_number": 26460806,
+        "block_utc": "2026-11-21T03:32:11Z",
+        "calendar_week": "2026-W47",
+        "crossing_log_index": 678,
+        "crossing_tx_hash": "0x9b4b522e60214ffa1f8cb70e621412e24f8b64968d66dfdc5102d84eceaf9524",
+        "current_rolling_weth": 1429.164287,
+        "entry_utc": "2026-11-21T03:34:00Z",
+        "excess_vs_control_bps": -94.16,
+        "matched_control_short_gross_bps": -5.89,
+        "previous_rolling_weth": 0.232504,
+        "short_gross_bps": -100.04,
+        "short_net_10bps": -110.04,
+        "short_net_22bps": -122.04,
+        "trigger_id": 19
+      },
+      {
+        "adverse_excursion_up_bps": 54.21,
+        "block_number": 26492826,
+        "block_utc": "2026-11-25T14:34:47Z",
+        "calendar_week": "2026-W48",
+        "crossing_log_index": 167,
+        "crossing_tx_hash": "0xed1e3541ee82668e4ac865b7c9560709b204ab3963aee924cc7127c69486d441",
+        "current_rolling_weth": 1893.954002,
+        "entry_utc": "2026-11-25T14:36:00Z",
+        "excess_vs_control_bps": 2.2,
+        "matched_control_short_gross_bps": 0.46,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": 2.65,
+        "short_net_10bps": -7.35,
+        "short_net_22bps": -19.35,
+        "trigger_id": 20
+      },
+      {
+        "adverse_excursion_up_bps": 48.13,
+        "block_number": 26547672,
+        "block_utc": "2026-12-03T05:59:11Z",
+        "calendar_week": "2026-W49",
+        "crossing_log_index": 327,
+        "crossing_tx_hash": "0xdbb45f571f9d82df6eaef7ebb2bc51147f8b941fc51de3b7eb0483bd68dfa08b",
+        "current_rolling_weth": 1757.989281,
+        "entry_utc": "2026-12-03T06:01:00Z",
+        "excess_vs_control_bps": 52.66,
+        "matched_control_short_gross_bps": -22.44,
+        "previous_rolling_weth": 5.943463,
+        "short_gross_bps": 30.21,
+        "short_net_10bps": 20.21,
+        "short_net_22bps": 8.21,
+        "trigger_id": 21
+      },
+      {
+        "adverse_excursion_up_bps": 17.52,
+        "block_number": 26548764,
+        "block_utc": "2026-12-03T09:37:47Z",
+        "calendar_week": "2026-W49",
+        "crossing_log_index": 660,
+        "crossing_tx_hash": "0x301c8f2ddcf3a134596f162703036d866f28a0031cfd0cec725b3ccf0a5f6197",
+        "current_rolling_weth": 78.042331,
+        "entry_utc": "2026-12-03T09:39:00Z",
+        "excess_vs_control_bps": 248.45,
+        "matched_control_short_gross_bps": -26.26,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": 222.2,
+        "short_net_10bps": 212.2,
+        "short_net_22bps": 200.2,
+        "trigger_id": 22
+      },
+      {
+        "adverse_excursion_up_bps": 225.19,
+        "block_number": 26549521,
+        "block_utc": "2026-12-03T12:09:47Z",
+        "calendar_week": "2026-W49",
+        "crossing_log_index": 387,
+        "crossing_tx_hash": "0xd98f202a0e78884576b92f55691245f9595ab21d8718c71d9c3a5d5f2019a69a",
+        "current_rolling_weth": 124.221993,
+        "entry_utc": "2026-12-03T12:11:00Z",
+        "excess_vs_control_bps": -200.81,
+        "matched_control_short_gross_bps": 44.0,
+        "previous_rolling_weth": 0.093774,
+        "short_gross_bps": -156.81,
+        "short_net_10bps": -166.81,
+        "short_net_22bps": -178.81,
+        "trigger_id": 23
+      },
+      {
+        "adverse_excursion_up_bps": 144.91,
+        "block_number": 26559166,
+        "block_utc": "2026-12-04T20:24:59Z",
+        "calendar_week": "2026-W49",
+        "crossing_log_index": 92,
+        "crossing_tx_hash": "0xe16817ab35ad4617361e360f03d531157eb6326bc9411948533f57e6a7d3678d",
+        "current_rolling_weth": 12.337712,
+        "entry_utc": "2026-12-04T20:26:00Z",
+        "excess_vs_control_bps": -44.93,
+        "matched_control_short_gross_bps": -15.84,
+        "previous_rolling_weth": 1.463829,
+        "short_gross_bps": -60.76,
+        "short_net_10bps": -70.76,
+        "short_net_22bps": -82.76,
+        "trigger_id": 24
+      },
+      {
+        "adverse_excursion_up_bps": 37.4,
+        "block_number": 26559838,
+        "block_utc": "2026-12-04T22:39:35Z",
+        "calendar_week": "2026-W49",
+        "crossing_log_index": 165,
+        "crossing_tx_hash": "0x21684940dc8c3706b506db29e75ac2931017d52f9728ea1e6dc2446688407e62",
+        "current_rolling_weth": 99.448867,
+        "entry_utc": "2026-12-04T22:41:00Z",
+        "excess_vs_control_bps": 515.4,
+        "matched_control_short_gross_bps": -15.33,
+        "previous_rolling_weth": 1.595429,
+        "short_gross_bps": 500.07,
+        "short_net_10bps": 490.07,
+        "short_net_22bps": 478.07,
+        "trigger_id": 25
+      },
+      {
+        "adverse_excursion_up_bps": 247.9,
+        "block_number": 26563404,
+        "block_utc": "2026-12-05T10:34:11Z",
+        "calendar_week": "2026-W49",
+        "crossing_log_index": 1162,
+        "crossing_tx_hash": "0x49dc2699a19b3e3f6da7049aa28502f995c00b98ae124fdcd0d0bc9c2a8d6057",
+        "current_rolling_weth": 12.129875,
+        "entry_utc": "2026-12-05T10:36:00Z",
+        "excess_vs_control_bps": -65.19,
+        "matched_control_short_gross_bps": 3.3,
+        "previous_rolling_weth": 0.295658,
+        "short_gross_bps": -61.89,
+        "short_net_10bps": -71.89,
+        "short_net_22bps": -83.89,
+        "trigger_id": 26
+      },
+      {
+        "adverse_excursion_up_bps": 69.1,
+        "block_number": 26563900,
+        "block_utc": "2026-12-05T12:13:23Z",
+        "calendar_week": "2026-W49",
+        "crossing_log_index": 23,
+        "crossing_tx_hash": "0xe402e0da391a2ed40bd753b3a476fade0b24f28971a3bc96cdedfc43475db242",
+        "current_rolling_weth": 5684.597044,
+        "entry_utc": "2026-12-05T12:15:00Z",
+        "excess_vs_control_bps": 179.85,
+        "matched_control_short_gross_bps": -13.2,
+        "previous_rolling_weth": 0.978586,
+        "short_gross_bps": 166.65,
+        "short_net_10bps": 156.65,
+        "short_net_22bps": 144.65,
+        "trigger_id": 27
+      }
+    ],
+    "window_label": "DEV_2026_10_12_TO_2026_12_11",
+    "window_utc": [
+      "2026-10-12T00:00:00Z",
+      "2026-12-11T00:00:00Z"
+    ]
+  },
+  "dev_price_data": {
+    "checksum_verified_archives": 12,
+    "provenance": "HISTORICAL_NON_NATIVE_PIT_ARCHIVE",
+    "source": "data.binance.vision (official Spot 1m ZIP+CHECKSUM) + api.binance.com tail",
+    "total_bars_loaded": 102391,
+    "window_plus_2h_expected_bars": 86520,
+    "window_plus_2h_missing_bars": 0,
+    "window_plus_2h_present_bars": 86520
+  },
+  "dev_verdict": "PASS",
+  "final_e2c_verdict": "CLOSED_INCONCLUSIVE",
+  "gate_0_leakage_audit": {
+    "cluster_details": [
+      {
+        "cluster_id": 3,
+        "cluster_span_s": 360,
+        "event_count": 13,
+        "first_block_weth": 9.5677,
+        "first_event_to_10weth_delay_s": 60,
+        "first_event_weth": 6.575,
+        "retrospective_total_weth": 289.207,
+        "start_utc": "2026-10-15T02:22:59Z"
+      },
+      {
+        "cluster_id": 16,
+        "cluster_span_s": 3576,
+        "event_count": 13,
+        "first_block_weth": 15.7184,
+        "first_event_to_10weth_delay_s": 0,
+        "first_event_weth": 12.6745,
+        "retrospective_total_weth": 57.6687,
+        "start_utc": "2026-10-24T14:17:23Z"
+      },
+      {
+        "cluster_id": 25,
+        "cluster_span_s": 348,
+        "event_count": 7,
+        "first_block_weth": 2.6106,
+        "first_event_to_10weth_delay_s": 24,
+        "first_event_weth": 2.6106,
+        "retrospective_total_weth": 13.9388,
+        "start_utc": "2026-10-29T20:42:23Z"
+      },
+      {
+        "cluster_id": 26,
+        "cluster_span_s": 11340,
+        "event_count": 17,
+        "first_block_weth": 0.0196,
+        "first_event_to_10weth_delay_s": 7008,
+        "first_event_weth": 0.0196,
+        "retrospective_total_weth": 407.3453,
+        "start_utc": "2026-10-29T22:22:35Z"
+      },
+      {
+        "cluster_id": 36,
+        "cluster_span_s": 960,
+        "event_count": 52,
+        "first_block_weth": 8.8804,
+        "first_event_to_10weth_delay_s": 144,
+        "first_event_weth": 6.0783,
+        "retrospective_total_weth": 3705.9431,
+        "start_utc": "2026-11-08T21:51:47Z"
+      },
+      {
+        "cluster_id": 41,
+        "cluster_span_s": 648,
+        "event_count": 11,
+        "first_block_weth": 35.6855,
+        "first_event_to_10weth_delay_s": 0,
+        "first_event_weth": 26.984,
+        "retrospective_total_weth": 52.2496,
+        "start_utc": "2026-11-10T13:30:35Z"
+      },
+      {
+        "cluster_id": 42,
+        "cluster_span_s": 456,
+        "event_count": 24,
+        "first_block_weth": 236.8448,
+        "first_event_to_10weth_delay_s": 0,
+        "first_event_weth": 95.8894,
+        "retrospective_total_weth": 427.1981,
+        "start_utc": "2026-11-10T15:35:11Z"
+      },
+      {
+        "cluster_id": 48,
+        "cluster_span_s": 108,
+        "event_count": 10,
+        "first_block_weth": 0.0018,
+        "first_event_to_10weth_delay_s": 72,
+        "first_event_weth": 0.0018,
+        "retrospective_total_weth": 68.2535,
+        "start_utc": "2026-11-12T13:09:23Z"
+      },
+      {
+        "cluster_id": 50,
+        "cluster_span_s": 3660,
+        "event_count": 44,
+        "first_block_weth": 33.5359,
+        "first_event_to_10weth_delay_s": 0,
+        "first_event_weth": 27.5272,
+        "retrospective_total_weth": 7909.3721,
+        "start_utc": "2026-11-13T02:52:59Z"
+      },
+      {
+        "cluster_id": 51,
+        "cluster_span_s": 1452,
+        "event_count": 14,
+        "first_block_weth": 22.7461,
+        "first_event_to_10weth_delay_s": 0,
+        "first_event_weth": 16.5936,
+        "retrospective_total_weth": 313.4489,
+        "start_utc": "2026-11-13T05:32:35Z"
+      },
+      {
+        "cluster_id": 52,
+        "cluster_span_s": 432,
+        "event_count": 12,
+        "first_block_weth": 0.1807,
+        "first_event_to_10weth_delay_s": 348,
+        "first_event_weth": 0.1807,
+        "retrospective_total_weth": 169.0201,
+        "start_utc": "2026-11-14T02:22:59Z"
+      },
+      {
+        "cluster_id": 54,
+        "cluster_span_s": 9336,
+        "event_count": 57,
+        "first_block_weth": 3504.9075,
+        "first_event_to_10weth_delay_s": 0,
+        "first_event_weth": 3500.3474,
+        "retrospective_total_weth": 4097.641,
+        "start_utc": "2026-11-14T14:02:11Z"
+      },
+      {
+        "cluster_id": 55,
+        "cluster_span_s": 4764,
+        "event_count": 79,
+        "first_block_weth": 24.0923,
+        "first_event_to_10weth_delay_s": 0,
+        "first_event_weth": 0.8388,
+        "retrospective_total_weth": 1945.2035,
+        "start_utc": "2026-11-14T20:51:59Z"
+      },
+      {
+        "cluster_id": 56,
+        "cluster_span_s": 2520,
+        "event_count": 26,
+        "first_block_weth": 3.5166,
+        "first_event_to_10weth_delay_s": 1152,
+        "first_event_weth": 2.1085,
+        "retrospective_total_weth": 133.0501,
+        "start_utc": "2026-11-15T01:04:11Z"
+      },
+      {
+        "cluster_id": 66,
+        "cluster_span_s": 14952,
+        "event_count": 193,
+        "first_block_weth": 1.8555,
+        "first_event_to_10weth_delay_s": 444,
+        "first_event_weth": 1.8555,
+        "retrospective_total_weth": 7605.5505,
+        "start_utc": "2026-11-20T15:09:47Z"
+      },
+      {
+        "cluster_id": 68,
+        "cluster_span_s": 3792,
+        "event_count": 65,
+        "first_block_weth": 0.2325,
+        "first_event_to_10weth_delay_s": 1560,
+        "first_event_weth": 0.2325,
+        "retrospective_total_weth": 2428.1357,
+        "start_utc": "2026-11-21T03:06:11Z"
+      },
+      {
+        "cluster_id": 74,
+        "cluster_span_s": 636,
+        "event_count": 3,
+        "first_block_weth": 1893.954,
+        "first_event_to_10weth_delay_s": 0,
+        "first_event_weth": 1893.954,
+        "retrospective_total_weth": 1899.9476,
+        "start_utc": "2026-11-25T14:34:47Z"
+      },
+      {
+        "cluster_id": 82,
+        "cluster_span_s": 2376,
+        "event_count": 13,
+        "first_block_weth": 5.9435,
+        "first_event_to_10weth_delay_s": 1716,
+        "first_event_weth": 5.5183,
+        "retrospective_total_weth": 1784.3872,
+        "start_utc": "2026-12-03T05:30:35Z"
+      },
+      {
+        "cluster_id": 84,
+        "cluster_span_s": 9432,
+        "event_count": 235,
+        "first_block_weth": 78.0423,
+        "first_event_to_10weth_delay_s": 0,
+        "first_event_weth": 0.9975,
+        "retrospective_total_weth": 4766.2228,
+        "start_utc": "2026-12-03T09:37:47Z"
+      },
+      {
+        "cluster_id": 88,
+        "cluster_span_s": 32268,
+        "event_count": 1030,
+        "first_block_weth": 0.744,
+        "first_event_to_10weth_delay_s": 1260,
+        "first_event_weth": 0.0901,
+        "retrospective_total_weth": 151497.5563,
+        "start_utc": "2026-12-04T20:03:59Z"
+      },
+      {
+        "cluster_id": 91,
+        "cluster_span_s": 108,
+        "event_count": 6,
+        "first_block_weth": 0.2957,
+        "first_event_to_10weth_delay_s": 84,
+        "first_event_weth": 0.2957,
+        "retrospective_total_weth": 17.948,
+        "start_utc": "2026-12-05T10:32:47Z"
+      },
+      {
+        "cluster_id": 92,
+        "cluster_span_s": 23760,
+        "event_count": 954,
+        "first_block_weth": 0.8676,
+        "first_event_to_10weth_delay_s": 2220,
+        "first_event_weth": 0.8676,
+        "retrospective_total_weth": 111719.2001,
+        "start_utc": "2026-12-05T11:36:23Z"
+      }
+    ],
+    "clusters_with_first_block_below_10_weth": 13,
+    "clusters_with_first_event_below_10_weth": 15,
+    "clusters_with_nonzero_lookahead_delay": 13,
+    "delay_max_s": 7008,
+    "delay_median_s": 72,
+    "delay_min_s": 0,
+    "original_ge_10_weth_clusters": 22,
+    "original_total_clusters": 101,
+    "retrospective_lookahead_detected": true,
+    "verdict": "RETROSPECTIVE_LOOKAHEAD_CONFIRMED: Original E2 grouped events by 60m inter-event gap (spans up to 8.96h), summed all future events in each cluster, and anchored entry at the first event. 13/22 clusters had first-block WETH < 10 (up to 116.8m before reaching 10 WETH), contaminating the reported -44.18 bps 15m return with pre-threshold crash returns."
+  },
+  "gate_4_survival_checks": {
+    "min_independent_triggers_10": false
+  },
+  "holdout_evaluated": true,
+  "holdout_evaluation": {
+    "causal_trigger_count": 9,
+    "control_pool_size": 4706,
+    "execution_classification": "EXECUTION_PROXY_ONLY (Binance ETHUSDT Spot 1m OHLC; short-perp funding/margin/slippage not modeled)",
+    "intrabar_mae_limitation": "Computed from 1m bar highs over [entry, exit); intrabar tick spikes/fill timing not observed.",
+    "lag_horizon_grid": {
+      "lag_12s": {
+        "h_15m": {
+          "control_adjusted_net_22bps": -52.64,
+          "drop_top_2_gross_bps": -71.92,
+          "drop_top_2_net_22bps": -93.92,
+          "excess_ci95_bps": [
+            -112.19,
+            39.65
+          ],
+          "gross_ci95_bps": [
+            -125.91,
+            34.9
+          ],
+          "largest_loss_net_22bps": -368.1,
+          "mae_up_mean_bps": 80.72,
+          "mae_up_p95_bps": 400.1,
+          "mae_up_worst_bps": 400.1,
+          "matched_control_mean_gross_bps": -5.7,
+          "mean_gross_bps": -36.34,
+          "mean_net_10bps": -46.34,
+          "mean_net_22bps": -58.34,
+          "median_gross_bps": -5.08,
+          "median_net_22bps": -27.08,
+          "n_triggers": 9,
+          "net_22bps_ci95": [
+            -147.91,
+            12.9
+          ],
+          "net_excess_vs_control_bps": -30.64,
+          "p95_loss_net_22bps": -368.1,
+          "performance_by_calendar_week": {
+            "2026-W33": {
+              "mean_net_22bps": -18.5,
+              "n": 1,
+              "sum_net_22bps": -18.5
+            },
+            "2026-W34": {
+              "mean_net_22bps": -368.1,
+              "n": 1,
+              "sum_net_22bps": -368.1
+            },
+            "2026-W35": {
+              "mean_net_22bps": -95.19,
+              "n": 2,
+              "sum_net_22bps": -190.38
+            },
+            "2026-W36": {
+              "mean_net_22bps": -15.47,
+              "n": 1,
+              "sum_net_22bps": -15.47
+            },
+            "2026-W37": {
+              "mean_net_22bps": -27.08,
+              "n": 1,
+              "sum_net_22bps": -27.08
+            },
+            "2026-W41": {
+              "mean_net_22bps": 31.49,
+              "n": 3,
+              "sum_net_22bps": 94.46
+            }
+          },
+          "top_2_winners_sum_net_22bps": 132.4,
+          "total_sum_net_22bps": -525.07,
+          "win_rate_gross_pct": 44.4,
+          "win_rate_net_22bps_pct": 11.1
+        },
+        "h_5m": {
+          "control_adjusted_net_22bps": -39.29,
+          "drop_top_2_gross_bps": -32.85,
+          "drop_top_2_net_22bps": -54.85,
+          "excess_ci95_bps": [
+            -51.82,
+            17.33
+          ],
+          "gross_ci95_bps": [
+            -46.07,
+            12.75
+          ],
+          "largest_loss_net_22bps": -121.42,
+          "mae_up_mean_bps": 58.09,
+          "mae_up_p95_bps": 274.33,
+          "mae_up_worst_bps": 274.33,
+          "matched_control_mean_gross_bps": 0.74,
+          "mean_gross_bps": -16.55,
+          "mean_net_10bps": -26.55,
+          "mean_net_22bps": -38.55,
+          "median_gross_bps": -3.99,
+          "median_net_22bps": -25.99,
+          "n_triggers": 9,
+          "net_22bps_ci95": [
+            -68.07,
+            -9.25
+          ],
+          "net_excess_vs_control_bps": -17.29,
+          "p95_loss_net_22bps": -121.42,
+          "performance_by_calendar_week": {
+            "2026-W33": {
+              "mean_net_22bps": -19.08,
+              "n": 1,
+              "sum_net_22bps": -19.08
+            },
+            "2026-W34": {
+              "mean_net_22bps": -121.42,
+              "n": 1,
+              "sum_net_22bps": -121.42
+            },
+            "2026-W35": {
+              "mean_net_22bps": -79.9,
+              "n": 2,
+              "sum_net_22bps": -159.8
+            },
+            "2026-W36": {
+              "mean_net_22bps": -11.14,
+              "n": 1,
+              "sum_net_22bps": -11.14
+            },
+            "2026-W37": {
+              "mean_net_22bps": -32.33,
+              "n": 1,
+              "sum_net_22bps": -32.33
+            },
+            "2026-W41": {
+              "mean_net_22bps": -1.06,
+              "n": 3,
+              "sum_net_22bps": -3.18
+            }
+          },
+          "top_2_winners_sum_net_22bps": 36.97,
+          "total_sum_net_22bps": -346.95,
+          "win_rate_gross_pct": 33.3,
+          "win_rate_net_22bps_pct": 11.1
+        },
+        "h_60m": {
+          "control_adjusted_net_22bps": -68.12,
+          "drop_top_2_gross_bps": -117.69,
+          "drop_top_2_net_22bps": -139.69,
+          "excess_ci95_bps": [
+            -165.22,
+            50.29
+          ],
+          "gross_ci95_bps": [
+            -191.85,
+            29.31
+          ],
+          "largest_loss_net_22bps": -520.83,
+          "mae_up_mean_bps": 144.76,
+          "mae_up_p95_bps": 696.43,
+          "mae_up_worst_bps": 696.43,
+          "matched_control_mean_gross_bps": -21.64,
+          "mean_gross_bps": -67.76,
+          "mean_net_10bps": -77.76,
+          "mean_net_22bps": -89.76,
+          "median_gross_bps": -40.59,
+          "median_net_22bps": -62.59,
+          "n_triggers": 9,
+          "net_22bps_ci95": [
+            -213.85,
+            7.31
+          ],
+          "net_excess_vs_control_bps": -46.12,
+          "p95_loss_net_22bps": -520.83,
+          "performance_by_calendar_week": {
+            "2026-W33": {
+              "mean_net_22bps": -12.35,
+              "n": 1,
+              "sum_net_22bps": -12.35
+            },
+            "2026-W34": {
+              "mean_net_22bps": -520.83,
+              "n": 1,
+              "sum_net_22bps": -520.83
+            },
+            "2026-W35": {
+              "mean_net_22bps": -153.77,
+              "n": 2,
+              "sum_net_22bps": -307.55
+            },
+            "2026-W36": {
+              "mean_net_22bps": 19.59,
+              "n": 1,
+              "sum_net_22bps": 19.59
+            },
+            "2026-W37": {
+              "mean_net_22bps": -82.35,
+              "n": 1,
+              "sum_net_22bps": -82.35
+            },
+            "2026-W41": {
+              "mean_net_22bps": 31.88,
+              "n": 3,
+              "sum_net_22bps": 95.63
+            }
+          },
+          "top_2_winners_sum_net_22bps": 170.0,
+          "total_sum_net_22bps": -807.86,
+          "win_rate_gross_pct": 44.4,
+          "win_rate_net_22bps_pct": 33.3
+        }
+      },
+      "lag_36s": {
+        "h_15m": {
+          "control_adjusted_net_22bps": -48.59,
+          "drop_top_2_gross_bps": -68.57,
+          "drop_top_2_net_22bps": -90.57,
+          "excess_ci95_bps": [
+            -99.29,
+            39.68
+          ],
+          "gross_ci95_bps": [
+            -113.17,
+            36.75
+          ],
+          "largest_loss_net_22bps": -327.58,
+          "mae_up_mean_bps": 72.88,
+          "mae_up_p95_bps": 339.15,
+          "mae_up_worst_bps": 339.15,
+          "matched_control_mean_gross_bps": -6.57,
+          "mean_gross_bps": -33.16,
+          "mean_net_10bps": -43.16,
+          "mean_net_22bps": -55.16,
+          "median_gross_bps": 1.12,
+          "median_net_22bps": -20.88,
+          "n_triggers": 9,
+          "net_22bps_ci95": [
+            -135.17,
+            14.75
+          ],
+          "net_excess_vs_control_bps": -26.59,
+          "p95_loss_net_22bps": -327.58,
+          "performance_by_calendar_week": {
+            "2026-W33": {
+              "mean_net_22bps": -18.5,
+              "n": 1,
+              "sum_net_22bps": -18.5
+            },
+            "2026-W34": {
+              "mean_net_22bps": -327.58,
+              "n": 1,
+              "sum_net_22bps": -327.58
+            },
+            "2026-W35": {
+              "mean_net_22bps": -106.8,
+              "n": 2,
+              "sum_net_22bps": -213.6
+            },
+            "2026-W36": {
+              "mean_net_22bps": -10.3,
+              "n": 1,
+              "sum_net_22bps": -10.3
+            },
+            "2026-W37": {
+              "mean_net_22bps": -20.88,
+              "n": 1,
+              "sum_net_22bps": -20.88
+            },
+            "2026-W41": {
+              "mean_net_22bps": 31.49,
+              "n": 3,
+              "sum_net_22bps": 94.46
+            }
+          },
+          "top_2_winners_sum_net_22bps": 137.57,
+          "total_sum_net_22bps": -496.4,
+          "win_rate_gross_pct": 55.6,
+          "win_rate_net_22bps_pct": 11.1
+        },
+        "h_5m": {
+          "control_adjusted_net_22bps": -27.71,
+          "drop_top_2_gross_bps": -19.68,
+          "drop_top_2_net_22bps": -41.68,
+          "excess_ci95_bps": [
+            -28.98,
+            22.93
+          ],
+          "gross_ci95_bps": [
+            -26.56,
+            16.43
+          ],
+          "largest_loss_net_22bps": -79.97,
+          "mae_up_mean_bps": 31.71,
+          "mae_up_p95_bps": 77.99,
+          "mae_up_worst_bps": 77.99,
+          "matched_control_mean_gross_bps": -0.14,
+          "mean_gross_bps": -5.85,
+          "mean_net_10bps": -15.85,
+          "mean_net_22bps": -27.85,
+          "median_gross_bps": -3.99,
+          "median_net_22bps": -25.99,
+          "n_triggers": 9,
+          "net_22bps_ci95": [
+            -48.56,
+            -5.57
+          ],
+          "net_excess_vs_control_bps": -5.71,
+          "p95_loss_net_22bps": -79.97,
+          "performance_by_calendar_week": {
+            "2026-W33": {
+              "mean_net_22bps": -19.08,
+              "n": 1,
+              "sum_net_22bps": -19.08
+            },
+            "2026-W34": {
+              "mean_net_22bps": -56.56,
+              "n": 1,
+              "sum_net_22bps": -56.56
+            },
+            "2026-W35": {
+              "mean_net_22bps": -68.19,
+              "n": 2,
+              "sum_net_22bps": -136.38
+            },
+            "2026-W36": {
+              "mean_net_22bps": -6.97,
+              "n": 1,
+              "sum_net_22bps": -6.97
+            },
+            "2026-W37": {
+              "mean_net_22bps": -28.48,
+              "n": 1,
+              "sum_net_22bps": -28.48
+            },
+            "2026-W41": {
+              "mean_net_22bps": -1.06,
+              "n": 3,
+              "sum_net_22bps": -3.18
+            }
+          },
+          "top_2_winners_sum_net_22bps": 41.14,
+          "total_sum_net_22bps": -250.65,
+          "win_rate_gross_pct": 33.3,
+          "win_rate_net_22bps_pct": 11.1
+        },
+        "h_60m": {
+          "control_adjusted_net_22bps": -52.41,
+          "drop_top_2_gross_bps": -99.3,
+          "drop_top_2_net_22bps": -121.3,
+          "excess_ci95_bps": [
+            -126.96,
+            51.92
+          ],
+          "gross_ci95_bps": [
+            -152.2,
+            32.54
+          ],
+          "largest_loss_net_22bps": -406.17,
+          "mae_up_mean_bps": 129.72,
+          "mae_up_p95_bps": 570.98,
+          "mae_up_worst_bps": 570.98,
+          "matched_control_mean_gross_bps": -22.04,
+          "mean_gross_bps": -52.44,
+          "mean_net_10bps": -62.44,
+          "mean_net_22bps": -74.44,
+          "median_gross_bps": -40.59,
+          "median_net_22bps": -62.59,
+          "n_triggers": 9,
+          "net_22bps_ci95": [
+            -174.2,
+            10.54
+          ],
+          "net_excess_vs_control_bps": -30.41,
+          "p95_loss_net_22bps": -406.17,
+          "performance_by_calendar_week": {
+            "2026-W33": {
+              "mean_net_22bps": -12.35,
+              "n": 1,
+              "sum_net_22bps": -12.35
+            },
+            "2026-W34": {
+              "mean_net_22bps": -406.17,
+              "n": 1,
+              "sum_net_22bps": -406.17
+            },
+            "2026-W35": {
+              "mean_net_22bps": -150.31,
+              "n": 2,
+              "sum_net_22bps": -300.62
+            },
+            "2026-W36": {
+              "mean_net_22bps": 28.71,
+              "n": 1,
+              "sum_net_22bps": 28.71
+            },
+            "2026-W37": {
+              "mean_net_22bps": -75.2,
+              "n": 1,
+              "sum_net_22bps": -75.2
+            },
+            "2026-W41": {
+              "mean_net_22bps": 31.88,
+              "n": 3,
+              "sum_net_22bps": 95.63
+            }
+          },
+          "top_2_winners_sum_net_22bps": 179.12,
+          "total_sum_net_22bps": -670.0,
+          "win_rate_gross_pct": 44.4,
+          "win_rate_net_22bps_pct": 33.3
+        }
+      },
+      "lag_60s": {
+        "h_15m": {
+          "control_adjusted_net_22bps": -51.71,
+          "drop_top_2_gross_bps": -69.46,
+          "drop_top_2_net_22bps": -91.46,
+          "excess_ci95_bps": [
+            -100.21,
+            38.02
+          ],
+          "gross_ci95_bps": [
+            -114.54,
+            35.36
+          ],
+          "largest_loss_net_22bps": -327.58,
+          "mae_up_mean_bps": 73.55,
+          "mae_up_p95_bps": 339.15,
+          "mae_up_worst_bps": 339.15,
+          "matched_control_mean_gross_bps": -4.14,
+          "mean_gross_bps": -33.85,
+          "mean_net_10bps": -43.85,
+          "mean_net_22bps": -55.85,
+          "median_gross_bps": 1.12,
+          "median_net_22bps": -20.88,
+          "n_triggers": 9,
+          "net_22bps_ci95": [
+            -136.54,
+            13.36
+          ],
+          "net_excess_vs_control_bps": -29.71,
+          "p95_loss_net_22bps": -327.58,
+          "performance_by_calendar_week": {
+            "2026-W33": {
+              "mean_net_22bps": -18.5,
+              "n": 1,
+              "sum_net_22bps": -18.5
+            },
+            "2026-W34": {
+              "mean_net_22bps": -327.58,
+              "n": 1,
+              "sum_net_22bps": -327.58
+            },
+            "2026-W35": {
+              "mean_net_22bps": -106.8,
+              "n": 2,
+              "sum_net_22bps": -213.6
+            },
+            "2026-W36": {
+              "mean_net_22bps": -10.3,
+              "n": 1,
+              "sum_net_22bps": -10.3
+            },
+            "2026-W37": {
+              "mean_net_22bps": -20.88,
+              "n": 1,
+              "sum_net_22bps": -20.88
+            },
+            "2026-W41": {
+              "mean_net_22bps": 29.4,
+              "n": 3,
+              "sum_net_22bps": 88.21
+            }
+          },
+          "top_2_winners_sum_net_22bps": 137.57,
+          "total_sum_net_22bps": -502.65,
+          "win_rate_gross_pct": 55.6,
+          "win_rate_net_22bps_pct": 11.1
+        },
+        "h_5m": {
+          "control_adjusted_net_22bps": -28.59,
+          "drop_top_2_gross_bps": -21.52,
+          "drop_top_2_net_22bps": -43.52,
+          "excess_ci95_bps": [
+            -29.93,
+            22.12
+          ],
+          "gross_ci95_bps": [
+            -27.81,
+            15.28
+          ],
+          "largest_loss_net_22bps": -79.97,
+          "mae_up_mean_bps": 32.72,
+          "mae_up_p95_bps": 77.99,
+          "mae_up_worst_bps": 77.99,
+          "matched_control_mean_gross_bps": -0.69,
+          "mean_gross_bps": -7.28,
+          "mean_net_10bps": -17.28,
+          "mean_net_22bps": -29.28,
+          "median_gross_bps": -6.48,
+          "median_net_22bps": -28.48,
+          "n_triggers": 9,
+          "net_22bps_ci95": [
+            -49.81,
+            -6.72
+          ],
+          "net_excess_vs_control_bps": -6.59,
+          "p95_loss_net_22bps": -79.97,
+          "performance_by_calendar_week": {
+            "2026-W33": {
+              "mean_net_22bps": -19.08,
+              "n": 1,
+              "sum_net_22bps": -19.08
+            },
+            "2026-W34": {
+              "mean_net_22bps": -56.56,
+              "n": 1,
+              "sum_net_22bps": -56.56
+            },
+            "2026-W35": {
+              "mean_net_22bps": -68.19,
+              "n": 2,
+              "sum_net_22bps": -136.38
+            },
+            "2026-W36": {
+              "mean_net_22bps": -6.97,
+              "n": 1,
+              "sum_net_22bps": -6.97
+            },
+            "2026-W37": {
+              "mean_net_22bps": -28.48,
+              "n": 1,
+              "sum_net_22bps": -28.48
+            },
+            "2026-W41": {
+              "mean_net_22bps": -5.34,
+              "n": 3,
+              "sum_net_22bps": -16.02
+            }
+          },
+          "top_2_winners_sum_net_22bps": 41.14,
+          "total_sum_net_22bps": -263.49,
+          "win_rate_gross_pct": 33.3,
+          "win_rate_net_22bps_pct": 11.1
+        },
+        "h_60m": {
+          "control_adjusted_net_22bps": -54.98,
+          "drop_top_2_gross_bps": -99.66,
+          "drop_top_2_net_22bps": -121.66,
+          "excess_ci95_bps": [
+            -128.09,
+            49.66
+          ],
+          "gross_ci95_bps": [
+            -152.2,
+            32.42
+          ],
+          "largest_loss_net_22bps": -406.17,
+          "mae_up_mean_bps": 130.18,
+          "mae_up_p95_bps": 570.98,
+          "mae_up_worst_bps": 570.98,
+          "matched_control_mean_gross_bps": -19.74,
+          "mean_gross_bps": -52.72,
+          "mean_net_10bps": -62.72,
+          "mean_net_22bps": -74.72,
+          "median_gross_bps": -43.08,
+          "median_net_22bps": -65.08,
+          "n_triggers": 9,
+          "net_22bps_ci95": [
+            -174.2,
+            10.42
+          ],
+          "net_excess_vs_control_bps": -32.98,
+          "p95_loss_net_22bps": -406.17,
+          "performance_by_calendar_week": {
+            "2026-W33": {
+              "mean_net_22bps": -12.35,
+              "n": 1,
+              "sum_net_22bps": -12.35
+            },
+            "2026-W34": {
+              "mean_net_22bps": -406.17,
+              "n": 1,
+              "sum_net_22bps": -406.17
+            },
+            "2026-W35": {
+              "mean_net_22bps": -150.31,
+              "n": 2,
+              "sum_net_22bps": -300.62
+            },
+            "2026-W36": {
+              "mean_net_22bps": 28.71,
+              "n": 1,
+              "sum_net_22bps": 28.71
+            },
+            "2026-W37": {
+              "mean_net_22bps": -75.2,
+              "n": 1,
+              "sum_net_22bps": -75.2
+            },
+            "2026-W41": {
+              "mean_net_22bps": 31.05,
+              "n": 3,
+              "sum_net_22bps": 93.14
+            }
+          },
+          "top_2_winners_sum_net_22bps": 179.12,
+          "total_sum_net_22bps": -672.49,
+          "win_rate_gross_pct": 44.4,
+          "win_rate_net_22bps_pct": 33.3
+        }
+      }
+    },
+    "latency_provenance": "PIT_RECONSTRUCTED_LATENCY_SCENARIO",
+    "primary_config": {
+      "cooldown_s": 3600,
+      "friction_bps": 22.0,
+      "horizon_min": 15,
+      "lag_s": 60,
+      "rolling_window_s": 3600,
+      "threshold_weth": 10.0
+    },
+    "primary_result": {
+      "control_adjusted_net_22bps": -51.71,
+      "drop_top_2_gross_bps": -69.46,
+      "drop_top_2_net_22bps": -91.46,
+      "excess_ci95_bps": [
+        -100.21,
+        38.02
+      ],
+      "gross_ci95_bps": [
+        -114.54,
+        35.36
+      ],
+      "largest_loss_net_22bps": -327.58,
+      "mae_up_mean_bps": 73.55,
+      "mae_up_p95_bps": 339.15,
+      "mae_up_worst_bps": 339.15,
+      "matched_control_mean_gross_bps": -4.14,
+      "mean_gross_bps": -33.85,
+      "mean_net_10bps": -43.85,
+      "mean_net_22bps": -55.85,
+      "median_gross_bps": 1.12,
+      "median_net_22bps": -20.88,
+      "n_triggers": 9,
+      "net_22bps_ci95": [
+        -136.54,
+        13.36
+      ],
+      "net_excess_vs_control_bps": -29.71,
+      "p95_loss_net_22bps": -327.58,
+      "performance_by_calendar_week": {
+        "2026-W33": {
+          "mean_net_22bps": -18.5,
+          "n": 1,
+          "sum_net_22bps": -18.5
+        },
+        "2026-W34": {
+          "mean_net_22bps": -327.58,
+          "n": 1,
+          "sum_net_22bps": -327.58
+        },
+        "2026-W35": {
+          "mean_net_22bps": -106.8,
+          "n": 2,
+          "sum_net_22bps": -213.6
+        },
+        "2026-W36": {
+          "mean_net_22bps": -10.3,
+          "n": 1,
+          "sum_net_22bps": -10.3
+        },
+        "2026-W37": {
+          "mean_net_22bps": -20.88,
+          "n": 1,
+          "sum_net_22bps": -20.88
+        },
+        "2026-W41": {
+          "mean_net_22bps": 29.4,
+          "n": 3,
+          "sum_net_22bps": 88.21
+        }
+      },
+      "top_2_winners_sum_net_22bps": 137.57,
+      "total_sum_net_22bps": -502.65,
+      "win_rate_gross_pct": 55.6,
+      "win_rate_net_22bps_pct": 11.1
+    },
+    "primary_trades": [
+      {
+        "adverse_excursion_up_bps": 1.27,
+        "block_number": 25757510,
+        "block_utc": "2026-08-15T02:38:59Z",
+        "calendar_week": "2026-W33",
+        "crossing_log_index": 16,
+        "crossing_tx_hash": "0xb2ad7152bc3ad92941f034fd505bd66f332bb2d757df6ce4841279b9f767eff2",
+        "current_rolling_weth": 30.290542,
+        "entry_utc": "2026-08-15T02:40:00Z",
+        "excess_vs_control_bps": 3.91,
+        "matched_control_short_gross_bps": -0.41,
+        "previous_rolling_weth": 0.005257,
+        "short_gross_bps": 3.5,
+        "short_net_10bps": -6.5,
+        "short_net_22bps": -18.5,
+        "trigger_id": 1
+      },
+      {
+        "adverse_excursion_up_bps": 339.15,
+        "block_number": 25791655,
+        "block_utc": "2026-08-19T20:50:47Z",
+        "calendar_week": "2026-W34",
+        "crossing_log_index": 728,
+        "crossing_tx_hash": "0x01ae6468f249cf940e6993cf48eee3bc2c9e0d2bb1710bbe27afcac54d931f91",
+        "current_rolling_weth": 25.353989,
+        "entry_utc": "2026-08-19T20:52:00Z",
+        "excess_vs_control_bps": -269.07,
+        "matched_control_short_gross_bps": -36.52,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": -305.58,
+        "short_net_10bps": -315.58,
+        "short_net_22bps": -327.58,
+        "trigger_id": 2
+      },
+      {
+        "adverse_excursion_up_bps": 81.08,
+        "block_number": 25832630,
+        "block_utc": "2026-08-25T13:51:47Z",
+        "calendar_week": "2026-W35",
+        "crossing_log_index": 19,
+        "crossing_tx_hash": "0x93142387bc9e33b3e5f52c0de783349d0df5d4de51d77cae4892b32fde657dcb",
+        "current_rolling_weth": 13.237095,
+        "entry_utc": "2026-08-25T13:53:00Z",
+        "excess_vs_control_bps": -90.1,
+        "matched_control_short_gross_bps": 10.12,
+        "previous_rolling_weth": 8.186852,
+        "short_gross_bps": -79.98,
+        "short_net_10bps": -89.98,
+        "short_net_22bps": -101.98,
+        "trigger_id": 3
+      },
+      {
+        "adverse_excursion_up_bps": 93.54,
+        "block_number": 25871474,
+        "block_utc": "2026-08-30T23:47:47Z",
+        "calendar_week": "2026-W35",
+        "crossing_log_index": 18,
+        "crossing_tx_hash": "0xaf0e33a68a8198b04db578b50a1e8f699f03db8dddd8af4cbf8d939949f8f84d",
+        "current_rolling_weth": 337.091877,
+        "entry_utc": "2026-08-30T23:49:00Z",
+        "excess_vs_control_bps": -86.81,
+        "matched_control_short_gross_bps": -2.81,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": -89.62,
+        "short_net_10bps": -99.62,
+        "short_net_22bps": -111.62,
+        "trigger_id": 4
+      },
+      {
+        "adverse_excursion_up_bps": 4.29,
+        "block_number": 25888740,
+        "block_utc": "2026-09-02T09:33:47Z",
+        "calendar_week": "2026-W36",
+        "crossing_log_index": 72,
+        "crossing_tx_hash": "0x8f0ab391fcf8c1454f9665460a5d675a0821b4a53e01301c17bc239ac2fcad65",
+        "current_rolling_weth": 66.934322,
+        "entry_utc": "2026-09-02T09:35:00Z",
+        "excess_vs_control_bps": 4.04,
+        "matched_control_short_gross_bps": 7.66,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": 11.7,
+        "short_net_10bps": 1.7,
+        "short_net_22bps": -10.3,
+        "trigger_id": 5
+      },
+      {
+        "adverse_excursion_up_bps": 9.12,
+        "block_number": 25938048,
+        "block_utc": "2026-09-09T06:33:35Z",
+        "calendar_week": "2026-W37",
+        "crossing_log_index": 21,
+        "crossing_tx_hash": "0x6313fb267755f3cfa48214bf74309505984306129ee09a558efe4801006dcbba",
+        "current_rolling_weth": 10.78017,
+        "entry_utc": "2026-09-09T06:35:00Z",
+        "excess_vs_control_bps": -1.77,
+        "matched_control_short_gross_bps": 2.89,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": 1.12,
+        "short_net_10bps": -8.88,
+        "short_net_22bps": -20.88,
+        "trigger_id": 6
+      },
+      {
+        "adverse_excursion_up_bps": 23.09,
+        "block_number": 26142067,
+        "block_utc": "2026-10-07T17:41:23Z",
+        "calendar_week": "2026-W41",
+        "crossing_log_index": 15,
+        "crossing_tx_hash": "0x08db2e5d5f4e627f9fb4d12a780aac26aed725fab36b70fb9647119872d74625",
+        "current_rolling_weth": 30.439316,
+        "entry_utc": "2026-10-07T17:43:00Z",
+        "excess_vs_control_bps": -3.22,
+        "matched_control_short_gross_bps": -17.67,
+        "previous_rolling_weth": 0.0,
+        "short_gross_bps": -20.89,
+        "short_net_10bps": -30.89,
+        "short_net_22bps": -42.89,
+        "trigger_id": 7
+      },
+      {
+        "adverse_excursion_up_bps": 73.21,
+        "block_number": 26148537,
+        "block_utc": "2026-10-08T15:19:59Z",
+        "calendar_week": "2026-W41",
+        "crossing_log_index": 21,
+        "crossing_tx_hash": "0x58d129b26c49373009e55fb3884f94bf82518d688a782804f348d05bc827e779",
+        "current_rolling_weth": 80.377136,
+        "entry_utc": "2026-10-08T15:21:00Z",
+        "excess_vs_control_bps": 173.77,
+        "matched_control_short_gross_bps": -3.89,
+        "previous_rolling_weth": 5.194594,
+        "short_gross_bps": 169.87,
+        "short_net_10bps": 159.87,
+        "short_net_22bps": 147.87,
+        "trigger_id": 8
+      },
+      {
+        "adverse_excursion_up_bps": 37.18,
+        "block_number": 26148893,
+        "block_utc": "2026-10-08T16:31:59Z",
+        "calendar_week": "2026-W41",
+        "crossing_log_index": 41,
+        "crossing_tx_hash": "0x9f21676eac8abb0df02c218fd570c982fdcb6ad9383eccdb7fb9c55cdaa26a58",
+        "current_rolling_weth": 10.735622,
+        "entry_utc": "2026-10-08T16:33:00Z",
+        "excess_vs_control_bps": 1.82,
+        "matched_control_short_gross_bps": 3.41,
+        "previous_rolling_weth": 9.941269,
+        "short_gross_bps": 5.23,
+        "short_net_10bps": -4.77,
+        "short_net_22bps": -16.77,
+        "trigger_id": 9
+      }
+    ],
+    "window_label": "HOLDOUT_2026_08_13_TO_2026_10_12",
+    "window_utc": [
+      "2026-08-13T00:00:00Z",
+      "2026-10-12T00:00:00Z"
+    ]
+  },
+  "holdout_price_data": {
+    "checksum_verified_archives": 3,
+    "provenance": "HISTORICAL_NON_NATIVE_PIT_ARCHIVE",
+    "source": "data.binance.vision (official Spot 1m monthly ZIP+CHECKSUM 2026-08/09/10)",
+    "total_bars_loaded": 132480,
+    "window_plus_buffers_expected_bars": 86580,
+    "window_plus_buffers_missing_bars": 0,
+    "window_plus_buffers_present_bars": 86580
+  },
+  "holdout_rpc_fetch": {
+    "chain_id": 1,
+    "contiguous_window": "COMPLETE",
+    "end_block": 26172657,
+    "end_block_ts": 1791763199,
+    "end_excl_block": 26172658,
+    "end_excl_ts": 1791763211,
+    "fetched_at_utc": "2026-12-11T17:03:55.772140Z",
+    "finalized_block": 26608269,
+    "missing_ranges": [],
+    "pool_address": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+    "raw_jsonl_sha256": "168f14444c9829d2666d36a52ea17574ed73a5523f62d81ddc987d831c556669",
+    "rpc_budget_max": 120,
+    "rpc_elapsed_s": 16.93,
+    "rpc_errors_count": 0,
+    "rpc_errors_sample": [],
+    "rpc_requests_used": 55,
+    "start_block": 25742068,
+    "start_block_ts": 1786575611,
+    "topic0": "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+    "total_liquidation_events": 404,
+    "warmup_start_ts": 1786575600,
+    "window_end_ts": 1791763200,
+    "window_end_utc": "2026-10-12T00:00:00Z",
+    "window_start_ts": 1786579200,
+    "window_start_utc": "2026-08-13T00:00:00Z"
+  },
+  "holdout_verdict": "INCONCLUSIVE_LOW_SAMPLE",
+  "locked_risk_budget": {
+    "max_mae_up_p95_bps": 150.0,
+    "min_largest_loss_net_22bps": -200.0,
+    "note": "Proxy 1x Spot OHLC budget only; live Short Perp funding/margin/liquidation remains unverified."
+  },
+  "schema_version": "e2c-causal-continuation-v1"
+}
