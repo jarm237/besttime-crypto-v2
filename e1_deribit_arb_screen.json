@@ -1,0 +1,213 @@
+{
+  "e1a_contract_validation": {
+    "contract_type": "BTC_INVERSE_COIN_MARGINED (1 BTC multiplier, BTC quote/settlement, USD strike)",
+    "fee_model": {
+      "future_bid_ask_spread_excluded_optimistic": true,
+      "future_taker_btc": 0.0005,
+      "option_delivery_fee_excluded_optimistic": true,
+      "option_fee_cap_frac": 0.125,
+      "option_taker_btc": 0.0003
+    },
+    "listed_dated_future_expiries": [
+      "10DEC26",
+      "11DEC26",
+      "12DEC26",
+      "13DEC26",
+      "14DEC26",
+      "15DEC26",
+      "18DEC26",
+      "1JAN27",
+      "24SEP27",
+      "25DEC26",
+      "25JUN27",
+      "26FEB27",
+      "26MAR27",
+      "29JAN27",
+      "8DEC26",
+      "9DEC26"
+    ],
+    "qa_totals": {
+      "crossed_quote_rejected": 0,
+      "malformed_id_rejected": 0,
+      "missing_both_sides": 161,
+      "non_btc_inverse_rejected": 0,
+      "raw_items": 297320,
+      "valid_quotes": 297159
+    },
+    "synthetic_only_expiries_excluded_from_pcp_box": [
+      "12DEC26",
+      "13DEC26",
+      "14DEC26",
+      "15DEC26",
+      "1JAN27"
+    ]
+  },
+  "e1b_math_identities": {
+    "max_box_identity_error_btc": 2.7755575615628914e-17,
+    "max_pcp_identity_error_btc": 3.3306690738754696e-16,
+    "min_butterfly_call_payoff_btc": 0.0,
+    "min_butterfly_put_payoff_btc": 0.0,
+    "min_vertical_call_payoff_btc": 0.0,
+    "min_vertical_put_payoff_btc": 0.0,
+    "spot_scenarios_tested": 8,
+    "status": "PASS"
+  },
+  "e1d_optimistic_upper_bound_screen": {
+    "all_sampled_quotes_failed_optimistic_screen": true,
+    "any_positive_upper_bound": false,
+    "assumptions": [
+      "infinite_top_of_book_depth",
+      "zero_leg_execution_skew",
+      "zero_additional_slippage",
+      "standard_tier_taker_fees",
+      "inverse_pcp_and_box_use_underlying_price_mark_with_zero_future_half_spread"
+    ],
+    "classifications": {
+      "butterfly_call": "FAIL_SAMPLED_QUOTES",
+      "butterfly_put": "FAIL_SAMPLED_QUOTES",
+      "inverse_box": "FAIL_SAMPLED_QUOTES",
+      "inverse_pcp": "FAIL_SAMPLED_QUOTES",
+      "vertical_call": "FAIL_SAMPLED_QUOTES",
+      "vertical_put": "FAIL_SAMPLED_QUOTES"
+    },
+    "results": {
+      "butterfly_call": {
+        "best": {
+          "alpha": 0.5,
+          "ask1": 0.0001,
+          "ask3": 0.0001,
+          "bid2": 0.0001,
+          "expiry": "11DEC26",
+          "fees_btc": 2.5e-05,
+          "gross_profit_btc": 0.0,
+          "k1": 63000.0,
+          "k2": 65000.0,
+          "k3": 67000.0,
+          "net_profit_btc": -2.5e-05,
+          "snapshot": "2026-12-09T14:46:42.319Z"
+        },
+        "gross_viol": 0,
+        "max_net_btc": -2.5e-05,
+        "net_viol": 0,
+        "snapshots_with_net_viol": 0,
+        "tested": 1129029
+      },
+      "butterfly_put": {
+        "best": {
+          "alpha": 0.4,
+          "ask1": 0.0001,
+          "ask3": 0.0002,
+          "bid2": 0.0001,
+          "expiry": "10DEC26",
+          "fees_btc": 3.25e-05,
+          "gross_profit_btc": -6e-05,
+          "k1": 38000.0,
+          "k2": 41000.0,
+          "k3": 43000.0,
+          "net_profit_btc": -9.25e-05,
+          "snapshot": "2026-12-09T20:46:42.215Z"
+        },
+        "gross_viol": 0,
+        "max_net_btc": -9.25e-05,
+        "net_viol": 0,
+        "snapshots_with_net_viol": 0,
+        "tested": 1208589
+      },
+      "inverse_box": {
+        "best": {
+          "dir": "LONG_BOX_LONG_FUT",
+          "expiry": "11DEC26",
+          "f_mark": 46856.46,
+          "fees_btc": 0.00083034,
+          "gross_profit_btc": -0.00112911,
+          "k1": 46500.0,
+          "k2": 47000.0,
+          "net_profit_btc": -0.00195945,
+          "snapshot": "2026-12-11T06:46:45.310Z"
+        },
+        "gross_viol": 0,
+        "max_net_btc": -0.00195945,
+        "net_viol": 0,
+        "snapshots_with_net_viol": 0,
+        "tested": 1233914
+      },
+      "inverse_pcp": {
+        "best": {
+          "dir": "LONG_SYNTH_SHORT_FUT",
+          "expiry": "26FEB27",
+          "f_mark": 47775.63,
+          "fees_btc": 0.00033343,
+          "gross_profit_btc": -0.00026235,
+          "k": 2000.0,
+          "net_profit_btc": -0.00059578,
+          "snapshot": "2026-12-08T11:01:42.290Z"
+        },
+        "gross_viol": 12,
+        "max_net_btc": -0.00059578,
+        "net_viol": 0,
+        "snapshots_with_net_viol": 0,
+        "tested": 265170
+      },
+      "vertical_call": {
+        "best": {
+          "ask1": 0.0001,
+          "bid2": 0.0001,
+          "expiry": "11DEC26",
+          "fees_btc": 2.5e-05,
+          "gross_profit_btc": 0.0,
+          "k1": 63000.0,
+          "k2": 65000.0,
+          "net_profit_btc": -2.5e-05,
+          "snapshot": "2026-12-09T14:46:42.319Z"
+        },
+        "gross_viol": 0,
+        "max_net_btc": -2.5e-05,
+        "net_viol": 0,
+        "snapshots_with_net_viol": 0,
+        "tested": 3524186
+      },
+      "vertical_put": {
+        "best": {
+          "ask2": 0.0002,
+          "bid1": 0.0001,
+          "expiry": "9DEC26",
+          "fees_btc": 3.75e-05,
+          "gross_profit_btc": -0.0001,
+          "k1": 39000.0,
+          "k2": 40000.0,
+          "net_profit_btc": -0.0001375,
+          "snapshot": "2026-12-08T08:01:41.790Z"
+        },
+        "gross_viol": 0,
+        "max_net_btc": -0.0001375,
+        "net_viol": 0,
+        "snapshots_with_net_viol": 0,
+        "tested": 4032632
+      }
+    }
+  },
+  "evidence_root": "D:\\pit_forward_evidence\\btc_native_pit_v1",
+  "schema_version": "e1-deribit-arb-screen-v1",
+  "snapshots_scanned": 275,
+  "timestamp_sync_audit": {
+    "cross_venue_nearest_binance_um_premium_skew_s": {
+      "max": 3365.12,
+      "median": 65.63,
+      "min": 59.62
+    },
+    "deribit_rest_rtt_ms": {
+      "median": 671,
+      "p95": 5784
+    },
+    "reason": "Single-RPC book_summary has ~11ms creation spread but lacks bid_amount/ask_amount depth and dated-future bid/ask; cross-venue Binance um_premium is staggered ~65s (unusable for cross-venue arb).",
+    "verdict": "INSUFFICIENT",
+    "within_deribit_snapshot_creation_spread_ms": {
+      "max": 108,
+      "median": 14
+    }
+  },
+  "window_utc": [
+    "2026-12-08T05:46:41.132Z",
+    "2026-12-11T15:46:42.012Z"
+  ]
+}
