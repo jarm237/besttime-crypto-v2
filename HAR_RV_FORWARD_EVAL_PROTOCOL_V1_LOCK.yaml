@@ -1,0 +1,31 @@
+protocol_version: HAR_RV_FORWARD_EVAL_V1
+protocol_status: LOCKED
+canonical_commit_sha: 38c1bb1658a6cf19b25c1dc53102a7d8cb2fb95a
+protocol_file: HAR_RV_FORWARD_EVAL_PROTOCOL_V1.md
+protocol_file_sha256: 1d26fb26b5b3abf38ea43b1e20c1536f8875e07b4616a13d0850172ab76207f1
+remote_branch: origin/main
+remote_verified: true
+locked_at_utc: "2026-12-12T04:42:28Z"
+evaluation_start_utc: "2026-12-13T00:02:00Z"
+evaluation_last_scheduled_forecast_utc: "2027-06-10T00:02:00Z"
+evaluation_end_utc: "2027-06-11T00:02:00Z"
+earliest_unblinded_final_eval_utc: "2027-06-13T00:30:00Z"
+day_45_operational_check_date_utc: "2027-01-26"
+scheduled_forecast_count: 180
+min_required_paired_valid_count: 171
+first_eligible_forecast_id: null
+previous_outcome_peek_disclosed: true
+pre_lock_excluded_forecast_ids:
+  - fc21f496-a045-43e7-ae77-9ff808432284
+  - 9ee274cf-3082-4efd-b17f-7759ed197ff5
+  - 93d83a61-3986-44d2-88dd-46d6001e8ace
+frozen_models:
+  1d:
+    model_version: B2_Pure_HAR_RV_v1.0
+    artifact_sha256: 342b3568d9286064c7c0eafaabbf7f6111db5d2c64a783a79657e6feab55d4ea
+    model_fingerprint: 6233a7b58ae16a3128b3b59b0cd730d11e61049456bc7d6c9c9c81e2d4d25cc6
+  3d:
+    model_version: B2_Pure_HAR_RV_v1.0
+    artifact_sha256: 047b7e5b87e7284850984c7059491d36a3556b5ee7b6f90174f8a4f4e0a160b7
+    model_fingerprint: ff16bac590c427f9c58ade7f9643cb10955eb6199217987cf534e39603aff84a
+live_trading: DISABLED
