@@ -260,7 +260,7 @@ def test_market_brief_all_statuses_and_strict_readonly(tmp_path: Path) -> None:
     har_before = (har_db.stat().st_mtime_ns, har_db.stat().st_size)
     assert not (pit_root / "configs").exists()
 
-    brief = build_market_brief(evidence_root=pit_root, forecast_root=har_root, now_ms=now_ms)
+    brief = build_market_brief(evidence_root=pit_root, forecast_root=har_root, now_ms=now_ms, blinded=False)
 
     # Strictly read-only: DBs untouched and `configs/` NOT created
     assert (pit_db.stat().st_mtime_ns, pit_db.stat().st_size) == pit_before
@@ -304,7 +304,7 @@ def test_market_brief_all_statuses_and_strict_readonly(tmp_path: Path) -> None:
 def test_har_rv_no_skill_from_single_outcome_and_paired_at_two(tmp_path: Path) -> None:
     now_ms = 1_796_986_800_000  # 2026-12-11T11:00:00Z
     har1 = _seed_forecast_root(tmp_path / "har1", mature_outcomes_1d=1)
-    b1 = build_market_brief(forecast_root=har1, now_ms=now_ms)
+    b1 = build_market_brief(forecast_root=har1, now_ms=now_ms, blinded=False)
     o1 = b1["har_rv_forward"]["outcomes"]["1d"]
     assert o1["mature_valid_count"] == 1
     assert o1["latest_mature_outcome"]["realized_rv"] == 0.0022
@@ -313,7 +313,7 @@ def test_har_rv_no_skill_from_single_outcome_and_paired_at_two(tmp_path: Path) -
     assert o1["baseline_comparison"]["mean_qlike_diff_vs_last_rv"] is None
 
     har2 = _seed_forecast_root(tmp_path / "har2", mature_outcomes_1d=2)
-    b2 = build_market_brief(forecast_root=har2, now_ms=now_ms)
+    b2 = build_market_brief(forecast_root=har2, now_ms=now_ms, blinded=False)
     o2 = b2["har_rv_forward"]["outcomes"]["1d"]
     assert o2["mature_valid_count"] == 2
     assert o2["mean_qlike"] is not None
@@ -321,12 +321,38 @@ def test_har_rv_no_skill_from_single_outcome_and_paired_at_two(tmp_path: Path) -
     assert o2["baseline_comparison"]["mean_qlike_diff_vs_last_rv"] is not None
 
 
+def test_market_brief_default_blinded_anti_peeking(tmp_path: Path, capsys) -> None:
+    now_ms = 1_796_986_800_000
+    har2 = _seed_forecast_root(tmp_path / "har_blind", mature_outcomes_1d=2)
+    b = build_market_brief(forecast_root=har2, now_ms=now_ms)
+    assert b["governance"]["outcome_monitoring_mode"] == "BLINDED_OPERATIONAL_ONLY"
+    o1 = b["har_rv_forward"]["outcomes"]["1d"]
+    assert o1["mature_valid_count"] == 2
+    assert o1["invalid_or_non_finite_outcome_count"] == 0
+    assert o1["latest_mature_outcome"] is None
+    assert o1["mean_qlike"] is None
+    assert o1["mean_mse"] is None
+    assert o1["mean_mae"] is None
+    assert o1["baseline_comparison"]["status"] == "BLINDED_UNDER_HAR_RV_FORWARD_EVAL_V1"
+    assert "0.0022" not in json.dumps(o1)
+    assert "0.0024" not in json.dumps(o1)
+
+    text = render_market_brief_text(b)
+    assert "BLINDED_UNDER_HAR_RV_FORWARD_EVAL_V1" in text
+    assert "dQLIKE" not in text
+    assert "latest_realized_rv" not in text
+
+    assert main(["--forecast-root", str(har2), "--format", "json"]) == 0
+    cli_out = json.loads(capsys.readouterr().out)
+    assert cli_out["har_rv_forward"]["monitoring_mode"] == "BLINDED_OPERATIONAL_ONLY"
+
+
 def test_market_brief_cli_text_and_json(tmp_path: Path, capsys) -> None:
     pit_root, _ = _seed_pit_root_all_states(tmp_path / "pit")
     har_root = _seed_forecast_root(tmp_path / "har", mature_outcomes_1d=1)
-    assert main(["--evidence-root", str(pit_root), "--forecast-root", str(har_root), "--format", "json"]) == 0
+    assert main(["--evidence-root", str(pit_root), "--forecast-root", str(har_root), "--format", "json", "--unblind-post-eval"]) == 0
     payload = json.loads(capsys.readouterr().out)
-    assert payload["schema_version"] == "besttime-market-brief-v1.1"
+    assert payload["schema_version"] == "besttime-market-brief-v1.2"
     assert "dvol_minus_har1d_vol_pts" not in json.dumps(payload)
 
     text = render_market_brief_text(payload)

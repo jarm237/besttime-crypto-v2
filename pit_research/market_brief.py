@@ -842,6 +842,7 @@ def inspect_forward_har_readonly(
     model_1d: str = "har_rv_1d_frozen_v1.json",
     model_3d: str = "har_rv_3d_frozen_v1.json",
     now_ms: int | None = None,
+    blinded: bool = True,
 ) -> dict[str, Any]:
     root = Path(forecast_root).resolve()
     now = utc_ms() if now_ms is None else now_ms
@@ -971,6 +972,41 @@ def inspect_forward_har_readonly(
             ready = [r for r in o_rows if r["coverage_status"] == FEATURE_READY]
             gaps = [r for r in o_rows if r["coverage_status"] != FEATURE_READY]
             n_ok = len(ready)
+            invalid_val_count = sum(
+                1 for r in ready
+                if (
+                    r["realized_rv"] is None
+                    or not math.isfinite(float(r["realized_rv"]))
+                    or float(r["realized_rv"]) < 0.0
+                    or r["qlike"] is None
+                    or not math.isfinite(float(r["qlike"]))
+                )
+            )
+
+            if blinded:
+                outcomes[h_key] = {
+                    "monitoring_mode": "BLINDED_OPERATIONAL_ONLY",
+                    "mature_valid_count": n_ok,
+                    "coverage_gap_count": len(gaps),
+                    "invalid_or_non_finite_outcome_count": invalid_val_count,
+                    "pending_not_yet_mature_count": pending_not_mature,
+                    "mature_eligible_awaiting_eval_count": mature_awaiting_eval,
+                    "next_maturity_target_end_utc": stamp(next_end_ms) if next_end_ms is not None else None,
+                    "next_maturation_eligible_utc": stamp(next_elig_ms) if next_elig_ms is not None else None,
+                    "hours_until_next_maturity": (
+                        round(max(0.0, (next_elig_ms - now) / 3_600_000.0), 2) if next_elig_ms is not None else None
+                    ),
+                    "latest_mature_outcome_observed_at": ready[-1]["outcome_observed_at"] if ready else None,
+                    "latest_mature_outcome": None,
+                    "mean_qlike": None,
+                    "mean_mse": None,
+                    "mean_mae": None,
+                    "baseline_comparison": {
+                        "status": "BLINDED_UNDER_HAR_RV_FORWARD_EVAL_V1",
+                        "peeking_prohibited_until_utc": "2027-06-13T00:30:00Z",
+                    },
+                }
+                continue
 
             latest_mature = None
             if ready:
@@ -1085,6 +1121,7 @@ def inspect_forward_har_readonly(
         return {
             "forecast_root": str(root),
             "ledger_db_path": str(db_path),
+            "monitoring_mode": "BLINDED_OPERATIONAL_ONLY" if blinded else "UNBLINDED_POST_EVAL",
             "sqlite_quick_check": quick_check,
             "schedule_meta_present": (root / SCHEDULE_META_FILENAME).is_file(),
             "schedule_active_from_date_utc": active_from,
@@ -1116,17 +1153,20 @@ def build_market_brief(
     evidence_root: Path | str | None = None,
     forecast_root: Path | str | None = None,
     now_ms: int | None = None,
+    blinded: bool = True,
 ) -> dict[str, Any]:
     now = utc_ms() if now_ms is None else now_ms
     pit = inspect_native_pit_readonly(evidence_root, now_ms=now) if evidence_root is not None else None
-    har = inspect_forward_har_readonly(forecast_root, now_ms=now) if forecast_root is not None else None
+    har = inspect_forward_har_readonly(forecast_root, now_ms=now, blinded=blinded) if forecast_root is not None else None
 
     return {
-        "schema_version": "besttime-market-brief-v1.1",
+        "schema_version": "besttime-market-brief-v1.2",
         "generated_at_utc": stamp(now),
         "mode": "READ_ONLY_MONITORING",
         "governance": {
             "alpha_status": "NO_NEW_ALPHA_CANDIDATE",
+            "eval_protocol": "HAR_RV_FORWARD_EVAL_V1",
+            "outcome_monitoring_mode": "BLINDED_OPERATIONAL_ONLY" if blinded else "UNBLINDED_POST_EVAL",
             "live_trading": "DISABLED",
             "trading_signal": "NONE",
             "db_access_mode": "SQLITE_URI_MODE_RO",
@@ -1244,15 +1284,24 @@ def render_market_brief_text(brief: dict[str, Any]) -> str:
         for h_key in ("1d", "3d"):
             o = har["outcomes"][h_key]
             bc = o["baseline_comparison"]
-            lm = o["latest_mature_outcome"]
-            real_txt = f"latest_realized_rv={lm['realized_rv']}" if lm else "latest_realized_rv=PENDING"
-            lines.append(
-                f"  Outcomes {h_key.upper()}: mature_valid={o['mature_valid_count']} gaps={o['coverage_gap_count']} "
-                f"pending={o['pending_not_yet_mature_count']} awaiting_eval={o['mature_eligible_awaiting_eval_count']} "
-                f"(next_eligible={o['next_maturation_eligible_utc']}, in {o['hours_until_next_maturity']}h) | "
-                f"{real_txt} | vs_B0_Last_RV: {bc['status']}"
-                + (f" (dQLIKE={bc['mean_qlike_diff_vs_last_rv']})" if bc.get("mean_qlike_diff_vs_last_rv") is not None else "")
-            )
+            if har.get("monitoring_mode") == "BLINDED_OPERATIONAL_ONLY":
+                lines.append(
+                    f"  Outcomes {h_key.upper()} [BLINDED]: mature_valid={o['mature_valid_count']} gaps={o['coverage_gap_count']} "
+                    f"invalid={o['invalid_or_non_finite_outcome_count']} pending={o['pending_not_yet_mature_count']} "
+                    f"awaiting_eval={o['mature_eligible_awaiting_eval_count']} "
+                    f"(next_eligible={o['next_maturation_eligible_utc']}, in {o['hours_until_next_maturity']}h) | "
+                    f"status={bc['status']}"
+                )
+            else:
+                lm = o["latest_mature_outcome"]
+                real_txt = f"latest_realized_rv={lm['realized_rv']}" if lm else "latest_realized_rv=PENDING"
+                lines.append(
+                    f"  Outcomes {h_key.upper()}: mature_valid={o['mature_valid_count']} gaps={o['coverage_gap_count']} "
+                    f"pending={o['pending_not_yet_mature_count']} awaiting_eval={o['mature_eligible_awaiting_eval_count']} "
+                    f"(next_eligible={o['next_maturation_eligible_utc']}, in {o['hours_until_next_maturity']}h) | "
+                    f"{real_txt} | vs_B0_Last_RV: {bc['status']}"
+                    + (f" (dQLIKE={bc['mean_qlike_diff_vs_last_rv']})" if bc.get("mean_qlike_diff_vs_last_rv") is not None else "")
+                )
     return "\n".join(lines)
 
 
@@ -1263,6 +1312,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--evidence-root", type=Path, default=None, help="Native-PIT evidence root (read-only)")
     ap.add_argument("--forecast-root", type=Path, default=None, help="HAR-RV forward forecast root (read-only)")
     ap.add_argument("--format", choices=["text", "json"], default="text", help="Output format")
+    ap.add_argument(
+        "--unblind-post-eval",
+        action="store_true",
+        help="Reveal realized RV, QLIKE/MSE/MAE, and benchmark differentials (PROHIBITED before 2027-06-13T00:30:00Z)",
+    )
     args = ap.parse_args(argv)
     if args.evidence_root is None and args.forecast_root is None:
         ap.error("Provide at least one of --evidence-root or --forecast-root")
@@ -1270,6 +1324,7 @@ def main(argv: list[str] | None = None) -> int:
     brief = build_market_brief(
         evidence_root=args.evidence_root,
         forecast_root=args.forecast_root,
+        blinded=not args.unblind_post_eval,
     )
     if args.format == "json":
         print(json.dumps(brief, indent=2, sort_keys=True))
