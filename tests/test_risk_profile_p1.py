@@ -55,7 +55,7 @@ from pit_research.risk_geometry import (
     render_risk_profile_text,
     validate_and_filter_bars,
 )
-from pit_research.slow_carry_gate2 import (
+from pit_research.coinm_math import (
     inverse_short_equity_btc,
     inverse_short_equity_to_notional,
     round_coinm_notional_usd,
@@ -299,9 +299,32 @@ def test_09_linear_long_and_short_pnl_signs() -> None:
 def test_10_inverse_coinm_long_and_short_identities() -> None:
     entry = 60_000.0
     q_usd = 120_000.0
-    b_init = 2.0  # exactly Q / entry = 2.0 BTC
+    b_init = 2.0  # exactly Q / E = 2.0 BTC (1x delta-neutral hedged short)
 
-    # Inverse SHORT cross-checked against pit_research.slow_carry_gate2
+    # 1) Independent numerical oracle for coinm_math functions (non-circular!)
+    #    At P=48,000 (-20%): Equity_BTC = 2 + 120000*(1/48000 - 1/60000) = 2.5 BTC; Equity_USD = $120,000; ratio = 1.0
+    #    At P=72,000 (+20%): Equity_BTC = 2 + 120000*(1/72000 - 1/60000) = 5/3 BTC; Equity_USD = $120,000; ratio = 1.0
+    #    At P=120,000 (+100%) with B=1.5 (under-collateralized): Equity_BTC = 1.5 + 120000*(1/120000 - 1/60000) = 0.5 BTC,
+    #    Notional_BTC = 1.0 BTC => Equity_to_Notional = 0.5
+    assert math.isclose(inverse_short_equity_btc(2.0, 120_000.0, 60_000.0, 48_000.0), 2.5, abs_tol=1e-12)
+    assert math.isclose(inverse_short_equity_to_notional(2.0, 120_000.0, 60_000.0, 48_000.0), 1.0, abs_tol=1e-12)
+    assert math.isclose(inverse_short_equity_btc(2.0, 120_000.0, 60_000.0, 72_000.0), 5.0 / 3.0, abs_tol=1e-12)
+    assert math.isclose(inverse_short_equity_to_notional(2.0, 120_000.0, 60_000.0, 72_000.0), 1.0, abs_tol=1e-12)
+    assert math.isclose(inverse_short_equity_btc(1.5, 120_000.0, 60_000.0, 120_000.0), 0.5, abs_tol=1e-12)
+    assert math.isclose(inverse_short_equity_to_notional(1.5, 120_000.0, 60_000.0, 120_000.0), 0.5, abs_tol=1e-12)
+
+    # Validation checks on invalid inputs
+    with pytest.raises(ValueError):
+        inverse_short_equity_btc(1.0, 100.0, 0.0, 50_000.0)
+    with pytest.raises(ValueError):
+        inverse_short_equity_btc(1.0, 100.0, 50_000.0, -1.0)
+    with pytest.raises(ValueError):
+        inverse_short_equity_to_notional(1.0, 0.0, 50_000.0, 50_000.0)
+    with pytest.raises(ValueError):
+        inverse_short_equity_btc(float("nan"), 100.0, 50_000.0, 50_000.0)
+
+    # 2) Algebraic invariants on risk_geometry inverse SHORT shock grid when B == Q / E:
+    #    For EVERY shocked price P > 0, Equity_USD(P) == Q ($120,000) and Equity_to_Notional(P) == 1.0!
     req_s = RiskProfileRequest(
         instrument=BTC_COINM,
         as_of_utc="2025-06-01T00:00:00Z",
@@ -314,15 +337,18 @@ def test_10_inverse_coinm_long_and_short_identities() -> None:
         ),
     )
     gs = compute_scenario_geometry(req_s)
+    shocks_s = {r["shock_pct"]: r for r in gs.data["price_shock_grid"]["shocks"]}
+    assert math.isclose(shocks_s[-20.0]["gross_pnl_btc"], 0.5, abs_tol=1e-7)
+    assert math.isclose(shocks_s[20.0]["gross_pnl_btc"], -1.0 / 3.0, abs_tol=1e-7)
     for row in gs.data["price_shock_grid"]["shocks"]:
         p = row["shocked_price_usd"]
-        exp_eq_btc = inverse_short_equity_btc(b_init, q_usd, entry, p)
-        exp_ratio = inverse_short_equity_to_notional(b_init, q_usd, entry, p)
-        assert math.isclose(row["equity_btc_gross"], exp_eq_btc, abs_tol=1e-7)
-        assert math.isclose(row["equity_to_notional_gross"], exp_ratio, abs_tol=1e-5)
-        assert math.isclose(row["equity_usd_gross"], exp_eq_btc * p, abs_tol=1e-2)
+        assert math.isclose(row["equity_usd_gross"], 120_000.0, abs_tol=1e-2)
+        assert math.isclose(row["equity_to_notional_gross"], 1.0, abs_tol=1e-5)
+        assert math.isclose(row["equity_btc_gross"] * p, row["equity_usd_gross"], abs_tol=1e-2)
 
-    # Inverse LONG: PnL_BTC(P) = Q * (1/E - 1/P) -> +20% shock (72,000) gives positive BTC PnL
+    # 3) Inverse LONG independent oracle: PnL_BTC(P) = Q * (1/E - 1/P)
+    #    At +20% (72,000): 120000*(1/60000 - 1/72000) = 2 - 5/3 = +1/3 BTC
+    #    At -20% (48,000): 120000*(1/60000 - 1/48000) = 2 - 2.5 = -0.5 BTC
     req_l = RiskProfileRequest(
         instrument=BTC_COINM,
         as_of_utc="2025-06-01T00:00:00Z",
@@ -335,19 +361,29 @@ def test_10_inverse_coinm_long_and_short_identities() -> None:
     )
     gl = compute_scenario_geometry(req_l)
     shocks_l = {r["shock_pct"]: r for r in gl.data["price_shock_grid"]["shocks"]}
-    exp_long_up = q_usd * (1.0 / entry - 1.0 / (entry * 1.20))
-    exp_long_dn = q_usd * (1.0 / entry - 1.0 / (entry * 0.80))
-    assert math.isclose(shocks_l[20.0]["gross_pnl_btc"], exp_long_up, abs_tol=1e-7)
-    assert math.isclose(shocks_l[-20.0]["gross_pnl_btc"], exp_long_dn, abs_tol=1e-7)
-    assert shocks_l[20.0]["gross_pnl_btc"] > 0.0
-    assert shocks_l[-20.0]["gross_pnl_btc"] < 0.0
+    assert math.isclose(shocks_l[20.0]["gross_pnl_btc"], 1.0 / 3.0, abs_tol=1e-7)
+    assert math.isclose(shocks_l[-20.0]["gross_pnl_btc"], -0.5, abs_tol=1e-7)
+    # Symmetry invariant: LONG PnL == -SHORT PnL at identical price P
+    for pct, l_row in shocks_l.items():
+        assert math.isclose(l_row["gross_pnl_btc"], -shocks_s[pct]["gross_pnl_btc"], abs_tol=1e-7)
 
 
 def test_11_coinm_contract_quantity_rounding() -> None:
-    # B = 1.2345 BTC, F_entry = 61,234 USD, contract_size = 100 USD
-    # floor(1.2345 * 61234 / 100) * 100 = floor(755.93373) * 100 = 75,500 USD
-    expected_q = round_coinm_notional_usd(1.2345, 61_234.0, 100.0)
-    assert expected_q == 75_500.0
+    # Independent numerical oracles:
+    #   floor(1.2345 * 61234 / 100) * 100 = floor(755.93373) * 100 = 75,500.0
+    #   floor(0.5 * 50005 / 10) * 10 = floor(2500.25) * 10 = 25,000.0
+    q_100 = round_coinm_notional_usd(1.2345, 61_234.0, 100.0)
+    assert q_100 == 75_500.0
+    assert 0.0 <= (1.2345 * 61_234.0 - q_100) < 100.0
+
+    q_10 = round_coinm_notional_usd(0.5, 50_005.0, 10.0)
+    assert q_10 == 25_000.0
+    assert 0.0 <= (0.5 * 50_005.0 - q_10) < 10.0
+
+    with pytest.raises(ValueError):
+        round_coinm_notional_usd(-0.1, 60_000.0, 100.0)
+    with pytest.raises(ValueError):
+        round_coinm_notional_usd(1.0, 60_000.0, 0.0)
 
     req = RiskProfileRequest(
         instrument=BTC_COINM,
@@ -522,9 +558,13 @@ def test_17_estimated_liquidation_and_nonexistent_boundary() -> None:
     assert liq_2x["status"] == OutputStatus.VALID.value
     assert liq_2x["boundary_exists_in_positive_price_space"] is True
     p_liq = liq_2x["estimated_liquidation_price"]["value"]
-    # Verify exact identity at P_liq: Equity_to_Notional(P_liq) == mmr + liq_fee = 0.01
-    ratio_at_liq = inverse_short_equity_to_notional(1.0, 120_000.0, 60_000.0, p_liq)
-    assert math.isclose(ratio_at_liq, 0.01, abs_tol=1e-5)
+    # Independent hand-computed closed-form oracle:
+    #   Q=120,000, E=60,000, B=1.0, mmr+lf=0.01 => P_liq = 120000 * (1 - 0.01) / (2.0 - 1.0) = 118,800.0
+    assert math.isclose(p_liq, 118_800.0, abs_tol=1e-4)
+    # Independent direct residual check (without calling helper):
+    eq_btc_at_liq = 1.0 + 120_000.0 * (1.0 / p_liq - 1.0 / 60_000.0)
+    maint_btc_at_liq = 0.01 * (120_000.0 / p_liq)
+    assert abs(eq_btc_at_liq - maint_btc_at_liq) < 1e-10
 
     # B) Fully collateralized 1x Inverse Short (B_eff >= Q / entry) -> NO liquidation boundary in positive price space!
     req_1x_short = RiskProfileRequest(
@@ -749,9 +789,16 @@ def test_25_no_v1_agent_or_execution_imports() -> None:
         "ExecutionAgent",
         "AutoTrader",
         "besttime_v1",
+        "slow_carry_gate2",
     }
     repo_root = Path(__file__).resolve().parents[1]
-    for rel in ("pit_research/risk_contract.py", "pit_research/risk_geometry.py", "pit_research/market_brief.py"):
+    for rel in (
+        "pit_research/coinm_math.py",
+        "pit_research/risk_contract.py",
+        "pit_research/risk_geometry.py",
+        "pit_research/market_brief.py",
+        "tests/test_risk_profile_p1.py",
+    ):
         src = (repo_root / rel).read_text(encoding="utf-8")
         tree = ast.parse(src)
         for node in ast.walk(tree):
@@ -820,11 +867,27 @@ def test_27_no_har_rv_forward_outcome_access(tmp_path: Path) -> None:
         assert "inspect_forward_har_readonly" not in src
 
 
-def test_28_live_har_rv_and_native_pit_untouched() -> None:
-    # Read-only integrity check ONLY (zero queries against HAR-RV forecast/outcome tables)
-    har_db = Path(r"D:\pit_forward_forecasts\har_rv_forward.sqlite")
-    pit_db = Path(r"D:\pit_forward_evidence\btc_native_pit_v1\manifest.db")
-    for dbp in (har_db, pit_db):
+def test_28_live_har_rv_and_native_pit_untouched(tmp_path: Path) -> None:
+    # Self-contained CI-safe read-only SQLite isolation check (works on Linux & Windows)
+    ro_db = tmp_path / "fixture_ro.sqlite"
+    wconn = sqlite3.connect(str(ro_db))
+    wconn.execute("CREATE TABLE t (id INTEGER PRIMARY KEY)")
+    wconn.commit()
+    wconn.close()
+
+    rconn = sqlite3.connect(f"file:{ro_db.resolve().as_posix()}?mode=ro", uri=True)
+    try:
+        assert rconn.execute("PRAGMA quick_check").fetchone()[0] == "ok"
+        with pytest.raises(sqlite3.OperationalError):
+            rconn.execute("INSERT INTO t (id) VALUES (1)")
+    finally:
+        rconn.close()
+
+    # Optional local host read-only check when running on the deployment workstation
+    for dbp in (
+        Path(r"D:\pit_forward_forecasts\har_rv_forward.sqlite"),
+        Path(r"D:\pit_forward_evidence\btc_native_pit_v1\manifest.db"),
+    ):
         if dbp.is_file():
             conn = sqlite3.connect(f"file:{dbp.as_posix()}?mode=ro", uri=True)
             try:

@@ -1,8 +1,8 @@
 """P1-B / P1-C / P1-D: Historical Descriptive Risk Engine & Deterministic Scenario Geometry.
 
 Pure, deterministic, stdlib-only computation engine (+ read-only local archive &
-Native-PIT readers, plus exact inverse COIN-M accounting identities reused from
-`pit_research.slow_carry_gate2`).
+Native-PIT readers, plus self-contained inverse COIN-M accounting identities from
+`pit_research.coinm_math`).
 
 Governance & Hard Boundaries:
   - Strictly read-only: ZERO database writes, ZERO implicit network calls,
@@ -50,7 +50,7 @@ from .risk_contract import (
     parse_utc_iso_to_ms,
     require_finite,
 )
-from .slow_carry_gate2 import (
+from .coinm_math import (
     inverse_short_equity_btc,
     inverse_short_equity_to_notional,
     round_coinm_notional_usd,
@@ -1550,11 +1550,11 @@ def compute_scenario_geometry(
                     data={"reason": "Provide notional_usd or both collateral_amount (BTC) and contract_size_usd."},
                     abstention_reasons=("MISSING_COINM_POSITION_SIZE",),
                 )
-            # Reuse verified rounding identity from pit_research.slow_carry_gate2
+            # Self-contained inverse COIN-M contract rounding
             q_usd = round_coinm_notional_usd(pos.collateral_amount, entry, pos.contract_size_usd)
             n_contracts = int(round(q_usd / pos.contract_size_usd))
             rounding_info.update({
-                "derived_from": "slow_carry_gate2.round_coinm_notional_usd",
+                "derived_from": "coinm_math.round_coinm_notional_usd",
                 "rounded_notional_usd": clean_float(q_usd, 4),
                 "contract_count": n_contracts,
             })
@@ -1577,10 +1577,10 @@ def compute_scenario_geometry(
         def _inv_pnl_btc(price: float) -> float:
             # PnL_BTC(P) = side * Q_usd * (1/E - 1/P)
             pnl = side_sign * q_usd * (1.0 / entry - 1.0 / price)
-            # Cross-check SHORT identity directly against slow_carry_gate2.inverse_short_equity_btc
+            # Cross-check SHORT identity against coinm_math.inverse_short_equity_btc
             if side_sign < 0.0 and b_init is not None:
                 eq_check = inverse_short_equity_btc(b_init, q_usd, entry, price) - b_init
-                assert abs(pnl - eq_check) < 1e-12, "Inverse short identity mismatch vs slow_carry_gate2"
+                assert abs(pnl - eq_check) < 1e-12, "Inverse short identity mismatch vs coinm_math"
             return pnl
 
         def _inv_exit_cost_btc(price: float, exit_fee: float, exit_slip: float) -> float:
@@ -1690,7 +1690,7 @@ def compute_scenario_geometry(
             notional_btc_at_p = q_usd / p_s
             eq_ratio_gross = (eq_btc_gross / notional_btc_at_p) if eq_btc_gross is not None else None
             eq_ratio_net = (eq_btc_net / notional_btc_at_p) if eq_btc_net is not None else None
-            # Cross-check inverse short ratio identity against slow_carry_gate2
+            # Cross-check inverse short ratio identity against coinm_math
             if side_sign < 0.0 and b_init is not None and eq_ratio_gross is not None:
                 ratio_ref = inverse_short_equity_to_notional(b_init, q_usd, entry, p_s)
                 assert abs(eq_ratio_gross - ratio_ref) < 1e-12, "Inverse equity_to_notional mismatch"
@@ -1719,7 +1719,7 @@ def compute_scenario_geometry(
             horizon_label=h_label,
         )
 
-        # Explicitly flag under-collateralized 1x short after fee deduction (slow_carry_gate2 rule)
+        # Explicitly flag under-collateralized 1x short after fee deduction
         under_collat_flag = False
         if side_sign < 0.0 and b_init is not None and (b_init - entry_cost_btc) < (q_usd / entry):
             under_collat_flag = True

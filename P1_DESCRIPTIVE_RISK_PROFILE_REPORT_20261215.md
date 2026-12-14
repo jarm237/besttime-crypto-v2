@@ -9,8 +9,10 @@
 
 ## 1. Exact Changed & Added Files
 
+- Added [`pit_research/coinm_math.py`](pit_research/coinm_math.py): Self-contained pure math module containing only the 3 audited inverse COIN-M helpers (`round_coinm_notional_usd`, `inverse_short_equity_btc`, `inverse_short_equity_to_notional`), eliminating any cross-branch dependency on Slow Carry Gate 2.
 - Added [`pit_research/risk_contract.py`](pit_research/risk_contract.py): Frozen immutable typed data contract (`InstrumentIdentity`, `ObservationProvenance`, `QuantifiedMetric`, `CostAssumptions`, `HypotheticalPosition`, `RiskProfileRequest`, `AssessmentBlock`, `RiskProfileAssessment`), strict UTC & finite-number checks (zero NaN/Infinity in JSON), dependency classification (`REQUIRED`/`OPTIONAL`/`NOT_APPLICABLE`), and per-output validity statuses (`VALID`, `BASELINE_ONLY`, `INSUFFICIENT_DATA`, `NOT_AUTHORIZED`).
-- Added [`pit_research/risk_geometry.py`](pit_research/risk_geometry.py): Pure deterministic historical risk engine (B1 realized variance/std/annualized vol & rolling 1D/7D/30D refs, B2 strictly matured `P50/P80/P90/P95` excursion distributions, B3 fixed `lambda_1d=0.94` EWMA reference restricted exclusively to `24H/72H` `binance_um/usd_m_perpetual/BTCUSDT`), deterministic scenario & friction geometry (C1–C7: linear USD-M/Spot, inverse COIN-M cross-checked against [`pit_research/slow_carry_gate2.py`](pit_research/slow_carry_gate2.py), branch-specific TP/SL costs, break-even win rate, symmetric shock grid, conditional `ESTIMATED_LIQUIDATION_BOUNDARY`, instrument-specific funding), graceful 4-block degradation, and read-only local archive / Native-PIT loaders.
+- Added [`pit_research/risk_geometry.py`](pit_research/risk_geometry.py): Pure deterministic historical risk engine (B1 realized variance/std/annualized vol & rolling 1D/7D/30D refs, B2 strictly matured `P50/P80/P90/P95` excursion distributions, B3 fixed `lambda_1d=0.94` EWMA reference restricted exclusively to `24H/72H` `binance_um/usd_m_perpetual/BTCUSDT`), deterministic scenario & friction geometry (C1–C7: linear USD-M/Spot, inverse COIN-M via self-contained [`pit_research/coinm_math.py`](pit_research/coinm_math.py), branch-specific TP/SL costs, break-even win rate, symmetric shock grid, conditional `ESTIMATED_LIQUIDATION_BOUNDARY`, instrument-specific funding), graceful 4-block degradation, and read-only local archive / Native-PIT loaders.
+- Added [`.github/workflows/ci.yml`](.github/workflows/ci.yml): Minimal read-only GitHub Actions CI (`pull_request` / `push` to `main`, Python 3.11, `pip install -e ".[test]"`, targeted P1 tests + full offline `pytest tests/`, `permissions: contents: read`, no secrets or `pull_request_target`).
 - Modified [`pit_research/market_brief.py`](pit_research/market_brief.py) (`+135/-0` lines): Added opt-in `--risk-profile` read-only CLI path while keeping existing default Market Brief behavior, schema (`besttime-market-brief-v1.2`), and blinding unchanged. Explicitly rejects `--forecast-root` when `--risk-profile` is active.
 - Added [`tests/test_risk_profile_p1.py`](tests/test_risk_profile_p1.py): 31 targeted unit & integration tests covering Data/PIT (1–8), Scenario Geometry (9–18), Graceful Degradation (19–23), Runtime Isolation (24–28), and Final Acceptance Review regressions (29–31: Check 1 market-linked vs hypothetical-only validity, Check 2 COIN-M numeraire & liquidation residuals, Check 3 Native-PIT/snapshot `available_at_utc <= as_of_utc` causality).
 
@@ -24,8 +26,8 @@ pit_research/market_brief.py  (opt-in --risk-profile CLI; default unchanged)
        ├── pit_research/risk_contract.py   [Python stdlib only]
        └── pit_research/risk_geometry.py   [Python stdlib only]
              ├── pit_research/risk_contract.py
-             ├── pit_research/slow_carry_gate2.py
-             │     (pure math only: round_coinm_notional_usd,
+             ├── pit_research/coinm_math.py
+             │     (self-contained pure math only: round_coinm_notional_usd,
              │      inverse_short_equity_btc, inverse_short_equity_to_notional)
              └── pit_research/dataset.py (_open_readonly_db, _read_verified_blob,
                    _extract_observations; operational mode only, SQLite URI mode=ro,
@@ -42,8 +44,8 @@ pit_research/market_brief.py  (opt-in --risk-profile CLI; default unchanged)
 | Suite | Command | Result |
 |---|---|---|
 | Targeted P1 suite | `.\.venv\Scripts\python.exe -m pytest -v tests/test_risk_profile_p1.py` | **31/31 PASS** (`0.87s`) |
-| Core regression (`market_brief` + `slow_carry_gate2`) | `.\.venv\Scripts\python.exe -m pytest -q tests/test_market_brief.py tests/test_slow_carry_gate2.py` | **8/8 PASS** |
-| Full repository offline suite | `.\.venv\Scripts\python.exe -m pytest -q tests/` | **162/162 PASS** |
+| Core regression (`market_brief`) | `.\.venv\Scripts\python.exe -m pytest -q tests/test_market_brief.py` | **4/4 PASS** |
+| Full repository offline suite (clean PR branch off `main`) | `.\.venv\Scripts\python.exe -m pytest -q tests/` | **158/158 PASS** |
 | Live SQLite read-only integrity (`PRAGMA quick_check`) | `har_rv_forward.sqlite` & `btc_native_pit_v1/manifest.db` | **`ok` / `ok`** (zero HAR-RV outcome reads) |
 
 ---
