@@ -1,8 +1,8 @@
 # Besttime-Crypto v2 — Canonical Research Status & Workflow
 
-Phản ánh trạng thái nghiên cứu đã khóa và quy trình mới: **ưu tiên dữ liệu lịch sử, giả lập thực tế và OOS độc lập; forward chỉ dùng để xác nhận thêm độ bền, không nằm trên critical path khám phá alpha**.
+Trạng thái chốt đến **14/12/2026**: Historical & Simulation First, Economic-First Data Acquisition, independent OOS; forward chỉ xác nhận thêm độ bền.
 
-> **Trạng thái:** `ACTIVE_OBSERVATION` · `LIVE_TRADING: DISABLED` · `NO_PEEKING: ENFORCED`.
+> **Trạng thái:** `ACTIVE_OBSERVATION` · `CLOSED_NO_PROMOTABLE_CANDIDATE` · `LIVE_TRADING: DISABLED` · `NO_PEEKING: ENFORCED`.
 > **Sơ đồ 1 (compact layout):** Sử dụng cạnh nối trực tiếp tới `subgraph` để hạn chế dây chéo trên GitHub/VS Code; nội dung verdict không đổi.
 > Các nhánh đã đóng được giữ nguyên bằng chứng; không tự động mở lại bằng cách đổi tham số.
 
@@ -40,16 +40,19 @@ flowchart TB
     end
 
     RES --> DONE
-    RES --> GATE["Economic Admission Gate V2<br/>G1–G5"]:::research
 
-    subgraph NEXT["Hướng giả thuyết mới — chưa được phê duyệt"]
+    subgraph CLOSED["Vòng dự phòng đã chốt 14/12/2026"]
         direction TB
-        XS["Cross-Sectional<br/>Cần cơ chế mới, khác F2/CARM"]:::research
-        CARRY["Slow Carry / Term Structure<br/>Cần cơ chế mới, khác F1"]:::research
-        FLOW["Scheduled Institutional Flows<br/>Kiểm tra PIT và khả năng bác bỏ"]:::research
+        XS["Cross-Sectional PIT Universe<br/>PARTIAL_DATA, universe hồi tố<br/>Independent OOS: NONE"]:::blocked
+        CARRY["Slow Carry / COIN-M BTC Q2<br/>CLOSED_NO_GO_SAMPLED<br/>Commit 4f465d63"]:::rejected
+        CME_DIR["CME directional roll<br/>NO_GO_G3_PAPER"]:::rejected
+        CME_CAL["CME calendar spread<br/>DATA_BLOCKED — phạm vi hiện tại"]:::blocked
+        ETF["ETF flows sau công bố<br/>DATA_BLOCKED — thiếu PIT published_at"]:::blocked
     end
 
-    GATE --> NEXT
+    RES --> CLOSED
+    RES --> GATE["Economic Admission Gate V2<br/>G1–G5 · Economic-First Data"]:::research
+    GATE --> FUTURE["Chỉ mở nghiên cứu khi có<br/>cơ chế, PIT hoặc execution edge mới"]:::research
 
     classDef rejected fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
     classDef blocked fill:#fef3c7,stroke:#d97706,color:#78350f
@@ -58,6 +61,8 @@ flowchart TB
 ```
 
 **Audit `HAR-RV B2 LOCKED_V1`:** Protocol `HAR_RV_FORWARD_EVAL_V1` được khóa tại commit `38c1bb1658a6cf19b25c1dc53102a7d8cb2fb95a` (2026-12-12T04:42:28Z); lock receipt tại commit `72ed6b3b2e88d34be74b37c4272697e92b9b2330` trên `origin/main`. Cửa sổ đánh giá prospective bắt đầu 2026-12-13T00:02:00Z, kết thúc trước 2027-06-11T00:02:00Z; earliest unblinded final evaluation 2027-06-13T00:30:00Z. Ba forecast pre-lock được loại khỏi primary population.
+
+**Audit đóng vòng 14/12/2026:** Slow Carry Q2 2021–2026: `CLOSED_NO_GO_SAMPLED`, commit `4f465d637114a82c2bd3657c8f2a5186d461793c`; B1 optimistic excess 2024–2026 `+0,45%/năm`, B2 roll reference `+0,94%/năm`, đều dưới ngưỡng `DGS3MO + 2 điểm %/năm`. Phiếu G1–G5 trên giấy ngày 14/12: CME directional roll `NO_GO` về cơ chế; CME calendar spread và ETF flows `DATA_BLOCKED` trong phạm vi hiện tại. Không diễn giải các verdict này thành đánh giá toàn bộ thị trường. 
 
 **Lưu ý về lịch sử nghiên cứu:** C4 là ứng dụng volatility; F1 là BTC spot-perp funding carry; F2 là cross-sectional funding; O1 là perp orderflow; E1 là Deribit static arbitrage. E2-D chưa được backtest. Token Unlock bị chặn bởi dữ liệu PIT, không được gộp vào F1/F2.
 
@@ -75,14 +80,14 @@ flowchart TB
         G2["G2: Edge After Friction<br/>Lợi thế có vượt phí, spread, slippage?"]:::process
         G3["G3: Economic Counterparty<br/>Ai trả phần bù rủi ro / chịu ma sát?"]:::process
         G4["G4: Causal Validity<br/>Kiểm soát look-ahead, bias, tail risk?"]:::process
-        G5["G5: Independent Falsification<br/>Có dữ liệu độc lập để bác bỏ nhanh?"]:::process
+        G5["G5: Independent Falsification<br/>PIT/OOS độc lập; chi phí nguồn dữ liệu?"]:::process
         G1 --> G2 --> G3 --> G4 --> G5
     end
 
     START --> G1
     G5 --> D1{"G1–G5 đạt?"}:::decision
-    D1 -->|"Không"| R1["REJECT hoặc DATA_BLOCKED"]:::stop
-    D1 -->|"Có"| DATA["Dữ liệu lịch sử<br/>Tải / tái dựng PIT và provenance"]:::process
+    D1 -->|"Không"| R1["REJECT hoặc G5_DATA_UNRESOLVED"]:::stop
+    D1 -->|"Có"| DATA["Dữ liệu lịch sử có provenance<br/>Reuse trước, paid khi approved"]:::process
 
     DATA --> SIM["Realistic Historical Simulation<br/>Fees, spread, slippage, funding,<br/>margin, liquidity, capacity"]:::process
     SIM --> DEV{"DEV Economic Screen<br/>Vượt chi phí và benchmark?"}:::decision
@@ -104,7 +109,7 @@ flowchart TB
     classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
 ```
 
-**Thứ tự bắt buộc:** `G1–G5 trên giấy → Historical PIT + realistic simulation → DEV economic screen → independent OOS → forward confirmation`. Forward không phải điều kiện bắt buộc để bắt đầu hoặc tiếp tục nghiên cứu giả thuyết khác.
+**Thứ tự bắt buộc:** `G1–G3 trên giấy → G4 Causal Validity → G5 Independent Falsification + Data Economic Feasibility → Historical PIT + realistic simulation → DEV economic screen → independent OOS → forward confirmation`. Chỉ khảo giá vendor khi giả thuyết đã vượt G1–G3; forward không chặn nghiên cứu.
 
 ---
 
@@ -147,3 +152,37 @@ flowchart TB
 - **LIVE_TRADING: DISABLED** · **NO_PEEKING: ENFORCED**.
 
 *Ghi chú kỹ thuật: các diagram là mã Mermaid nguồn, không phải SVG/CSS đã render.*
+ 
+---
+
+## 5. Economic-First Data Acquisition — policy 14/12/2026
+
+**Mục tiêu:** Cho phép nguồn trả phí, nhưng chọn theo **PIT integrity, economic decision value, independent falsification, tổng chi phí sở hữu và tốc độ ra quyết định**. Ưu tiên dữ liệu sẵn có; miễn phí không còn là điều kiện bắt buộc; không mua chỉ vì có vendor.
+
+### Ba rào chắn
+
+1. **G1–G3 trên giấy trước vendor:** signal lifetime đủ dài, edge tiềm năng sau phí và counterparty có cơ chế kinh tế đáng tin cậy. G4 causal validity vẫn bắt buộc trước thử nghiệm. Không khảo giá đồng loạt các nhánh cũ.
+2. **Sample/trial thực tế trước full purchase:** kiểm tra `published_at_utc`/`as_of_timestamp`, lịch sử phiên bản/sửa đổi, listing/delisting, hợp đồng bị thay mã, lịch sử availability, độ phủ, bid/ask nếu liên quan và điều kiện license. **Trả phí không mặc nhiên PIT sạch.**
+3. **Phê duyệt ngân sách rõ ràng:** đánh giá giá mua, tích hợp, giấy phép, phí định kỳ, thời gian và khả năng ra verdict `GO/NO_GO`; agent không được tự mua dữ liệu.
+
+### G5: Independent Falsification & Acquisition Status
+
+Không mở thêm gate mới: `DATA_ECONOMIC_FEASIBILITY` thuộc G5. Giữ **G5 research verdict** tách khỏi **acquisition status**.
+
+- **Nếu dữ liệu PIT độc lập đã đủ trong kho:** `G5: PASS_EXISTING_DATA`, `acquisition: NOT_REQUIRED`. Không ép vào bốn trạng thái mua dữ liệu. Dữ liệu OOS cũ đã bị xem kết quả chỉ phục vụ falsification, không tự đủ điều kiện promotion.
+- **Nếu cần dữ liệu bên ngoài:** gán đúng một trong bốn trạng thái:
+
+| G5 acquisition status | Quy tắc |
+| --- | --- |
+| `DATA_NOT_AVAILABLE` | Chưa xác minh được nguồn phù hợp; không tự mở collector. |
+| `DATA_COMMERCIALLY_AVAILABLE` | Đã thấy vendor/sản phẩm ứng viên, nhưng sample PIT và chi phí **chưa được duyệt**. Không tự động PASS. |
+| `DATA_ECONOMICALLY_UNJUSTIFIED` | Chi phí mua/tích hợp/license không xứng giá trị falsification, hoặc G2 không khả thi; không mua. |
+| `DATA_ACQUISITION_APPROVED` | Sample đã xác minh PIT/provenance, phạm vi, chi phí và license rõ ràng; **chủ dự án chấp thuận rõ ràng** trước mua. |
+
+Sau mua vẫn cần kiểm tra dataset giao thật, PIT availability và independent OOS. `DATA_COMMERCIALLY_AVAILABLE` không đồng nghĩa `G5: PASS`; `DATA_ACQUISITION_APPROVED` không đồng nghĩa promotion.
+
+### Giữ nguyên closure và vận hành
+
+Các `NO_GO` đã khóa không tự mở lại vì có dữ liệu trả phí. Các `DATA_BLOCKED` trong lịch sử giữ nguyên nhãn đúng bối cảnh; khi có giả thuyết mới vượt G1–G3 mới dùng trạng thái G5 chi tiết. Không khảo giá hàng loạt, không tự mua, không xây pipeline hay chạy backtest mặc định.
+
+`ACTIVE_OBSERVATION` · `CLOSED_NO_PROMOTABLE_CANDIDATE` · `RESEARCH_ON_DEMAND` · `HAR_RV_FORWARD: PROTOCOL_LOCKED` · `NO_PEEKING: ENFORCED` · `LIVE_TRADING: DISABLED`.
