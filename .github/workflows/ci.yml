@@ -27,7 +27,7 @@ jobs:
           pip install -e ".[test]"
 
       - name: Run targeted P1 risk profile tests
-        run: pytest -v tests/test_risk_profile_p1.py
+        run: python -m pytest -v tests/test_risk_profile_p1.py
 
       - name: Run full offline test suite
-        run: pytest -q tests/
+        run: python -m pytest -q tests/
