@@ -1305,6 +1305,100 @@ def render_market_brief_text(brief: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _run_risk_profile_cli(args: argparse.Namespace, ap: argparse.ArgumentParser) -> int:
+    """Opt-in P1 Descriptive-Only Risk & Scenario Profile CLI (read-only, zero HAR-RV access)."""
+    if args.forecast_root is not None:
+        ap.error("--forecast-root is prohibited with --risk-profile (HAR-RV forward outcomes are off-limits)")
+    if not args.venue or not args.instrument_type or not args.symbol or not args.as_of_utc:
+        ap.error("--risk-profile requires --venue, --instrument-type, --symbol, and --as-of-utc")
+
+    from .risk_contract import (
+        CostAssumptions,
+        HypotheticalPosition,
+        InstrumentIdentity,
+        RiskProfileRequest,
+    )
+    from .risk_geometry import build_risk_profile, render_risk_profile_text
+
+    def _bps_to_rate(val: float | None) -> float | None:
+        return (val / 10_000.0) if val is not None else None
+
+    position = None
+    if args.side is not None or args.entry_price is not None:
+        if args.side is None or args.entry_price is None:
+            ap.error("Hypothetical position requires both --side and --entry-price")
+        position = HypotheticalPosition(
+            side=args.side,
+            entry_price=args.entry_price,
+            quantity_base=args.quantity_base,
+            notional_usd=args.notional_usd,
+            stop_loss_price=args.stop_loss,
+            take_profit_price=args.take_profit,
+            margin_model=args.margin_model,
+            leverage=args.leverage,
+            collateral_currency=args.collateral_currency,
+            collateral_amount=args.collateral_amount,
+            maintenance_margin_rate=args.mmr,
+            fee_reserve_amount=args.fee_reserve,
+            contract_size_usd=args.contract_size_usd,
+            mark_price_convention=args.mark_price_convention,
+        )
+
+    cost_fields = (
+        args.entry_fee_bps,
+        args.exit_fee_bps,
+        args.tp_exit_fee_bps,
+        args.sl_exit_fee_bps,
+        args.entry_slippage_bps,
+        args.tp_exit_slippage_bps,
+        args.sl_exit_slippage_bps,
+        args.half_spread_bps,
+        args.liq_fee_bps,
+        args.funding_rate_bps_8h,
+        args.holding_hours,
+    )
+    costs = None
+    if any(x is not None for x in cost_fields):
+        costs = CostAssumptions(
+            entry_fee_rate=_bps_to_rate(args.entry_fee_bps),
+            exit_fee_rate=_bps_to_rate(args.exit_fee_bps),
+            tp_exit_fee_rate=_bps_to_rate(args.tp_exit_fee_bps),
+            sl_exit_fee_rate=_bps_to_rate(args.sl_exit_fee_bps),
+            entry_slippage_rate=_bps_to_rate(args.entry_slippage_bps),
+            tp_exit_slippage_rate=_bps_to_rate(args.tp_exit_slippage_bps),
+            sl_exit_slippage_rate=_bps_to_rate(args.sl_exit_slippage_bps),
+            half_spread_rate=_bps_to_rate(args.half_spread_bps),
+            liquidation_fee_rate=_bps_to_rate(args.liq_fee_bps),
+            holding_funding_rate_per_8h=_bps_to_rate(args.funding_rate_bps_8h),
+            holding_hours=args.holding_hours,
+        )
+
+    req = RiskProfileRequest(
+        instrument=InstrumentIdentity(
+            venue=args.venue,
+            instrument_type=args.instrument_type,
+            symbol=args.symbol,
+        ),
+        as_of_utc=args.as_of_utc,
+        horizon=args.horizon,
+        max_data_age_seconds=args.max_data_age_seconds,
+        hypothetical_position=position,
+        cost_assumptions=costs,
+        historical_replay_mode=not args.operational_mode,
+    )
+    assessment = build_risk_profile(
+        req,
+        exports_root=args.exports_root,
+        evidence_root=args.evidence_root,
+        lookback_days=args.lookback_days,
+    )
+    if args.format == "json":
+        print(assessment.to_json(indent=2))
+    else:
+        print(render_risk_profile_text(assessment))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Strictly read-only BTC Market Risk & Native-PIT Operational Brief CLI."
@@ -1317,7 +1411,48 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Reveal realized RV, QLIKE/MSE/MAE, and benchmark differentials (PROHIBITED before 2027-06-13T00:30:00Z)",
     )
+    # Opt-in P1 Descriptive-Only Risk & Scenario Profile flags (default Market Brief unchanged)
+    rp = ap.add_argument_group("P1 Descriptive Risk & Scenario Profile (opt-in --risk-profile)")
+    rp.add_argument("--risk-profile", action="store_true", help="Run read-only P1 Descriptive Risk & Scenario Profile")
+    rp.add_argument("--venue", type=str, default=None, help="Venue id (e.g. binance_um, binance_spot, binance_coinm)")
+    rp.add_argument("--instrument-type", choices=["spot", "usd_m_perpetual", "coin_m_delivery"], default=None)
+    rp.add_argument("--symbol", type=str, default=None, help="Exact symbol (e.g. BTCUSDT, BTCUSD_260626)")
+    rp.add_argument("--as-of-utc", type=str, default=None, help="UTC ISO-8601 assessment timestamp")
+    rp.add_argument("--horizon", choices=["4H", "24H", "72H"], default="24H")
+    rp.add_argument("--max-data-age-seconds", type=int, default=900)
+    rp.add_argument("--exports-root", type=Path, default=None, help="Local read-only historical exports root")
+    rp.add_argument("--lookback-days", type=int, default=730)
+    rp.add_argument("--operational-mode", action="store_true", help="Allow post-cutoff operational market data (never HAR-RV)")
+    rp.add_argument("--side", choices=["LONG", "SHORT"], default=None, help="Hypothetical position side for calculation only")
+    rp.add_argument("--entry-price", type=float, default=None)
+    rp.add_argument("--quantity-base", type=float, default=None)
+    rp.add_argument("--notional-usd", type=float, default=None)
+    rp.add_argument("--stop-loss", type=float, default=None)
+    rp.add_argument("--take-profit", type=float, default=None)
+    rp.add_argument("--margin-model", choices=["cash_spot", "isolated", "cross", "portfolio"], default="isolated")
+    rp.add_argument("--leverage", type=float, default=None)
+    rp.add_argument("--collateral-currency", type=str, default=None)
+    rp.add_argument("--collateral-amount", type=float, default=None)
+    rp.add_argument("--mmr", type=float, default=None, help="Explicit maintenance margin rate (decimal, e.g. 0.004)")
+    rp.add_argument("--fee-reserve", type=float, default=None)
+    rp.add_argument("--contract-size-usd", type=float, default=None)
+    rp.add_argument("--mark-price-convention", type=str, default=None)
+    rp.add_argument("--entry-fee-bps", type=float, default=None)
+    rp.add_argument("--exit-fee-bps", type=float, default=None)
+    rp.add_argument("--tp-exit-fee-bps", type=float, default=None)
+    rp.add_argument("--sl-exit-fee-bps", type=float, default=None)
+    rp.add_argument("--entry-slippage-bps", type=float, default=None)
+    rp.add_argument("--tp-exit-slippage-bps", type=float, default=None)
+    rp.add_argument("--sl-exit-slippage-bps", type=float, default=None)
+    rp.add_argument("--half-spread-bps", type=float, default=None)
+    rp.add_argument("--liq-fee-bps", type=float, default=None)
+    rp.add_argument("--funding-rate-bps-8h", type=float, default=None)
+    rp.add_argument("--holding-hours", type=float, default=None)
+
     args = ap.parse_args(argv)
+    if args.risk_profile:
+        return _run_risk_profile_cli(args, ap)
+
     if args.evidence_root is None and args.forecast_root is None:
         ap.error("Provide at least one of --evidence-root or --forecast-root")
 
