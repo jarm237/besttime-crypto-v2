@@ -39,6 +39,7 @@ from pit_research.p2_contracts import (
     SharedMarketSnapshot,
     StressGridRequest,
     assert_no_forbidden_keys,
+    canonical_sha256,
     validate_symmetric_shock_grid,
 )
 from pit_research.p2_engine import (
@@ -900,4 +901,337 @@ def test_14_p2_acceptance_invariants_pit_digests_and_contract_units() -> None:
         market_brief=cm_brief,
     )
     assert cm_rev_btc_cur.position_risk_review_block.data["risk_budget_utilization"]["status"] == OutputStatus.VALID.value
+
+
+# ===========================================================================
+# 15-19. P2 PR #2 Targeted Acceptance Remediation Regression Tests (Fixes 1-5)
+# ===========================================================================
+
+
+def test_15_fix1_snapshot_deep_immutability_and_digest_integrity() -> None:
+    as_of = "2025-06-01T00:00:00Z"
+    bars = _make_symmetric_bars(BTC_UM, "2025-04-26T23:55:00Z", 35 * 288 + 1)
+    deriv = _make_fresh_funding_snapshot(BTC_UM, as_of, rate_8h=0.0001)
+    req = MarketRiskBriefRequest(instrument=BTC_UM, as_of_utc=as_of, horizon="24H", max_data_age_seconds=900)
+    snap = build_shared_market_snapshot(req, bar_series=bars, derivatives_snapshot=deriv)
+
+    orig_digest = snap.snapshot_digest
+    orig_brief_json = build_market_risk_brief(req, snap).to_json()
+
+    # Attempt direct and nested mutation on SharedMarketSnapshot.derivatives_context -> MUST raise TypeError
+    with pytest.raises(TypeError):
+        snap.derivatives_context["status"] = "HACKED"  # type: ignore[index]
+    with pytest.raises(TypeError):
+        snap.derivatives_context["latest_funding_bps_per_8h"]["value"] = 999.0  # type: ignore[index]
+    with pytest.raises(TypeError):
+        snap.derivatives_context["provenance"]["source_identity"] = "spoofed"  # type: ignore[index]
+
+    # Mutating caller's original dict after SharedMarketSnapshot construction cannot mutate snapshot
+    caller_dict = {"status": "VALID", "nested": {"k": [1, 2]}}
+    snap_custom = SharedMarketSnapshot(
+        instrument=BTC_UM, as_of_utc=as_of, last_closed_bar_utc=as_of,
+        reference_price=60_000.0, reference_price_provenance="OBSERVED_LAST_CLOSED_BAR_CLOSE",
+        bar_interval_ms=FIVE_MIN_MS, bars=(), bar_availability_utc=(),
+        publication_lag_ms=0, derivatives_context=caller_dict,
+        latest_funding_rate_per_8h=None, funding_is_stale=None,
+        source_identities=("test",), data_provenance="UNIT_TEST",
+        coverage_ratio=1.0, missing_bars=0, is_stale=False,
+        max_data_age_seconds=900, freshness_status=FreshnessStatus.FRESH.value,
+        historical_replay_mode=True, snapshot_digest="snap_test_immutable",
+    )
+    caller_dict["status"] = "MUTATED_BY_CALLER"
+    caller_dict["nested"]["k"].append(999)
+    assert snap_custom.derivatives_context["status"] == "VALID"
+    assert snap_custom.derivatives_context["nested"]["k"] == (1, 2)
+
+    # Snapshot and downstream brief output remain byte-for-byte identical
+    assert snap.snapshot_digest == orig_digest
+    assert build_market_risk_brief(req, snap).to_json() == orig_brief_json
+
+    # Changing max_data_age_seconds changes snapshot_digest
+    req_alt_age = MarketRiskBriefRequest(instrument=BTC_UM, as_of_utc=as_of, horizon="24H", max_data_age_seconds=3600)
+    snap_alt = build_shared_market_snapshot(req_alt_age, bar_series=bars, derivatives_snapshot=deriv)
+    assert snap_alt.snapshot_digest != snap.snapshot_digest
+
+
+def test_16_fix2_spot_cash_short_suppressed_vs_usdm_symmetric_short() -> None:
+    as_of = "2025-06-01T00:00:00Z"
+    spot_bars = _make_symmetric_bars(BTC_SPOT, "2025-04-26T23:55:00Z", 35 * 288 + 1)
+    um_bars = _make_symmetric_bars(BTC_UM, "2025-04-26T23:55:00Z", 35 * 288 + 1)
+
+    spot_mreq = MarketRiskBriefRequest(instrument=BTC_SPOT, as_of_utc=as_of, horizon="24H")
+    spot_snap = build_shared_market_snapshot(spot_mreq, bar_series=spot_bars)
+    spot_sg = build_objective_stress_grid(
+        StressGridRequest(
+            snapshot_digest=spot_snap.snapshot_digest, instrument=BTC_SPOT, as_of_utc=as_of,
+            horizon="24H", reference_notional=10_000.0, margin_model=MarginModel.CASH_SPOT.value,
+        ),
+        spot_snap,
+    )
+    # Spot cash: Long valid with exact independent oracle (+10% -> +1000, -10% -> -1000), Short suppressed!
+    for r in spot_sg.stress_grid_block.data["rows"]:
+        assert r["hypothetical_long"]["status"] == OutputStatus.VALID.value
+        assert math.isclose(r["hypothetical_long"]["gross_pnl_quote"], 10_000.0 * r["shock_fraction"], abs_tol=1e-2)
+        assert r["hypothetical_short"]["status"] == OutputStatus.INSUFFICIENT_DATA.value
+        assert "SPOT_CASH_SHORT_UNSUPPORTED" in r["hypothetical_short"]["reason"]
+    assert spot_sg.stress_grid_block.data["liquidation_summary"]["hypothetical_short_liquidation"]["status"] == OutputStatus.INSUFFICIENT_DATA.value
+
+    # Spot cash SHORT in PositionRiskReview also cleanly suppressed
+    spot_short_rev = build_position_risk_review(
+        PositionRiskReviewRequest(
+            snapshot_digest=spot_snap.snapshot_digest, instrument=BTC_SPOT, as_of_utc=as_of, horizon="24H",
+            position=HypotheticalPosition(
+                side="SHORT", entry_price=60_000.0, quantity_base=0.5,
+                stop_loss_price=62_000.0, take_profit_price=56_000.0,
+                margin_model=MarginModel.CASH_SPOT.value,
+            ),
+            decision_origin=DecisionOrigin.HYPOTHETICAL_USER_PLAN.value,
+        ),
+        spot_snap,
+    )
+    assert spot_short_rev.position_risk_review_block.status == OutputStatus.INSUFFICIENT_DATA.value
+    assert "SPOT_CASH_SHORT_UNSUPPORTED" in spot_short_rev.position_risk_review_block.data["reason"]
+
+    # USD-M Perpetual preserves full symmetric Long AND Short calculations
+    um_mreq = MarketRiskBriefRequest(instrument=BTC_UM, as_of_utc=as_of, horizon="24H")
+    um_snap = build_shared_market_snapshot(um_mreq, bar_series=um_bars)
+    um_sg = build_objective_stress_grid(
+        StressGridRequest(
+            snapshot_digest=um_snap.snapshot_digest, instrument=BTC_UM, as_of_utc=as_of,
+            horizon="24H", reference_notional=10_000.0, margin_model=MarginModel.ISOLATED.value,
+        ),
+        um_snap,
+    )
+    for r in um_sg.stress_grid_block.data["rows"]:
+        assert r["hypothetical_long"]["status"] == OutputStatus.VALID.value
+        assert r["hypothetical_short"]["status"] == OutputStatus.VALID.value
+        assert math.isclose(r["hypothetical_long"]["gross_pnl_quote"], 10_000.0 * r["shock_fraction"], abs_tol=1e-2)
+        assert math.isclose(r["hypothetical_short"]["gross_pnl_quote"], -10_000.0 * r["shock_fraction"], abs_tol=1e-2)
+
+
+def test_17_fix3_liquidation_status_propagation_isolated_cross_portfolio() -> None:
+    as_of = "2025-06-01T00:00:00Z"
+    # Constant close = 60,000 for crisp independent liquidation oracle verification
+    bars = _make_asymmetric_wick_bars(BTC_UM, "2025-04-26T23:55:00Z", n_days=35, base_price=60_000.0, up_spike=0.02, down_dip=0.02)
+    mreq = MarketRiskBriefRequest(instrument=BTC_UM, as_of_utc=as_of, horizon="24H")
+    snap = build_shared_market_snapshot(mreq, bar_series=bars)
+    assert snap.reference_price == 60_000.0
+
+    # A) Isolated with full valid specs -> VALID, exact independent closed-form oracle:
+    #    E=60000, Notional=60000 (Q=1.0), C=6000, mmr=0.004, lf=0.005, entry_cost=0:
+    #    Long:  P_liq = (60000 - 6000) / (1 - 0.009) = 54000 / 0.991 = 54490.4137...
+    #    Short: P_liq = (60000 + 6000) / (1 + 0.009) = 66000 / 1.009 = 65411.2983...
+    sg_iso = build_objective_stress_grid(
+        StressGridRequest(
+            snapshot_digest=snap.snapshot_digest, instrument=BTC_UM, as_of_utc=as_of, horizon="24H",
+            reference_notional=60_000.0, collateral_amount=6_000.0, collateral_currency="USDT",
+            margin_model=MarginModel.ISOLATED.value, maintenance_margin_rate=0.004, fee_reserve_amount=0.0,
+            mark_price_convention="last_closed_5m_mark_proxy",
+            cost_assumptions=CostAssumptions(liquidation_fee_rate=0.005),
+        ),
+        snap,
+    )
+    ls_iso = sg_iso.stress_grid_block.data["liquidation_summary"]
+    assert ls_iso["status"] == OutputStatus.VALID.value
+    assert math.isclose(ls_iso["hypothetical_long_liquidation"]["estimated_liquidation_price"]["value"], 54_000.0 / 0.991, abs_tol=1e-3)
+    assert math.isclose(ls_iso["hypothetical_short_liquidation"]["estimated_liquidation_price"]["value"], 66_000.0 / 1.009, abs_tol=1e-3)
+
+    # B) Isolated immediately below maintenance at entry -> INSUFFICIENT_DATA (never VALID!)
+    sg_iso_bad = build_objective_stress_grid(
+        StressGridRequest(
+            snapshot_digest=snap.snapshot_digest, instrument=BTC_UM, as_of_utc=as_of, horizon="24H",
+            reference_notional=60_000.0, collateral_amount=100.0, collateral_currency="USDT",
+            margin_model=MarginModel.ISOLATED.value, maintenance_margin_rate=0.004, fee_reserve_amount=0.0,
+            mark_price_convention="last_closed_5m_mark_proxy",
+            cost_assumptions=CostAssumptions(liquidation_fee_rate=0.005),
+        ),
+        snap,
+    )
+    ls_bad = sg_iso_bad.stress_grid_block.data["liquidation_summary"]
+    assert ls_bad["status"] == OutputStatus.INSUFFICIENT_DATA.value
+    assert ls_bad["hypothetical_long_liquidation"]["immediately_below_maintenance_at_entry"] is True
+
+    # C) Cross & Portfolio margin with subset of fields -> MUST propagate INSUFFICIENT_DATA + missing rules!
+    for m_model in (MarginModel.CROSS.value, MarginModel.PORTFOLIO.value):
+        sg_cp = build_objective_stress_grid(
+            StressGridRequest(
+                snapshot_digest=snap.snapshot_digest, instrument=BTC_UM, as_of_utc=as_of, horizon="24H",
+                reference_notional=60_000.0, collateral_amount=6_000.0, collateral_currency="USDT",
+                margin_model=m_model, maintenance_margin_rate=0.004, fee_reserve_amount=0.0,
+                mark_price_convention="last_closed_5m_mark_proxy",
+                cost_assumptions=CostAssumptions(liquidation_fee_rate=0.005),
+            ),
+            snap,
+        )
+        ls_cp = sg_cp.stress_grid_block.data["liquidation_summary"]
+        assert ls_cp["status"] == OutputStatus.INSUFFICIENT_DATA.value
+        assert "exchange_cross_or_portfolio_margin_offset_rules" in ls_cp["missing_specifications"]
+        assert ls_cp["hypothetical_long_liquidation"]["status"] == OutputStatus.INSUFFICIENT_DATA.value
+        assert ls_cp["hypothetical_short_liquidation"]["status"] == OutputStatus.INSUFFICIENT_DATA.value
+
+
+def test_18_fix4_explicit_execution_cost_semantics_missing_vs_zero_vs_complete() -> None:
+    as_of = "2025-06-01T00:00:00Z"
+    bars = _make_symmetric_bars(BTC_UM, "2025-04-26T23:55:00Z", 35 * 288 + 1)
+    mreq = MarketRiskBriefRequest(instrument=BTC_UM, as_of_utc=as_of, horizon="24H")
+    snap = build_shared_market_snapshot(mreq, bar_series=bars)
+    pos = HypotheticalPosition(
+        side="LONG", entry_price=60_000.0, quantity_base=1.0,
+        stop_loss_price=58_000.0, take_profit_price=64_000.0,
+    )
+
+    # 1) Fee-only (missing slippage & half_spread = None) -> fee-only net VALID, complete_cost_adjusted INSUFFICIENT_DATA
+    #    Oracle: gross_loss = 2000; entry_fee = 60000*0.0004 = 24.0; sl_fee = 58000*0.0004 = 23.2 => fee-only net = 2047.2
+    rev_fee_only = build_position_risk_review(
+        PositionRiskReviewRequest(
+            snapshot_digest=snap.snapshot_digest, instrument=BTC_UM, as_of_utc=as_of, horizon="24H",
+            position=pos, decision_origin=DecisionOrigin.EXTERNAL_POSITION.value,
+            cost_assumptions=CostAssumptions(entry_fee_rate=0.0004, exit_fee_rate=0.0004),
+        ),
+        snap,
+    )
+    ml_fo = rev_fee_only.position_risk_review_block.data["modeled_loss_if_filled_at_sl"]
+    cb_fo = rev_fee_only.position_risk_review_block.data["execution_cost_burden"]
+    assert cb_fo["cost_completeness"] == "FEE_ONLY_MISSING_SLIPPAGE_OR_SPREAD"
+    assert cb_fo["complete_cost_adjusted_status"] == OutputStatus.INSUFFICIENT_DATA.value
+    assert "entry_slippage_rate" in cb_fo["missing_cost_components"]
+    assert "sl_exit_slippage_rate" in cb_fo["missing_cost_components"]
+    assert "half_spread_rate" in cb_fo["missing_cost_components"]
+    assert math.isclose(ml_fo["net_loss_ex_funding_amount"]["value"], 2_047.2, abs_tol=1e-4)
+    assert ml_fo["net_loss_complete_cost_adjusted_ex_funding"]["status"] == OutputStatus.INSUFFICIENT_DATA.value
+    assert ml_fo["net_loss_complete_cost_adjusted_ex_funding"]["value"] is None
+    assert "MISSING_SLIPPAGE_OR_SPREAD_NOT_MODELED_AS_ZERO" in cb_fo["caveats"]
+
+    # 2) Explicit zero slippage & zero half-spread -> explicitly labeled COMPLETE_WITH_EXPLICIT_ZERO_SLIPPAGE
+    rev_zero_slip = build_position_risk_review(
+        PositionRiskReviewRequest(
+            snapshot_digest=snap.snapshot_digest, instrument=BTC_UM, as_of_utc=as_of, horizon="24H",
+            position=pos, decision_origin=DecisionOrigin.EXTERNAL_POSITION.value,
+            cost_assumptions=CostAssumptions(
+                entry_fee_rate=0.0004, exit_fee_rate=0.0004,
+                entry_slippage_rate=0.0, sl_exit_slippage_rate=0.0, tp_exit_slippage_rate=0.0,
+                half_spread_rate=0.0,
+            ),
+        ),
+        snap,
+    )
+    ml_zs = rev_zero_slip.position_risk_review_block.data["modeled_loss_if_filled_at_sl"]
+    cb_zs = rev_zero_slip.position_risk_review_block.data["execution_cost_burden"]
+    assert cb_zs["cost_completeness"] == "COMPLETE_WITH_EXPLICIT_ZERO_SLIPPAGE"
+    assert cb_zs["explicit_zero_slippage"] is True
+    assert cb_zs["complete_cost_adjusted_status"] == OutputStatus.VALID.value
+    assert ml_zs["net_loss_complete_cost_adjusted_ex_funding"]["status"] == OutputStatus.VALID.value
+    assert math.isclose(ml_zs["net_loss_complete_cost_adjusted_ex_funding"]["value"], 2_047.2, abs_tol=1e-4)
+
+    # 3) Complete non-zero execution costs -> independent hand oracle:
+    #    entry_c = 60000*(0.0004 + 0.0002 + 0.0001) = 42.0
+    #    sl_c    = 58000*(0.0004 + 0.0003 + 0.0001) = 46.4
+    #    net_sl  = 2000.0 + 42.0 + 46.4 = 2088.4
+    rev_full = build_position_risk_review(
+        PositionRiskReviewRequest(
+            snapshot_digest=snap.snapshot_digest, instrument=BTC_UM, as_of_utc=as_of, horizon="24H",
+            position=pos, decision_origin=DecisionOrigin.EXTERNAL_POSITION.value,
+            cost_assumptions=CostAssumptions(
+                entry_fee_rate=0.0004, exit_fee_rate=0.0004,
+                entry_slippage_rate=0.0002, sl_exit_slippage_rate=0.0003, tp_exit_slippage_rate=0.0001,
+                half_spread_rate=0.0001,
+            ),
+        ),
+        snap,
+    )
+    ml_fc = rev_full.position_risk_review_block.data["modeled_loss_if_filled_at_sl"]
+    cb_fc = rev_full.position_risk_review_block.data["execution_cost_burden"]
+    assert cb_fc["cost_completeness"] == "COMPLETE_EXPLICIT_COSTS"
+    assert cb_fc["explicit_zero_slippage"] is False
+    assert cb_fc["complete_cost_adjusted_status"] == OutputStatus.VALID.value
+    assert math.isclose(cb_fc["entry_cost"], 42.0, abs_tol=1e-4)
+    assert math.isclose(cb_fc["sl_branch_total_cost"], 88.4, abs_tol=1e-4)
+    assert math.isclose(ml_fc["net_loss_complete_cost_adjusted_ex_funding"]["value"], 2_088.4, abs_tol=1e-4)
+
+
+def test_19_fix5_canonical_numeric_hash_nonfinite_zero_coinm_and_partial_telemetry() -> None:
+    as_of = "2025-06-01T00:00:00Z"
+
+    # A) Equivalent numeric inputs canonicalize to identical digests (10000 == 10000.0, -0.0 == 0 == 0.0)
+    assert canonical_sha256({"a": 10_000, "b": 0}) == canonical_sha256({"a": 10_000.0, "b": -0.0})
+    sg_int = StressGridRequest(snapshot_digest="snap_1", instrument=BTC_UM, as_of_utc=as_of, horizon="24H", reference_notional=10_000)
+    sg_flt = StressGridRequest(snapshot_digest="snap_1", instrument=BTC_UM, as_of_utc=as_of, horizon="24H", reference_notional=10_000.0)
+    assert sg_int.request_digest == sg_flt.request_digest
+
+    pr_int = PositionRiskReviewRequest(
+        snapshot_digest="snap_1", instrument=BTC_UM, as_of_utc=as_of, horizon="24H",
+        position=HypotheticalPosition(side="LONG", entry_price=60_000, quantity_base=1),
+        decision_origin=DecisionOrigin.EXTERNAL_POSITION.value,
+        max_loss_budget=2_000, risk_budget_currency="USDT",
+    )
+    pr_flt = PositionRiskReviewRequest(
+        snapshot_digest="snap_1", instrument=BTC_UM, as_of_utc=as_of, horizon="24H",
+        position=HypotheticalPosition(side="LONG", entry_price=60_000.0, quantity_base=1.0),
+        decision_origin=DecisionOrigin.EXTERNAL_POSITION.value,
+        max_loss_budget=2_000.0, risk_budget_currency="USDT",
+    )
+    assert pr_int.request_digest == pr_flt.request_digest
+
+    # B) Reject non-finite inputs across contracts, hashing, and DerivativesSnapshot
+    with pytest.raises(ValueError, match="Non-finite"):
+        canonical_sha256({"x": float("nan")})
+    with pytest.raises(ValueError, match="finite"):
+        StressGridRequest(snapshot_digest="snap_1", instrument=BTC_UM, as_of_utc=as_of, horizon="24H", reference_notional=float("inf"))
+    bad_deriv = DerivativesSnapshot(
+        instrument=BTC_UM, source_identity="bad", data_provenance="UNIT_TEST",
+        observed_at_utc=as_of, available_at_utc=as_of, open_interest_base=float("nan"),
+    )
+    mreq = MarketRiskBriefRequest(instrument=BTC_UM, as_of_utc=as_of, horizon="24H")
+    with pytest.raises(ValueError, match="finite"):
+        build_shared_market_snapshot(mreq, derivatives_snapshot=bad_deriv)
+
+    # C) Reject inverse COIN-M quantities that round to 0 contracts
+    with pytest.raises(ValueError, match="rounds to 0 contracts"):
+        StressGridRequest(
+            snapshot_digest="snap_1", instrument=BTC_COINM, as_of_utc=as_of, horizon="24H",
+            reference_notional=50.0, contract_size_usd=100.0,
+        )
+    with pytest.raises(ValueError, match="rounds to 0 contracts"):
+        PositionRiskReviewRequest(
+            snapshot_digest="snap_1", instrument=BTC_COINM, as_of_utc=as_of, horizon="24H",
+            position=HypotheticalPosition(
+                side="SHORT", entry_price=60_000.0, notional_usd=99.0, contract_size_usd=100.0,
+            ),
+            decision_origin=DecisionOrigin.EXTERNAL_POSITION.value,
+        )
+    with pytest.raises(ValueError, match="rounds to 0 contracts"):
+        PositionRiskReviewRequest(
+            snapshot_digest="snap_1", instrument=BTC_COINM, as_of_utc=as_of, horizon="24H",
+            position=HypotheticalPosition(
+                side="SHORT", entry_price=60_000.0, collateral_amount=0.001, contract_size_usd=100.0,
+            ),
+            decision_origin=DecisionOrigin.EXTERNAL_POSITION.value,
+        )
+
+    # D) Preserve valid independent OI, basis, and DVOL telemetry when funding observations are missing!
+    bars = _make_symmetric_bars(BTC_UM, "2025-04-26T23:55:00Z", 35 * 288 + 1)
+    deriv_no_funding = DerivativesSnapshot(
+        instrument=BTC_UM,
+        source_identity="oi_basis_dvol_only",
+        data_provenance="UNIT_TEST",
+        observed_at_utc=as_of,
+        available_at_utc=as_of,
+        funding_observations=(),  # missing funding!
+        mark_price=60_012.0,
+        index_price=60_000.0,     # basis = (60012/60000 - 1)*10000 = +2.0 bps exact!
+        open_interest_base=85_000.0,
+        dvol_30d_pct=52.5,
+    )
+    snap_nf = build_shared_market_snapshot(mreq, bar_series=bars, derivatives_snapshot=deriv_no_funding)
+    brief_nf = build_market_risk_brief(mreq, snap_nf)
+    dc = brief_nf.derivatives_context_block.data
+    assert dc["funding_status"] == OutputStatus.INSUFFICIENT_DATA.value
+    assert dc["latest_funding_rate_per_8h"]["status"] == OutputStatus.INSUFFICIENT_DATA.value
+    assert dc["partial_telemetry_available"] is True
+    assert dc["mark_index_basis_bps"]["status"] == OutputStatus.VALID.value
+    assert math.isclose(dc["mark_index_basis_bps"]["value"], 2.0, abs_tol=1e-4)
+    assert dc["open_interest_base"]["status"] == OutputStatus.VALID.value
+    assert dc["open_interest_base"]["value"] == 85_000.0
+    assert dc["dvol_30d_pct"]["status"] == OutputStatus.VALID.value
+    assert dc["dvol_30d_pct"]["value"] == 52.5
 

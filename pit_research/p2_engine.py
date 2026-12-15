@@ -35,6 +35,7 @@ from .p2_contracts import (
     SharedMarketSnapshot,
     StressGridAssessment,
     StressGridRequest,
+    _normalize_for_json,
     canonical_sha256,
 )
 from .risk_contract import (
@@ -55,6 +56,7 @@ from .risk_contract import (
     clean_float,
     format_utc_ms,
     parse_utc_iso_to_ms,
+    require_finite,
 )
 from .risk_geometry import (
     BarSeries,
@@ -190,6 +192,83 @@ def _extract_matured_non_overlapping_windows(
     }
 
 
+def _classify_execution_costs(
+    costs: CostAssumptions | None,
+    *,
+    include_tp_branch: bool = True,
+) -> dict[str, Any]:
+    """Fix 4: Explicitly distinguish missing slippage/spread vs explicit zero vs complete costs.
+
+    Never silently equates missing slippage (`None`) to an explicit zero-slippage model.
+    """
+    if costs is None or not costs.has_branch_execution_costs():
+        missing_fees: list[str] = []
+        if costs is None or costs.entry_fee_rate is None:
+            missing_fees.append("entry_fee_rate")
+        if costs is None or costs.resolved_sl_exit_fee_rate is None:
+            missing_fees.append("sl_exit_fee_rate")
+        if include_tp_branch and (costs is None or costs.resolved_tp_exit_fee_rate is None):
+            missing_fees.append("tp_exit_fee_rate")
+        return {
+            "has_fee_assumptions": False,
+            "cost_completeness": "UNAVAILABLE",
+            "complete_cost_adjusted_status": OutputStatus.INSUFFICIENT_DATA.value,
+            "fee_only_available": False,
+            "explicit_zero_slippage": False,
+            "missing_cost_components": missing_fees,
+            "caveats": ["EXECUTION_COST_ASSUMPTIONS_UNAVAILABLE"],
+        }
+
+    missing_exec: list[str] = []
+    if costs.entry_slippage_rate is None:
+        missing_exec.append("entry_slippage_rate")
+    if costs.sl_exit_slippage_rate is None:
+        missing_exec.append("sl_exit_slippage_rate")
+    if include_tp_branch and costs.tp_exit_slippage_rate is None:
+        missing_exec.append("tp_exit_slippage_rate")
+    if costs.half_spread_rate is None:
+        missing_exec.append("half_spread_rate")
+
+    if missing_exec:
+        return {
+            "has_fee_assumptions": True,
+            "cost_completeness": "FEE_ONLY_MISSING_SLIPPAGE_OR_SPREAD",
+            "complete_cost_adjusted_status": OutputStatus.INSUFFICIENT_DATA.value,
+            "fee_only_available": True,
+            "explicit_zero_slippage": False,
+            "missing_cost_components": missing_exec,
+            "caveats": [
+                "MISSING_SLIPPAGE_OR_SPREAD_NOT_MODELED_AS_ZERO",
+                "NET_RESULT_REFLECTS_EXPLICIT_FEES_AND_SUPPLIED_COMPONENTS_ONLY",
+            ],
+        }
+
+    slip_vals = [costs.entry_slippage_rate, costs.sl_exit_slippage_rate]
+    if include_tp_branch:
+        slip_vals.append(costs.tp_exit_slippage_rate)
+    all_zero_slip = all(v == 0.0 for v in slip_vals)
+    if all_zero_slip:
+        return {
+            "has_fee_assumptions": True,
+            "cost_completeness": "COMPLETE_WITH_EXPLICIT_ZERO_SLIPPAGE",
+            "complete_cost_adjusted_status": OutputStatus.VALID.value,
+            "fee_only_available": True,
+            "explicit_zero_slippage": True,
+            "missing_cost_components": [],
+            "caveats": ["EXPLICIT_ZERO_SLIPPAGE_USER_ASSUMPTION"],
+        }
+
+    return {
+        "has_fee_assumptions": True,
+        "cost_completeness": "COMPLETE_EXPLICIT_COSTS",
+        "complete_cost_adjusted_status": OutputStatus.VALID.value,
+        "fee_only_available": True,
+        "explicit_zero_slippage": False,
+        "missing_cost_components": [],
+        "caveats": ["COMPLETE_EXPLICIT_EXECUTION_COSTS_MODELED"],
+    }
+
+
 def _build_derivatives_context_dict(
     instrument: InstrumentIdentity,
     as_of_ms: int,
@@ -197,12 +276,23 @@ def _build_derivatives_context_dict(
     historical_replay_mode: bool,
     derivatives_snapshot: DerivativesSnapshot | None,
 ) -> tuple[dict[str, Any], float | None, bool | None]:
-    """Build causally filtered derivatives telemetry dictionary for SharedMarketSnapshot."""
+    """Build causally filtered derivatives telemetry dictionary for SharedMarketSnapshot.
+
+    Fix 5: Rejects non-finite snapshot values and preserves valid independent OI, basis,
+    and DVOL telemetry even when funding observations are missing or stale.
+    """
     if derivatives_snapshot is not None and not derivatives_snapshot.instrument.matches(instrument):
         raise InstrumentMismatchError(
             f"DerivativesSnapshot instrument {derivatives_snapshot.instrument.canonical_key!r} "
             f"does not match requested instrument {instrument.canonical_key!r}."
         )
+
+    # Fix 5: Reject non-finite telemetry inputs explicitly
+    if derivatives_snapshot is not None:
+        for fname in ("mark_price", "index_price", "open_interest_base", "dvol_30d_pct"):
+            val = getattr(derivatives_snapshot, fname)
+            if val is not None:
+                require_finite(val, f"DerivativesSnapshot.{fname}")
 
     snap_avail_ok = False
     if derivatives_snapshot is not None:
@@ -221,6 +311,10 @@ def _build_derivatives_context_dict(
     snap_oi = derivatives_snapshot.open_interest_base if (derivatives_snapshot and snap_avail_ok) else None
     snap_dvol = derivatives_snapshot.dvol_30d_pct if (derivatives_snapshot and snap_avail_ok) else None
 
+    basis_bps = None
+    if snap_mark is not None and snap_index is not None and snap_index > 0:
+        basis_bps = ((snap_mark / snap_index) - 1.0) * 10_000.0
+
     if instrument.instrument_type != InstrumentType.USD_M_PERPETUAL.value:
         has_snap = derivatives_snapshot is not None and snap_avail_ok
         return (
@@ -230,6 +324,15 @@ def _build_derivatives_context_dict(
                 "funding_applicability": DependencyClass.NOT_APPLICABLE.value,
                 "mark_price": clean_float(snap_mark, 4),
                 "index_price": clean_float(snap_index, 4),
+                "mark_index_basis_bps": _metric(
+                    basis_bps,
+                    unit="bps",
+                    horizon="point_in_time",
+                    coverage=derivatives_snapshot.source_identity if derivatives_snapshot else "none",
+                    value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
+                    status=OutputStatus.VALID if basis_bps is not None else OutputStatus.INSUFFICIENT_DATA,
+                    digits=3,
+                ),
                 "source_identity": derivatives_snapshot.source_identity if derivatives_snapshot else None,
                 "data_provenance": derivatives_snapshot.data_provenance if derivatives_snapshot else None,
                 "note": "Perpetual funding is NOT_APPLICABLE for Spot / COIN-M delivery instruments.",
@@ -249,6 +352,36 @@ def _build_derivatives_context_dict(
             None,
         )
 
+    # Independent OI, basis, and DVOL telemetry blocks (preserved even if funding is absent!)
+    basis_metric = _metric(
+        basis_bps,
+        unit="bps",
+        horizon="point_in_time",
+        coverage=derivatives_snapshot.source_identity,
+        value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
+        status=OutputStatus.VALID if basis_bps is not None else OutputStatus.INSUFFICIENT_DATA,
+        digits=3,
+    )
+    oi_metric = _metric(
+        snap_oi,
+        unit="base_asset",
+        horizon="point_in_time",
+        coverage=derivatives_snapshot.source_identity,
+        value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
+        status=OutputStatus.VALID if snap_oi is not None else OutputStatus.INSUFFICIENT_DATA,
+        digits=4,
+    )
+    dvol_metric = _metric(
+        snap_dvol,
+        unit="pct_annualized_30d_iv",
+        horizon="30D",
+        coverage=derivatives_snapshot.source_identity,
+        value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
+        status=OutputStatus.VALID if snap_dvol is not None else OutputStatus.INSUFFICIENT_DATA,
+        caveats=("30D_IV_INDEX_DO_NOT_EQUATE_TO_1D_OR_3D_RV",),
+        digits=3,
+    )
+
     eligible_funding = [
         f
         for f in derivatives_snapshot.funding_observations
@@ -258,13 +391,51 @@ def _build_derivatives_context_dict(
     ]
     eligible_funding.sort(key=lambda f: f.funding_time_ms)
     if not eligible_funding:
+        avail_fields = [
+            name
+            for name, m in (
+                ("mark_index_basis_bps", basis_metric),
+                ("open_interest_base", oi_metric),
+                ("dvol_30d_pct", dvol_metric),
+            )
+            if m["status"] == OutputStatus.VALID.value
+        ]
         return (
             {
                 "status": OutputStatus.INSUFFICIENT_DATA.value,
+                "funding_status": OutputStatus.INSUFFICIENT_DATA.value,
+                "partial_telemetry_available": bool(avail_fields),
+                "available_telemetry_fields": avail_fields,
                 "semantic_label": P2SemanticLabel.OBSERVATIONAL_TELEMETRY.value,
                 "reason": "No causally available funding observations at as_of_utc.",
+                "latest_funding_rate_per_8h": _metric(
+                    None,
+                    unit="fraction_per_8h",
+                    horizon="8H",
+                    coverage="missing_funding_observations",
+                    value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
+                    status=OutputStatus.INSUFFICIENT_DATA,
+                ),
+                "latest_funding_bps_per_8h": _metric(
+                    None,
+                    unit="bps_per_8h",
+                    horizon="8H",
+                    coverage="missing_funding_observations",
+                    value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
+                    status=OutputStatus.INSUFFICIENT_DATA,
+                ),
+                "funding_is_stale": True,
                 "mark_price": clean_float(snap_mark, 4),
                 "index_price": clean_float(snap_index, 4),
+                "mark_index_basis_bps": basis_metric,
+                "open_interest_base": oi_metric,
+                "dvol_30d_pct": dvol_metric,
+                "provenance": {
+                    "source_identity": derivatives_snapshot.source_identity,
+                    "data_provenance": derivatives_snapshot.data_provenance,
+                    "observed_at_utc": derivatives_snapshot.observed_at_utc if snap_avail_ok else None,
+                    "available_at_utc": derivatives_snapshot.available_at_utc if snap_avail_ok else None,
+                },
             },
             None,
             True,
@@ -278,14 +449,12 @@ def _build_derivatives_context_dict(
         if derivatives_snapshot.is_stale is not None
         else (f_age_ms > settled_max_age_ms)
     )
-    basis_bps = None
-    if snap_mark is not None and snap_index is not None and snap_index > 0:
-        basis_bps = ((snap_mark / snap_index) - 1.0) * 10_000.0
     d_status = OutputStatus.INSUFFICIENT_DATA if funding_is_stale else OutputStatus.VALID
 
     return (
         {
             "status": d_status.value,
+            "funding_status": d_status.value,
             "semantic_label": P2SemanticLabel.OBSERVATIONAL_TELEMETRY.value,
             "latest_funding_rate_per_8h": _metric(
                 latest_f.funding_rate_per_8h,
@@ -308,34 +477,9 @@ def _build_derivatives_context_dict(
             ),
             "funding_is_stale": funding_is_stale,
             "funding_age_seconds": clean_float(f_age_ms / 1000.0, 2),
-            "mark_index_basis_bps": _metric(
-                basis_bps,
-                unit="bps",
-                horizon="point_in_time",
-                coverage=derivatives_snapshot.source_identity,
-                value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
-                status=OutputStatus.VALID if basis_bps is not None else OutputStatus.INSUFFICIENT_DATA,
-                digits=3,
-            ),
-            "open_interest_base": _metric(
-                snap_oi,
-                unit="base_asset",
-                horizon="point_in_time",
-                coverage=derivatives_snapshot.source_identity,
-                value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
-                status=OutputStatus.VALID if snap_oi is not None else OutputStatus.INSUFFICIENT_DATA,
-                digits=4,
-            ),
-            "dvol_30d_pct": _metric(
-                snap_dvol,
-                unit="pct_annualized_30d_iv",
-                horizon="30D",
-                coverage=derivatives_snapshot.source_identity,
-                value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
-                status=OutputStatus.VALID if snap_dvol is not None else OutputStatus.INSUFFICIENT_DATA,
-                caveats=("30D_IV_INDEX_DO_NOT_EQUATE_TO_1D_OR_3D_RV",),
-                digits=3,
-            ),
+            "mark_index_basis_bps": basis_metric,
+            "open_interest_base": oi_metric,
+            "dvol_30d_pct": dvol_metric,
             "provenance": {
                 "source_identity": derivatives_snapshot.source_identity,
                 "data_provenance": derivatives_snapshot.data_provenance,
@@ -466,10 +610,13 @@ def build_shared_market_snapshot(
             "bars_sha256": bar_digest,
             "publication_lag_ms": pub_lag,
             "derivatives_context": deriv_ctx,
+            "latest_funding_rate_per_8h": latest_fr,
+            "funding_is_stale": funding_stale,
             "source_identities": sources,
             "data_provenance": data_prov,
             "coverage_ratio": cov_ratio,
             "missing_bars": miss_bars,
+            "max_data_age_seconds": request.max_data_age_seconds,
             "freshness_status": freshness,
             "historical_replay_mode": request.historical_replay_mode,
         },
@@ -713,8 +860,8 @@ def build_market_risk_brief(
         abstention_reasons=() if ewma_status == OutputStatus.BASELINE_ONLY.value else (f"EWMA_{ewma_status}",),
     )
 
-    # 5) Derivatives Context Block
-    d_ctx = dict(snapshot.derivatives_context)
+    # 5) Derivatives Context Block (deep detached plain copy from immutable snapshot)
+    d_ctx = _normalize_for_json(snapshot.derivatives_context)
     d_status = d_ctx.get("status", OutputStatus.INSUFFICIENT_DATA.value)
     deriv_block = AssessmentBlock(
         status=d_status,
@@ -839,73 +986,110 @@ def build_objective_stress_grid(
         )
 
     is_inverse = request.instrument.instrument_type == InstrumentType.COIN_M_DELIVERY.value
+    is_spot_cash = (
+        request.instrument.instrument_type == InstrumentType.SPOT.value
+        and request.margin_model == MarginModel.CASH_SPOT.value
+    )
     costs = request.cost_assumptions
-    has_exec_costs = costs is not None and costs.has_branch_execution_costs()
+    cost_sem = _classify_execution_costs(costs, include_tp_branch=False)
+    has_exec_costs = bool(cost_sem["has_fee_assumptions"])
     entry_fee = (costs.entry_fee_rate or 0.0) if has_exec_costs and costs else 0.0
     exit_fee = (costs.resolved_sl_exit_fee_rate or 0.0) if has_exec_costs and costs else 0.0
     entry_slip = (costs.entry_slippage_rate or 0.0) if costs else 0.0
     exit_slip = (costs.sl_exit_slippage_rate or 0.0) if costs else 0.0
     half_spread = (costs.half_spread_rate or 0.0) if costs else 0.0
 
-    # Symmetric hypothetical liquidation summary ONLY if notional AND full margin specs exist
+    # Fix 2 & Fix 3: Liquidation summary status computed strictly from actual per-side P1 results
     liq_summary: dict[str, Any]
     if request.reference_notional is None:
         liq_summary = {
             "status": OutputStatus.INSUFFICIENT_DATA.value,
             "reason": "No reference_notional supplied; stress grid reports objective price levels only.",
         }
+    elif is_spot_cash:
+        pos_long = HypotheticalPosition(
+            side=PositionSide.LONG.value,
+            entry_price=ref_price,
+            quantity_base=request.reference_notional / ref_price,
+            margin_model=MarginModel.CASH_SPOT.value,
+            collateral_amount=request.collateral_amount,
+            collateral_currency=request.collateral_currency,
+        )
+        p1_long = RiskProfileRequest(
+            instrument=request.instrument,
+            as_of_utc=snapshot.as_of_utc,
+            horizon=request.horizon,
+            hypothetical_position=pos_long,
+            cost_assumptions=costs,
+            historical_replay_mode=snapshot.historical_replay_mode,
+        )
+        long_liq = compute_scenario_geometry(p1_long, observed_market_price_available=True).data.get("liquidation_boundary")
+        short_liq = {
+            "label": "ESTIMATED_LIQUIDATION_BOUNDARY",
+            "status": OutputStatus.INSUFFICIENT_DATA.value,
+            "reason": "SPOT_CASH_SHORT_UNSUPPORTED_WITHOUT_EXPLICIT_BORROW_OR_MARGIN_CONTRACT",
+            "caveats": ["SPOT_CASH_ACCOUNT_CANNOT_SHORT_WITHOUT_BORROW_CONTRACT"],
+        }
+        liq_summary = {
+            "status": long_liq.get("status", OutputStatus.INSUFFICIENT_DATA.value) if isinstance(long_liq, dict) else OutputStatus.INSUFFICIENT_DATA.value,
+            "direction_selection": "SPOT_CASH_LONG_ONLY_SHORT_SUPPRESSED",
+            "hypothetical_long_liquidation": long_liq,
+            "hypothetical_short_liquidation": short_liq,
+        }
     else:
-        missing_liq: list[str] = []
-        if request.collateral_amount is None:
-            missing_liq.append("collateral_amount")
-        if request.maintenance_margin_rate is None:
-            missing_liq.append("maintenance_margin_rate")
-        liq_fee_r = costs.liquidation_fee_rate if costs is not None else None
-        if liq_fee_r is None and request.fee_reserve_amount is None:
-            missing_liq.append("liquidation_fee_rate_or_fee_reserve_amount")
-        if not request.mark_price_convention:
-            missing_liq.append("mark_price_convention")
+        # Delegate symmetrically to P1 compute_scenario_geometry for BOTH Long and Short;
+        # derive overall status strictly from the actual per-side P1 results (covers isolated/cross/portfolio!)
+        liq_by_side: dict[str, Any] = {}
+        for side in (PositionSide.LONG.value, PositionSide.SHORT.value):
+            pos = HypotheticalPosition(
+                side=side,
+                entry_price=ref_price,
+                quantity_base=(None if is_inverse else request.reference_notional / ref_price),
+                notional_usd=(request.reference_notional if is_inverse else None),
+                margin_model=request.margin_model,
+                collateral_amount=request.collateral_amount,
+                collateral_currency=request.collateral_currency,
+                maintenance_margin_rate=request.maintenance_margin_rate,
+                fee_reserve_amount=request.fee_reserve_amount,
+                contract_size_usd=request.contract_size_usd,
+                mark_price_convention=request.mark_price_convention,
+            )
+            p1_req = RiskProfileRequest(
+                instrument=request.instrument,
+                as_of_utc=snapshot.as_of_utc,
+                horizon=request.horizon,
+                hypothetical_position=pos,
+                cost_assumptions=costs,
+                historical_replay_mode=snapshot.historical_replay_mode,
+            )
+            liq_by_side[side.lower()] = compute_scenario_geometry(
+                p1_req, observed_market_price_available=True
+            ).data.get("liquidation_boundary")
 
-        if missing_liq:
-            liq_summary = {
-                "status": OutputStatus.INSUFFICIENT_DATA.value,
-                "missing_specifications": missing_liq,
-                "reason": "Liquidation is never inferred from reference_notional alone; explicit margin assumptions required.",
-            }
-        else:
-            # Delegate symmetrically to P1 compute_scenario_geometry for BOTH Long and Short
-            liq_by_side: dict[str, Any] = {}
-            for side in (PositionSide.LONG.value, PositionSide.SHORT.value):
-                pos = HypotheticalPosition(
-                    side=side,
-                    entry_price=ref_price,
-                    quantity_base=(None if is_inverse else request.reference_notional / ref_price),
-                    notional_usd=(request.reference_notional if is_inverse else None),
-                    margin_model=request.margin_model,
-                    collateral_amount=request.collateral_amount,
-                    collateral_currency=request.collateral_currency,
-                    maintenance_margin_rate=request.maintenance_margin_rate,
-                    fee_reserve_amount=request.fee_reserve_amount,
-                    contract_size_usd=request.contract_size_usd,
-                    mark_price_convention=request.mark_price_convention,
-                )
-                p1_req = RiskProfileRequest(
-                    instrument=request.instrument,
-                    as_of_utc=snapshot.as_of_utc,
-                    horizon=request.horizon,
-                    hypothetical_position=pos,
-                    cost_assumptions=costs,
-                    historical_replay_mode=snapshot.historical_replay_mode,
-                )
-                liq_by_side[side.lower()] = compute_scenario_geometry(
-                    p1_req, observed_market_price_available=True
-                ).data.get("liquidation_boundary")
-            liq_summary = {
-                "status": OutputStatus.VALID.value,
-                "direction_selection": "SYMMETRIC_BOTH_SIDES_NONE_SELECTED",
-                "hypothetical_long_liquidation": liq_by_side["long"],
-                "hypothetical_short_liquidation": liq_by_side["short"],
-            }
+        long_res = liq_by_side["long"] or {"status": OutputStatus.INSUFFICIENT_DATA.value}
+        short_res = liq_by_side["short"] or {"status": OutputStatus.INSUFFICIENT_DATA.value}
+        both_valid = (
+            long_res.get("status") == OutputStatus.VALID.value
+            and short_res.get("status") == OutputStatus.VALID.value
+        )
+        agg_missing: list[str] = []
+        agg_reasons: list[str] = []
+        for s_lbl, res_obj in (("long", long_res), ("short", short_res)):
+            if res_obj.get("status") != OutputStatus.VALID.value:
+                for m_spec in res_obj.get("missing_specifications") or ():
+                    if m_spec not in agg_missing:
+                        agg_missing.append(m_spec)
+                if res_obj.get("reason"):
+                    agg_reasons.append(f"{s_lbl}:{res_obj['reason']}")
+        liq_summary = {
+            "status": OutputStatus.VALID.value if both_valid else OutputStatus.INSUFFICIENT_DATA.value,
+            "margin_model": request.margin_model,
+            "direction_selection": "SYMMETRIC_BOTH_SIDES_NONE_SELECTED",
+            "hypothetical_long_liquidation": long_res,
+            "hypothetical_short_liquidation": short_res,
+            "missing_specifications": agg_missing,
+            "branch_reasons": agg_reasons,
+        }
 
     # Build symmetric shock rows
     rows: list[dict[str, Any]] = []
@@ -946,6 +1130,8 @@ def build_objective_stress_grid(
                 q_usd = notional
                 if request.contract_size_usd is not None:
                     q_usd = float(math.floor(notional / request.contract_size_usd)) * request.contract_size_usd
+                    if q_usd <= 0.0:
+                        raise ValueError("Inverse COIN-M reference_notional rounds to 0 contracts")
                 e_cost_btc = (q_usd / ref_price) * (entry_fee + entry_slip + half_spread) if has_exec_costs else 0.0
                 x_cost_btc = (q_usd / p_shock) * (exit_fee + exit_slip + half_spread) if has_exec_costs else 0.0
                 for side_sign, target in ((1.0, "long"), (-1.0, "short")):
@@ -953,12 +1139,14 @@ def build_objective_stress_grid(
                     np_btc = (gp_btc - e_cost_btc - x_cost_btc) if has_exec_costs else None
                     eq_btc = (request.collateral_amount + gp_btc) if request.collateral_amount is not None else None
                     col_obj = {
+                        "status": OutputStatus.VALID.value,
                         "semantic_label": P2SemanticLabel.DETERMINISTIC_GEOMETRY.value,
                         "hypothetical_assumption": "SYMMETRIC_REFERENCE_NOTIONAL_EXAMPLE",
                         "notional_usd": clean_float(q_usd, 4),
                         "gross_pnl_btc": clean_float(gp_btc, 8),
                         "gross_pnl_usd_equiv": clean_float(gp_btc * p_shock, 4),
                         "net_pnl_btc": clean_float(np_btc, 8),
+                        "cost_completeness": cost_sem["cost_completeness"],
                         "equity_btc_gross": clean_float(eq_btc, 8),
                     }
                     if target == "long":
@@ -970,16 +1158,28 @@ def build_objective_stress_grid(
                 e_cost_q = notional * (entry_fee + entry_slip + half_spread) if has_exec_costs else 0.0
                 x_cost_q = (qty_base * p_shock) * (exit_fee + exit_slip + half_spread) if has_exec_costs else 0.0
                 for side_sign, target in ((1.0, "long"), (-1.0, "short")):
+                    if target == "short" and is_spot_cash:
+                        hyp_short = {
+                            "status": OutputStatus.INSUFFICIENT_DATA.value,
+                            "semantic_label": P2SemanticLabel.DETERMINISTIC_GEOMETRY.value,
+                            "reason": "SPOT_CASH_SHORT_UNSUPPORTED_WITHOUT_EXPLICIT_BORROW_OR_MARGIN_CONTRACT",
+                            "caveats": ["SPOT_CASH_ACCOUNT_CANNOT_SHORT_WITHOUT_BORROW_CONTRACT"],
+                        }
+                        continue
                     gp_q = side_sign * qty_base * (p_shock - ref_price)
                     np_q = (gp_q - e_cost_q - x_cost_q) if has_exec_costs else None
                     eq_q = (request.collateral_amount + gp_q) if request.collateral_amount is not None else None
                     col_obj = {
+                        "status": OutputStatus.VALID.value,
                         "semantic_label": P2SemanticLabel.DETERMINISTIC_GEOMETRY.value,
-                        "hypothetical_assumption": "SYMMETRIC_REFERENCE_NOTIONAL_EXAMPLE",
+                        "hypothetical_assumption": (
+                            "SPOT_CASH_LONG_EXAMPLE" if is_spot_cash else "SYMMETRIC_REFERENCE_NOTIONAL_EXAMPLE"
+                        ),
                         "reference_notional_quote": clean_float(notional, 4),
                         "quantity_base": clean_float(qty_base, 8),
                         "gross_pnl_quote": clean_float(gp_q, 4),
                         "net_pnl_ex_funding_quote": clean_float(np_q, 4),
+                        "cost_completeness": cost_sem["cost_completeness"],
                         "equity_quote_gross": clean_float(eq_q, 4),
                     }
                     if target == "long":
@@ -1006,6 +1206,7 @@ def build_objective_stress_grid(
             "reference_price": ref_price,
             "reference_price_provenance": snapshot.reference_price_provenance,
             "reference_notional_supplied": request.reference_notional,
+            "execution_cost_semantics": cost_sem,
             "rows": rows,
             "liquidation_summary": liq_summary,
         },
@@ -1241,9 +1442,15 @@ def build_position_risk_review(
     tp_cost_val: float | None = None
 
     costs = request.cost_assumptions
-    has_exec_costs = costs is not None and costs.has_branch_execution_costs()
+    cost_sem = _classify_execution_costs(costs, include_tp_branch=(pos.take_profit_price is not None))
+    has_exec_costs = bool(cost_sem["has_fee_assumptions"])
+    spot_cash_short_unsupported = (
+        request.instrument.instrument_type == InstrumentType.SPOT.value
+        and pos.margin_model == MarginModel.CASH_SPOT.value
+        and not is_long
+    )
 
-    if p1_geom.status == OutputStatus.VALID.value and sl_valid and sl is not None:
+    if not spot_cash_short_unsupported and p1_geom.status == OutputStatus.VALID.value and sl_valid and sl is not None:
         ps = gdata["position_summary"]
         side_sign = 1.0 if is_long else -1.0
         entry_fee = (costs.entry_fee_rate or 0.0) if has_exec_costs and costs else 0.0
@@ -1281,9 +1488,12 @@ def build_position_risk_review(
                 else:
                     net_loss_f_adj_val = net_loss_ex_f_val
 
+    net_cost_caveats = tuple(["INCLUDES_EXPLICIT_ENTRY_AND_SL_EXIT_COSTS_ONLY"] + list(cost_sem["caveats"]))
+    complete_cost_ok = cost_sem["complete_cost_adjusted_status"] == OutputStatus.VALID.value
     modeled_sl_loss: dict[str, Any] = {
         "semantic_label": P2SemanticLabel.MODELED_LOSS_IF_FILLED_AT_SL.value,
         "status": OutputStatus.VALID.value if gross_loss_val is not None else OutputStatus.INSUFFICIENT_DATA.value,
+        "execution_cost_semantics": cost_sem,
         "gross_loss_amount": _metric(
             gross_loss_val,
             unit=unit_loss,
@@ -1298,20 +1508,34 @@ def build_position_risk_review(
             net_loss_ex_f_val,
             unit=unit_loss,
             horizon=request.horizon,
-            coverage="deterministic_from_inputs",
+            coverage=cost_sem["cost_completeness"],
             value_role=ValueRole.DETERMINISTIC_SCENARIO,
             status=OutputStatus.VALID if net_loss_ex_f_val is not None else OutputStatus.INSUFFICIENT_DATA,
-            caveats=("INCLUDES_EXPLICIT_ENTRY_AND_SL_EXIT_COSTS_ONLY",),
+            caveats=net_cost_caveats,
+            digits=8 if is_inverse else 4,
+        ),
+        "net_loss_complete_cost_adjusted_ex_funding": _metric(
+            net_loss_ex_f_val if complete_cost_ok else None,
+            unit=unit_loss,
+            horizon=request.horizon,
+            coverage=cost_sem["cost_completeness"],
+            value_role=ValueRole.DETERMINISTIC_SCENARIO,
+            status=(
+                OutputStatus.VALID
+                if (net_loss_ex_f_val is not None and complete_cost_ok)
+                else OutputStatus.INSUFFICIENT_DATA
+            ),
+            caveats=net_cost_caveats,
             digits=8 if is_inverse else 4,
         ),
         "net_loss_funding_adjusted_amount": _metric(
             net_loss_f_adj_val,
             unit=unit_loss,
             horizon=request.horizon,
-            coverage="deterministic_from_inputs",
+            coverage=cost_sem["cost_completeness"],
             value_role=ValueRole.DETERMINISTIC_SCENARIO,
             status=OutputStatus.VALID if net_loss_f_adj_val is not None else OutputStatus.INSUFFICIENT_DATA,
-            caveats=("FUNDING_SENSITIVITY_NOT_GUARANTEED_FUTURE_FUNDING",),
+            caveats=("FUNDING_SENSITIVITY_NOT_GUARANTEED_FUTURE_FUNDING",) + tuple(cost_sem["caveats"]),
             digits=8 if is_inverse else 4,
         ),
     }
@@ -1356,11 +1580,16 @@ def build_position_risk_review(
             "exceeds_budget_net_ex_funding": (n_util > 1.0) if n_util is not None else None,
         }
 
-    # 3) Execution-cost burden
+    # 3) Execution-cost burden (Fix 4: explicit fee-only vs explicit-zero vs complete semantics)
     if has_exec_costs and sl_cost_val is not None and gross_loss_val is not None and gross_loss_val > 0.0:
         gross_tp_gain = (be.get("gross_gain_at_tp") or {}).get("value") if isinstance(be, dict) else None
         cost_burden: dict[str, Any] = {
             "status": OutputStatus.VALID.value,
+            "complete_cost_adjusted_status": cost_sem["complete_cost_adjusted_status"],
+            "cost_completeness": cost_sem["cost_completeness"],
+            "explicit_zero_slippage": cost_sem["explicit_zero_slippage"],
+            "missing_cost_components": cost_sem["missing_cost_components"],
+            "caveats": cost_sem["caveats"],
             "semantic_label": P2SemanticLabel.DETERMINISTIC_GEOMETRY.value,
             "unit": unit_loss,
             "entry_cost": clean_float(entry_cost_val, 8 if is_inverse else 4),
@@ -1376,6 +1605,9 @@ def build_position_risk_review(
     else:
         cost_burden = {
             "status": OutputStatus.INSUFFICIENT_DATA.value,
+            "complete_cost_adjusted_status": OutputStatus.INSUFFICIENT_DATA.value,
+            "cost_completeness": cost_sem["cost_completeness"],
+            "missing_cost_components": cost_sem["missing_cost_components"],
             "reason": "Explicit execution cost assumptions or valid SL distance unavailable.",
         }
 
@@ -1423,38 +1655,68 @@ def build_position_risk_review(
                 "caveats": ["CONDITIONAL_ESTIMATE_NOT_EXCHANGE_EXACT"],
             }
 
-    review_block = AssessmentBlock(
-        status=p1_geom.status,
-        dependencies={
-            "position": DependencyClass.REQUIRED.value,
-            "decision_origin": DependencyClass.REQUIRED.value,
-            "cost_assumptions": DependencyClass.OPTIONAL.value,
-            "max_loss_budget": DependencyClass.OPTIONAL.value,
-            "funding_sensitivity": (
-                DependencyClass.OPTIONAL.value
-                if request.instrument.instrument_type == InstrumentType.USD_M_PERPETUAL.value
-                else DependencyClass.NOT_APPLICABLE.value
+    if spot_cash_short_unsupported:
+        review_block = AssessmentBlock(
+            status=OutputStatus.INSUFFICIENT_DATA.value,
+            dependencies={
+                "position": DependencyClass.REQUIRED.value,
+                "decision_origin": DependencyClass.REQUIRED.value,
+                "spot_borrow_or_margin_contract": DependencyClass.REQUIRED.value,
+            },
+            data={
+                "semantic_label": P2SemanticLabel.DETERMINISTIC_GEOMETRY.value,
+                "decision_origin": request.decision_origin,
+                "reason": "SPOT_CASH_SHORT_UNSUPPORTED_WITHOUT_EXPLICIT_BORROW_OR_MARGIN_CONTRACT",
+                "modeled_loss_if_filled_at_sl": {
+                    "semantic_label": P2SemanticLabel.MODELED_LOSS_IF_FILLED_AT_SL.value,
+                    "status": OutputStatus.INSUFFICIENT_DATA.value,
+                },
+                "liquidation_boundary": {
+                    "label": "ESTIMATED_LIQUIDATION_BOUNDARY",
+                    "status": OutputStatus.INSUFFICIENT_DATA.value,
+                    "reason": "SPOT_CASH_SHORT_UNSUPPORTED_WITHOUT_EXPLICIT_BORROW_OR_MARGIN_CONTRACT",
+                },
+                "liquidation_before_sl_warning": {
+                    "status": OutputStatus.INSUFFICIENT_DATA.value,
+                    "warning_triggered": None,
+                },
+            },
+            caveats=("SPOT_CASH_ACCOUNT_CANNOT_SHORT_WITHOUT_BORROW_CONTRACT",),
+            abstention_reasons=("SPOT_CASH_SHORT_UNSUPPORTED_WITHOUT_EXPLICIT_BORROW_OR_MARGIN_CONTRACT",),
+        )
+    else:
+        review_block = AssessmentBlock(
+            status=p1_geom.status,
+            dependencies={
+                "position": DependencyClass.REQUIRED.value,
+                "decision_origin": DependencyClass.REQUIRED.value,
+                "cost_assumptions": DependencyClass.OPTIONAL.value,
+                "max_loss_budget": DependencyClass.OPTIONAL.value,
+                "funding_sensitivity": (
+                    DependencyClass.OPTIONAL.value
+                    if request.instrument.instrument_type == InstrumentType.USD_M_PERPETUAL.value
+                    else DependencyClass.NOT_APPLICABLE.value
+                ),
+                "liquidation_assumptions": DependencyClass.OPTIONAL.value,
+            },
+            data={
+                "semantic_label": P2SemanticLabel.DETERMINISTIC_GEOMETRY.value,
+                "decision_origin": request.decision_origin,
+                "modeled_loss_if_filled_at_sl": modeled_sl_loss,
+                "risk_budget_utilization": budget_sec,
+                "execution_cost_burden": cost_burden,
+                "funding_adjusted_sensitivity": funding_sec,
+                "liquidation_boundary": liq,
+                "liquidation_before_sl_warning": liq_warn,
+                "break_even_win_rate": be,
+                "risk_reward_geometry": rr,
+            },
+            caveats=(
+                "USER_DECLARED_DECISION_ORIGIN_NOT_VERIFIED_ALPHA",
+                "NO_ENTRY_SL_OR_TP_GENERATION_OR_OPTIMIZATION",
             ),
-            "liquidation_assumptions": DependencyClass.OPTIONAL.value,
-        },
-        data={
-            "semantic_label": P2SemanticLabel.DETERMINISTIC_GEOMETRY.value,
-            "decision_origin": request.decision_origin,
-            "modeled_loss_if_filled_at_sl": modeled_sl_loss,
-            "risk_budget_utilization": budget_sec,
-            "execution_cost_burden": cost_burden,
-            "funding_adjusted_sensitivity": funding_sec,
-            "liquidation_boundary": liq,
-            "liquidation_before_sl_warning": liq_warn,
-            "break_even_win_rate": be,
-            "risk_reward_geometry": rr,
-        },
-        caveats=(
-            "USER_DECLARED_DECISION_ORIGIN_NOT_VERIFIED_ALPHA",
-            "NO_ENTRY_SL_OR_TP_GENERATION_OR_OPTIMIZATION",
-        ),
-        abstention_reasons=p1_geom.abstention_reasons,
-    )
+            abstention_reasons=p1_geom.abstention_reasons,
+        )
 
     if has_market_price:
         overall = OutputStatus.VALID

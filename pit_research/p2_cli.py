@@ -152,9 +152,11 @@ def render_stress_grid_text(res: StressGridAssessment) -> str:
             hs = row["hypothetical_short"]
             pnl_txt = ""
             if hl and hs:
-                if "gross_pnl_quote" in hl:
+                if hs.get("status") == OutputStatus.INSUFFICIENT_DATA.value and "gross_pnl_quote" in hl:
+                    pnl_txt = f" | HypLong={hl['gross_pnl_quote']:+.2f} HypShort=UNSUPPORTED(cash_spot)"
+                elif "gross_pnl_quote" in hl and "gross_pnl_quote" in hs:
                     pnl_txt = f" | HypLong={hl['gross_pnl_quote']:+.2f} HypShort={hs['gross_pnl_quote']:+.2f}"
-                else:
+                elif "gross_pnl_btc" in hl and "gross_pnl_btc" in hs:
                     pnl_txt = f" | HypLong={hl['gross_pnl_btc']:+.6f}BTC HypShort={hs['gross_pnl_btc']:+.6f}BTC"
             lines.append(f"  {row['shock_pct']:+6.1f}% -> {row['shocked_price']:>10.2f} | HistExceed={ex_txt}{pnl_txt}")
         lines.append(f"  Liquidation Summary: {sg['data']['liquidation_summary']['status']}")

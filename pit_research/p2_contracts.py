@@ -17,11 +17,13 @@ Governance invariants enforced at contract construction & serialization:
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 import hashlib
 import json
 import math
+from types import MappingProxyType
 from typing import Any
 
 from .risk_contract import (
@@ -90,23 +92,60 @@ class P2SemanticLabel(str, Enum):
     NO_VALIDATED_OPPORTUNITY = "NO_VALIDATED_OPPORTUNITY"
 
 
+def _deep_freeze(obj: Any) -> Any:
+    """Recursively freeze nested mappings/sequences into immutable MappingProxyType/tuple."""
+    if isinstance(obj, Enum):
+        return obj.value
+    if isinstance(obj, Mapping):
+        return MappingProxyType({str(k): _deep_freeze(v) for k, v in obj.items()})
+    if isinstance(obj, (list, tuple)):
+        return tuple(_deep_freeze(v) for v in obj)
+    if isinstance(obj, float):
+        if not math.isfinite(obj):
+            raise ValueError(f"Non-finite float encountered while freezing P2 object: {obj!r}")
+        return 0.0 if obj == 0.0 else obj
+    return obj
+
+
 def _normalize_for_json(obj: Any) -> Any:
     if isinstance(obj, Enum):
         return obj.value
-    if isinstance(obj, dict):
+    if isinstance(obj, Mapping):
         return {str(k): _normalize_for_json(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
         return [_normalize_for_json(v) for v in obj]
     if isinstance(obj, float):
         if not math.isfinite(obj):
             raise ValueError(f"Non-finite float encountered in P2 output: {obj!r}")
+        return 0.0 if obj == 0.0 else obj
+    return obj
+
+
+def _canonicalize_for_hash(obj: Any) -> Any:
+    """Canonicalize equivalent numeric inputs (e.g. 10000 vs 10000.0, -0.0 vs 0) before hashing."""
+    if isinstance(obj, Enum):
+        return obj.value
+    if isinstance(obj, Mapping):
+        return {str(k): _canonicalize_for_hash(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_canonicalize_for_hash(v) for v in obj]
+    if isinstance(obj, bool):
         return obj
+    if isinstance(obj, (int, float)):
+        fv = float(obj)
+        if not math.isfinite(fv):
+            raise ValueError(f"Non-finite numeric value cannot be hashed: {obj!r}")
+        if fv == 0.0:
+            return 0
+        if fv.is_integer():
+            return int(fv)
+        return fv
     return obj
 
 
 def assert_no_forbidden_keys(obj: Any, path: str = "$") -> None:
     """Recursively reject any forbidden recommendation/probability/ranking key."""
-    if isinstance(obj, dict):
+    if isinstance(obj, Mapping):
         for k, v in obj.items():
             ks = str(k)
             if ks in FORBIDDEN_OUTPUT_KEYS:
@@ -118,8 +157,8 @@ def assert_no_forbidden_keys(obj: Any, path: str = "$") -> None:
 
 
 def canonical_sha256(payload: Any, *, prefix: str = "") -> str:
-    """Deterministic SHA-256 over canonical JSON representation."""
-    norm = _normalize_for_json(payload)
+    """Deterministic SHA-256 over canonically normalized JSON representation."""
+    norm = _canonicalize_for_hash(payload)
     assert_no_nan_or_inf(norm)
     encoded = json.dumps(norm, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     digest = hashlib.sha256(encoded).hexdigest()
@@ -214,7 +253,7 @@ class SharedMarketSnapshot:
     bars: tuple[Any, ...]  # tuple[OhlcBar, ...] — kept untyped here to avoid circular imports
     bar_availability_utc: tuple[str, ...]
     publication_lag_ms: int
-    derivatives_context: dict[str, Any]
+    derivatives_context: Mapping[str, Any]
     latest_funding_rate_per_8h: float | None
     funding_is_stale: bool | None
     source_identities: tuple[str, ...]
@@ -247,13 +286,21 @@ class SharedMarketSnapshot:
             rp = require_finite(self.reference_price, "reference_price")
             if rp <= 0.0:
                 raise ValueError("reference_price must be > 0")
+        if self.latest_funding_rate_per_8h is not None:
+            require_finite(self.latest_funding_rate_per_8h, "latest_funding_rate_per_8h")
         cov = require_finite(self.coverage_ratio, "coverage_ratio")
         if cov < 0.0 or cov > 1.0:
             raise ValueError("coverage_ratio must be in [0, 1]")
         if not self.snapshot_digest:
             raise ValueError("snapshot_digest must be non-empty")
-        assert_no_nan_or_inf(self.derivatives_context, "SharedMarketSnapshot.derivatives_context")
-        assert_no_forbidden_keys(self.derivatives_context, "SharedMarketSnapshot.derivatives_context")
+        plain_deriv = _normalize_for_json(self.derivatives_context)
+        assert_no_nan_or_inf(plain_deriv, "SharedMarketSnapshot.derivatives_context")
+        assert_no_forbidden_keys(plain_deriv, "SharedMarketSnapshot.derivatives_context")
+        # Deeply freeze derivatives_context and sequence fields to guarantee snapshot immutability
+        object.__setattr__(self, "derivatives_context", _deep_freeze(plain_deriv))
+        object.__setattr__(self, "bars", tuple(self.bars))
+        object.__setattr__(self, "bar_availability_utc", tuple(self.bar_availability_utc))
+        object.__setattr__(self, "source_identities", tuple(self.source_identities))
 
     def summary_dict(self) -> dict[str, Any]:
         """Serializable metadata summary (excluding raw bar arrays for compact JSON outputs)."""
@@ -328,6 +375,17 @@ class StressGridRequest:
                 fv = require_finite(v, fname)
                 if fv < 0.0:
                     raise ValueError(f"{fname} must be >= 0, got {fv}")
+        # Fix 5: Reject inverse COIN-M reference_notional that rounds to zero contracts
+        if (
+            self.instrument.instrument_type == "coin_m_delivery"
+            and self.reference_notional is not None
+            and self.contract_size_usd is not None
+            and math.floor(self.reference_notional / self.contract_size_usd) < 1
+        ):
+            raise ValueError(
+                f"Inverse COIN-M reference_notional={self.reference_notional} rounds to 0 contracts "
+                f"under contract_size_usd={self.contract_size_usd}"
+            )
 
     @property
     def request_digest(self) -> str:
@@ -369,6 +427,24 @@ class PositionRiskReviewRequest:
                 raise ValueError("max_loss_budget must be > 0")
             if not self.risk_budget_currency or not self.risk_budget_currency.strip():
                 raise ValueError("risk_budget_currency is required when max_loss_budget is supplied")
+        # Fix 5: Reject inverse COIN-M position quantity that rounds to zero contracts
+        if (
+            self.instrument.instrument_type == "coin_m_delivery"
+            and self.position.contract_size_usd is not None
+        ):
+            csz = self.position.contract_size_usd
+            if self.position.notional_usd is not None:
+                if math.floor(self.position.notional_usd / csz) < 1:
+                    raise ValueError(
+                        f"Inverse COIN-M notional_usd={self.position.notional_usd} rounds to 0 contracts "
+                        f"under contract_size_usd={csz}"
+                    )
+            elif self.position.collateral_amount is not None:
+                if math.floor((self.position.collateral_amount * self.position.entry_price) / csz) < 1:
+                    raise ValueError(
+                        f"Inverse COIN-M collateral_amount={self.position.collateral_amount} at "
+                        f"entry_price={self.position.entry_price} rounds to 0 contracts under contract_size_usd={csz}"
+                    )
 
     @property
     def request_digest(self) -> str:
