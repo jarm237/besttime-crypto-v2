@@ -37,6 +37,7 @@ from .p2_contracts import (
     StressGridRequest,
     _normalize_for_json,
     canonical_sha256,
+    resolve_code_version,
 )
 from .risk_contract import (
     AssessmentBlock,
@@ -294,17 +295,20 @@ def _build_derivatives_context_dict(
             if val is not None:
                 require_finite(val, f"DerivativesSnapshot.{fname}")
 
+    # Raw mark/index/OI/DVOL require availability, not merely observation time.
     snap_avail_ok = False
+    missing_availability_timestamp = False
     if derivatives_snapshot is not None:
-        ts_str = derivatives_snapshot.available_at_utc or derivatives_snapshot.observed_at_utc
-        if ts_str is None:
-            snap_avail_ok = True
-        else:
-            snap_ms = parse_utc_iso_to_ms(ts_str)
+        ts_str = derivatives_snapshot.available_at_utc
+        if isinstance(ts_str, str) and ts_str.strip():
+            snap_ms = parse_utc_iso_to_ms(ts_str.strip())
             snap_avail_ok = (
                 snap_ms <= as_of_ms
                 and (not historical_replay_mode or snap_ms < HISTORICAL_REPLAY_CUTOFF_MS)
             )
+        else:
+            missing_availability_timestamp = True
+    availability_caveats = ("MISSING_AVAILABILITY_TIMESTAMP",) if missing_availability_timestamp else ()
 
     snap_mark = derivatives_snapshot.mark_price if (derivatives_snapshot and snap_avail_ok) else None
     snap_index = derivatives_snapshot.index_price if (derivatives_snapshot and snap_avail_ok) else None
@@ -322,6 +326,10 @@ def _build_derivatives_context_dict(
                 "status": OutputStatus.VALID.value if has_snap else OutputStatus.INSUFFICIENT_DATA.value,
                 "semantic_label": P2SemanticLabel.OBSERVATIONAL_TELEMETRY.value,
                 "funding_applicability": DependencyClass.NOT_APPLICABLE.value,
+                "raw_telemetry_availability_status": (
+                    OutputStatus.VALID.value if snap_avail_ok else OutputStatus.INSUFFICIENT_DATA.value
+                ),
+                "availability_caveats": list(availability_caveats),
                 "mark_price": clean_float(snap_mark, 4),
                 "index_price": clean_float(snap_index, 4),
                 "mark_index_basis_bps": _metric(
@@ -331,6 +339,7 @@ def _build_derivatives_context_dict(
                     coverage=derivatives_snapshot.source_identity if derivatives_snapshot else "none",
                     value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
                     status=OutputStatus.VALID if basis_bps is not None else OutputStatus.INSUFFICIENT_DATA,
+                    caveats=availability_caveats,
                     digits=3,
                 ),
                 "source_identity": derivatives_snapshot.source_identity if derivatives_snapshot else None,
@@ -360,6 +369,7 @@ def _build_derivatives_context_dict(
         coverage=derivatives_snapshot.source_identity,
         value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
         status=OutputStatus.VALID if basis_bps is not None else OutputStatus.INSUFFICIENT_DATA,
+        caveats=availability_caveats,
         digits=3,
     )
     oi_metric = _metric(
@@ -369,6 +379,7 @@ def _build_derivatives_context_dict(
         coverage=derivatives_snapshot.source_identity,
         value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
         status=OutputStatus.VALID if snap_oi is not None else OutputStatus.INSUFFICIENT_DATA,
+        caveats=availability_caveats,
         digits=4,
     )
     dvol_metric = _metric(
@@ -378,7 +389,7 @@ def _build_derivatives_context_dict(
         coverage=derivatives_snapshot.source_identity,
         value_role=ValueRole.OBSERVATIONAL_TELEMETRY,
         status=OutputStatus.VALID if snap_dvol is not None else OutputStatus.INSUFFICIENT_DATA,
-        caveats=("30D_IV_INDEX_DO_NOT_EQUATE_TO_1D_OR_3D_RV",),
+        caveats=("30D_IV_INDEX_DO_NOT_EQUATE_TO_1D_OR_3D_RV",) + availability_caveats,
         digits=3,
     )
 
@@ -406,6 +417,10 @@ def _build_derivatives_context_dict(
                 "funding_status": OutputStatus.INSUFFICIENT_DATA.value,
                 "partial_telemetry_available": bool(avail_fields),
                 "available_telemetry_fields": avail_fields,
+                "raw_telemetry_availability_status": (
+                    OutputStatus.VALID.value if snap_avail_ok else OutputStatus.INSUFFICIENT_DATA.value
+                ),
+                "availability_caveats": list(availability_caveats),
                 "semantic_label": P2SemanticLabel.OBSERVATIONAL_TELEMETRY.value,
                 "reason": "No causally available funding observations at as_of_utc.",
                 "latest_funding_rate_per_8h": _metric(
@@ -455,6 +470,10 @@ def _build_derivatives_context_dict(
         {
             "status": d_status.value,
             "funding_status": d_status.value,
+            "raw_telemetry_availability_status": (
+                OutputStatus.VALID.value if snap_avail_ok else OutputStatus.INSUFFICIENT_DATA.value
+            ),
+            "availability_caveats": list(availability_caveats),
             "semantic_label": P2SemanticLabel.OBSERVATIONAL_TELEMETRY.value,
             "latest_funding_rate_per_8h": _metric(
                 latest_f.funding_rate_per_8h,
@@ -885,6 +904,7 @@ def build_market_risk_brief(
 
     return MarketRiskBriefAssessment(
         schema_version=P2_SCHEMA_VERSION,
+        code_version=resolve_code_version(),
         request_digest=request.request_digest,
         snapshot_digest=snapshot.snapshot_digest,
         as_of_utc=snapshot.as_of_utc,
@@ -970,6 +990,7 @@ def build_objective_stress_grid(
         )
         return StressGridAssessment(
             schema_version=P2_SCHEMA_VERSION,
+            code_version=resolve_code_version(),
             request_digest=request.request_digest,
             snapshot_digest=snapshot.snapshot_digest,
             as_of_utc=snapshot.as_of_utc,
@@ -1266,6 +1287,7 @@ def build_objective_stress_grid(
 
     return StressGridAssessment(
         schema_version=P2_SCHEMA_VERSION,
+        code_version=resolve_code_version(),
         request_digest=request.request_digest,
         snapshot_digest=snapshot.snapshot_digest,
         as_of_utc=snapshot.as_of_utc,
@@ -1743,6 +1765,7 @@ def build_position_risk_review(
 
     return PositionRiskReviewAssessment(
         schema_version=P2_SCHEMA_VERSION,
+        code_version=resolve_code_version(),
         request_digest=request.request_digest,
         snapshot_digest=snapshot.snapshot_digest,
         as_of_utc=snapshot.as_of_utc,
@@ -1774,6 +1797,7 @@ def evaluate_opportunity_request(request: OpportunityCheckRequest) -> Opportunit
     """Explicit supported operation for trade direction/entry queries: always abstains cleanly."""
     return OpportunityCheckAssessment(
         schema_version=P2_SCHEMA_VERSION,
+        code_version=resolve_code_version(),
         request_digest=request.request_digest,
         as_of_utc=format_utc_ms(parse_utc_iso_to_ms(request.as_of_utc)),
         instrument=request.instrument,

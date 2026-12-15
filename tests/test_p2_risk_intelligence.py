@@ -18,7 +18,7 @@ Covers all 13 mandatory P2-D governance and regression criteria:
 from __future__ import annotations
 
 import ast
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 import json
 import math
 from pathlib import Path
@@ -40,6 +40,7 @@ from pit_research.p2_contracts import (
     StressGridRequest,
     assert_no_forbidden_keys,
     canonical_sha256,
+    resolve_code_version,
     validate_symmetric_shock_grid,
 )
 from pit_research.p2_engine import (
@@ -1235,3 +1236,74 @@ def test_19_fix5_canonical_numeric_hash_nonfinite_zero_coinm_and_partial_telemet
     assert dc["dvol_30d_pct"]["status"] == OutputStatus.VALID.value
     assert dc["dvol_30d_pct"]["value"] == 52.5
 
+
+
+# 20. Missing raw telemetry timestamp fails closed without affecting independent funding.
+
+
+def test_20_missing_telemetry_timestamp_fails_closed() -> None:
+    as_of = "2025-06-01T00:00:00Z"
+    bars = _make_symmetric_bars(BTC_UM, "2025-04-26T23:55:00Z", 35 * 288 + 1)
+    req = MarketRiskBriefRequest(instrument=BTC_UM, as_of_utc=as_of, horizon="24H")
+    baseline = build_market_risk_brief(req, build_shared_market_snapshot(
+        req, bar_series=bars, derivatives_snapshot=_make_fresh_funding_snapshot(BTC_UM, as_of)))
+    ms = parse_utc_iso_to_ms(as_of)
+    funding = FundingObservation(
+        instrument=BTC_UM, funding_time_ms=ms-3600000, available_at_ms=ms-3540000,
+        funding_rate_per_8h=0.0001, funding_interval_hours=8.0,
+        source_identity="funding_own_timestamp", data_provenance="UNIT_TEST",
+    )
+    for obs, avail in ((None, None), (as_of, None), (as_of, "")):
+        raw = DerivativesSnapshot(
+            instrument=BTC_UM, source_identity="raw_without_available_at", data_provenance="UNIT_TEST",
+            observed_at_utc=obs, available_at_utc=avail, funding_observations=(funding,),
+            mark_price=60012., index_price=60000., open_interest_base=85000., dvol_30d_pct=52.5,
+        )
+        brief = build_market_risk_brief(req, build_shared_market_snapshot(req, bar_series=bars, derivatives_snapshot=raw))
+        d = brief.derivatives_context_block.data
+        assert brief.realized_volatility_block.status == OutputStatus.VALID.value
+        assert brief.historical_excursion_block.data == baseline.historical_excursion_block.data
+        assert d["raw_telemetry_availability_status"] == OutputStatus.INSUFFICIENT_DATA.value
+        assert "MISSING_AVAILABILITY_TIMESTAMP" in d["availability_caveats"]
+        assert d["mark_price"] is None and d["index_price"] is None
+        for k in ("mark_index_basis_bps", "open_interest_base", "dvol_30d_pct"):
+            assert d[k]["status"] == OutputStatus.INSUFFICIENT_DATA.value
+            assert d[k]["value"] is None
+            assert "MISSING_AVAILABILITY_TIMESTAMP" in d[k]["caveats"]
+        assert d["funding_status"] == OutputStatus.VALID.value
+
+
+# 21. Four P2 outputs require runtime code version lineage.
+
+
+def test_21_p2_reports_emit_code_version_lineage(monkeypatch: pytest.MonkeyPatch) -> None:
+    as_of = "2025-06-01T00:00:00Z"
+    monkeypatch.setenv("BESTTIME_CODE_VERSION", "  p2-test-build  ")
+    monkeypatch.setenv("GITHUB_SHA", "github-sha-test")
+    assert resolve_code_version("  explicit-build  ") == "explicit-build"
+    assert resolve_code_version() == "p2-test-build"
+    bars = _make_symmetric_bars(BTC_UM, "2025-04-26T23:55:00Z", 35 * 288 + 1)
+    req = MarketRiskBriefRequest(instrument=BTC_UM, as_of_utc=as_of, horizon="24H")
+    snap = build_shared_market_snapshot(req, bar_series=bars)
+    brief = build_market_risk_brief(req, snap)
+    sg = build_objective_stress_grid(StressGridRequest(
+        snapshot_digest=snap.snapshot_digest, instrument=BTC_UM,
+        as_of_utc=as_of, horizon="24H"), snap, market_brief=brief)
+    rev = build_position_risk_review(PositionRiskReviewRequest(
+        snapshot_digest=snap.snapshot_digest, instrument=BTC_UM, as_of_utc=as_of, horizon="24H",
+        position=HypotheticalPosition(side="LONG", entry_price=60000.0, quantity_base=0.5,
+                                    stop_loss_price=58000.0, take_profit_price=64000.0),
+        decision_origin=DecisionOrigin.EXTERNAL_POSITION.value), snap, market_brief=brief)
+    opp = evaluate_opportunity_request(OpportunityCheckRequest(
+        instrument=BTC_UM, as_of_utc=as_of, horizon="24H"))
+    for report in (brief, sg, rev, opp):
+        assert report.code_version == "p2-test-build"
+        assert report.to_dict()["code_version"] == "p2-test-build"
+        assert json.loads(report.to_json())["code_version"] == "p2-test-build"
+        assert report.code_version != "d1fad3df4fec30cd86d945cf28b66b4b749cfff0"
+        with pytest.raises(ValueError, match="code_version"):
+            replace(report, code_version="")
+    monkeypatch.delenv("BESTTIME_CODE_VERSION")
+    assert resolve_code_version() == "github-sha-test"
+    monkeypatch.delenv("GITHUB_SHA")
+    assert resolve_code_version().strip()

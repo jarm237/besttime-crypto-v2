@@ -20,6 +20,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from enum import Enum
+from importlib import metadata
+import os
+from pathlib import Path
+import subprocess
 import hashlib
 import json
 import math
@@ -44,6 +48,42 @@ from .risk_contract import (
 
 P2_SCHEMA_VERSION = "besttime-p2-risk-intelligence-v1.0"
 OPPORTUNITY_STATUS_NO_VALIDATED = "NO_VALIDATED_OPPORTUNITY"
+
+
+def resolve_code_version(explicit_version: str | None = None) -> str:
+    """Prefer explicit, BESTTIME_CODE_VERSION, GITHUB_SHA, git HEAD, package version."""
+    if explicit_version is not None:
+        if not isinstance(explicit_version, str):
+            raise ValueError("explicit_version must be str or None")
+        if explicit_version.strip():
+            return explicit_version.strip()
+    for name in ("BESTTIME_CODE_VERSION", "GITHUB_SHA"):
+        version = os.environ.get(name, "").strip()
+        if version:
+            return version
+    root = Path(__file__).resolve().parents[1]
+    try:
+        result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root,
+                                capture_output=True, text=True, check=True, timeout=2)
+        if result.stdout.strip():
+            return result.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        version = metadata.version("besttime-pit-collector").strip()
+        if version:
+            return "package:" + version
+    except metadata.PackageNotFoundError:
+        pass
+    try:
+        import tomllib
+        project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        version = project.get("version", "")
+        if isinstance(version, str) and version.strip():
+            return "package:" + version.strip()
+    except (OSError, ValueError, KeyError):
+        pass
+    return "package:unknown-version"
 
 # Minimum symmetric stress grid required by P2-B (strictly direction-neutral)
 P2_DEFAULT_SYMMETRIC_SHOCK_GRID: tuple[float, ...] = (
@@ -497,6 +537,7 @@ class MarketRiskBriefAssessment:
     """P2-A output: Standalone position-free market risk intelligence."""
 
     schema_version: str
+    code_version: str
     request_digest: str
     snapshot_digest: str
     as_of_utc: str
@@ -515,6 +556,8 @@ class MarketRiskBriefAssessment:
     governance: dict[str, Any] = field(default_factory=_default_p2_governance)
 
     def __post_init__(self) -> None:
+        if not isinstance(self.code_version, str) or not self.code_version.strip():
+            raise ValueError("code_version must be a non-empty string")
         if self.overall_validity not in {s.value for s in OutputStatus}:
             raise ValueError(f"Invalid overall_validity: {self.overall_validity!r}")
         if self.assessment_scope not in {s.value for s in AssessmentScope}:
@@ -540,6 +583,7 @@ class StressGridAssessment:
     """P2-B output: Symmetric, direction-neutral price stress grid & optional Long/Short columns."""
 
     schema_version: str
+    code_version: str
     request_digest: str
     snapshot_digest: str
     as_of_utc: str
@@ -556,6 +600,8 @@ class StressGridAssessment:
     governance: dict[str, Any] = field(default_factory=_default_p2_governance)
 
     def __post_init__(self) -> None:
+        if not isinstance(self.code_version, str) or not self.code_version.strip():
+            raise ValueError("code_version must be a non-empty string")
         if self.overall_validity not in {s.value for s in OutputStatus}:
             raise ValueError(f"Invalid overall_validity: {self.overall_validity!r}")
         if self.assessment_scope not in {s.value for s in AssessmentScope}:
@@ -581,6 +627,7 @@ class PositionRiskReviewAssessment:
     """P2-C output: Optional risk review of an externally supplied decision."""
 
     schema_version: str
+    code_version: str
     request_digest: str
     snapshot_digest: str
     as_of_utc: str
@@ -600,6 +647,8 @@ class PositionRiskReviewAssessment:
     governance: dict[str, Any] = field(default_factory=_default_p2_governance)
 
     def __post_init__(self) -> None:
+        if not isinstance(self.code_version, str) or not self.code_version.strip():
+            raise ValueError("code_version must be a non-empty string")
         if self.decision_origin not in {d.value for d in DecisionOrigin}:
             raise ValueError(f"Invalid decision_origin: {self.decision_origin!r}")
         if self.overall_validity not in {s.value for s in OutputStatus}:
@@ -627,6 +676,7 @@ class OpportunityCheckAssessment:
     """Explicit abstention response for any trade direction / entry / setup inquiry."""
 
     schema_version: str
+    code_version: str
     request_digest: str
     as_of_utc: str
     instrument: InstrumentIdentity
@@ -638,6 +688,8 @@ class OpportunityCheckAssessment:
     governance: dict[str, Any] = field(default_factory=_default_p2_governance)
 
     def __post_init__(self) -> None:
+        if not isinstance(self.code_version, str) or not self.code_version.strip():
+            raise ValueError("code_version must be a non-empty string")
         if self.opportunity_status != OPPORTUNITY_STATUS_NO_VALIDATED:
             raise ValueError("OpportunityCheckAssessment must return NO_VALIDATED_OPPORTUNITY")
         d = self.to_dict()
