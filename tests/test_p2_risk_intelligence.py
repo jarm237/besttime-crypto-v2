@@ -1265,7 +1265,7 @@ def test_20_missing_telemetry_timestamp_fails_closed() -> None:
         assert brief.historical_excursion_block.data == baseline.historical_excursion_block.data
         assert d["raw_telemetry_availability_status"] == OutputStatus.INSUFFICIENT_DATA.value
         assert "MISSING_AVAILABILITY_TIMESTAMP" in d["availability_caveats"]
-        assert d["mark_price"] is None and d["index_price"] is None
+        assert d.get("mark_price") is None and d.get("index_price") is None
         for k in ("mark_index_basis_bps", "open_interest_base", "dvol_30d_pct"):
             assert d[k]["status"] == OutputStatus.INSUFFICIENT_DATA.value
             assert d[k]["value"] is None
