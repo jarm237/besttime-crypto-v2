@@ -1,6 +1,6 @@
 # P3.1 — Bộ file hợp đồng Web-first
 
-Đây là **bản nháp source + spec** để đưa vào `jarm237/besttime-crypto-v2`, dựa trên `main@8fbe6a8f1667b9975e57a248e6c0fdb664f51d14`. Không có commit hoặc PR nào được tạo từ gói này.
+Bộ source và đặc tả P3.1 đã được đẩy lên nhánh `feat/p3-product-delivery` của `jarm237/besttime-crypto-v2`, dựa trên `main@8fbe6a8f1667b9975e57a248e6c0fdb664f51d14`. Chưa merge vào `main`; giao diện React hoàn chỉnh chưa được triển khai.
 
 ## Files
 
