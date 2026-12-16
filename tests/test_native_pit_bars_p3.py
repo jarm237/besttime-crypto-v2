@@ -167,7 +167,7 @@ def test_archive_supplement_keeps_mixed_label_and_native_price(tmp_path: Path) -
     assert snap.reference_price == 105.0
     assert snap.data_provenance == "NATIVE_PIT_WITH_HISTORICAL_NON_NATIVE_PIT_ARCHIVE"
     assert [b.open_time_ms for b in snap.bars] == [BASE - BAR, BASE, BASE + BAR]
-    assert "historical" in snap.source_identities[0]
+    assert "local_binance_5m_zip_archives" in snap.source_identities[0]
 
 
 def test_verified_blob_hash_corruption_is_not_silently_accepted(tmp_path: Path) -> None:
