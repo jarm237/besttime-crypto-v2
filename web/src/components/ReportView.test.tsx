@@ -147,3 +147,111 @@ describe("Web UI đọc số liệu P2 đã tính sẵn", () => {
     expect(html).not.toContain("Cao hơn khoảng 0%");
   });
 });
+
+function withPositionReview(options: { funding: "valid" | "missing"; costs: "complete" | "partial"; liq: "warning" | "unknown" }): RiskWebBundle {
+  const base = makeBundle();
+  const metric = (value: number | null, status: "VALID" | "INSUFFICIENT_DATA" = "VALID") => ({
+    value, status, unit: "quote_currency", horizon: "24H", coverage: "unit_fixture",
+    value_role: "DETERMINISTIC_SCENARIO", caveats: [],
+  });
+  const netComplete = options.costs === "complete";
+  const fundingValid = options.funding === "valid";
+  const details = {
+    status: "VALID",
+    dependencies: {},
+    caveats: [],
+    abstention_reasons: [],
+    data: {
+      modeled_loss_if_filled_at_sl: {
+        status: "VALID",
+        gross_loss_amount: metric(2000),
+        net_loss_ex_funding_amount: metric(2088.4),
+        net_loss_complete_cost_adjusted_ex_funding: metric(
+          netComplete ? 2088.4 : null,
+          netComplete ? "VALID" : "INSUFFICIENT_DATA",
+        ),
+        net_loss_funding_adjusted_amount: metric(
+          fundingValid ? 2090.2 : null,
+          fundingValid ? "VALID" : "INSUFFICIENT_DATA",
+        ),
+      },
+      execution_cost_burden: {
+        status: "VALID",
+        complete_cost_adjusted_status: netComplete ? "VALID" : "INSUFFICIENT_DATA",
+        cost_completeness: netComplete ? "COMPLETE_EXPLICIT_COSTS" : "FEE_ONLY_MISSING_SLIPPAGE_OR_SPREAD",
+        entry_cost: 42,
+        sl_exit_cost: 46.4,
+        sl_branch_total_cost: 88.4,
+        sl_cost_pct_of_gross_sl_loss: 4.42,
+        declared_rates_bps: {
+          entry_fee_bps: 4,
+          sl_exit_fee_bps: 4,
+          tp_exit_fee_bps: 4,
+          entry_slippage_bps: netComplete ? 2 : null,
+          sl_exit_slippage_bps: netComplete ? 3 : null,
+          tp_exit_slippage_bps: netComplete ? 1 : null,
+          half_spread_bps: netComplete ? 1 : null,
+        },
+      },
+      funding_adjusted_sensitivity: {
+        status: fundingValid ? "VALID" : "INSUFFICIENT_DATA",
+        source: fundingValid ? "OBSERVED_RECENT_FUNDING_SENSITIVITY_ONLY" : undefined,
+      },
+      liquidation_before_sl_warning: {
+        status: options.liq === "warning" ? "VALID" : "INSUFFICIENT_DATA",
+        warning_triggered: options.liq === "warning" ? true : null,
+        estimated_liquidation_price: options.liq === "warning" ? 59_000 : null,
+        stop_loss_price: 58_000,
+      },
+    },
+  };
+  const positionReview = {
+    ...base.market_brief,
+    request_digest: "req_pos",
+    decision_origin: "HYPOTHETICAL_USER_PLAN",
+    decision_origin_caveat: "USER_DECLARED_DECISION_ORIGIN_NOT_VERIFIED_ALPHA",
+    position_risk_review_block: details,
+    side_specific_adverse_excursion_block: { status: "INSUFFICIENT_DATA", dependencies: {}, data: {}, caveats: [], abstention_reasons: [] },
+    p1_scenario_geometry_block: { status: "VALID", dependencies: {}, data: {}, caveats: [], abstention_reasons: [] },
+  };
+  return {
+    ...base,
+    display_state: "OBSERVED_AT_AS_OF",
+    request_digests: { ...base.request_digests, position_review: "req_pos" },
+    position_review: positionReview,
+  } as RiskWebBundle;
+}
+
+describe("FT-02: chi phí và funding chỉ được đọc từ Python", () => {
+  it("hiển thị phí vào/ra, tổng chi phí, bps, tỷ trọng và cảnh báo thanh lý đúng JSON", () => {
+    const bundle = parseRiskWebBundle(withPositionReview({funding:"valid", costs:"complete", liq:"warning"}));
+    const html = markup(bundle);
+    expect(html).toContain("Chi phí thoát tại SL");
+    expect(html).toContain("42 USDT");
+    expect(html).toContain("46,4 USDT");
+    expect(html).toContain("88,4 USDT");
+    expect(html).toContain("4,42%");
+    expect(html).toContain("2 bps");
+    expect(html).toContain("Phí vào vị thế");
+    expect(html).toContain("Trượt giá tại TP");
+    expect(html).toContain("2.088,4 USDT");
+    expect(html).toContain("2.090,2 USDT");
+    expect(html).toContain("59.000 USDT");
+    expect(html).toContain("Cảnh báo về vị thế");
+  });
+  it("thiếu funding: hiển thị lỗ trước funding, không ngầm thay funding bằng 0", () => {
+    const html = markup(withPositionReview({funding:"missing", costs:"complete", liq:"unknown"}));
+    expect(html).toContain("2.088,4 USDT");
+    expect(html).toContain("Thiếu funding hợp lệ");
+    expect(html).toContain("không mặc định funding bằng 0");
+    expect(html).not.toContain("2.090,2 USDT");
+    expect(html).toContain("Chưa đủ dữ liệu để so sánh giá thanh lý");
+  });
+  it("thiếu trượt giá: giữ trạng thái chi phí chưa đầy đủ, không dùng net-loss như đầy đủ", () => {
+    const html = markup(withPositionReview({funding:"valid", costs:"partial", liq:"unknown"}));
+    expect(html).toContain("Chỉ có một phần giả định chi phí");
+    expect(html).toContain("Chưa đủ giả định để xác nhận tổng chi phí");
+    expect(html).not.toContain("2.090,2 USDT");
+    expect(html).toContain("Chưa có số liệu");
+  });
+});

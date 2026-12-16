@@ -66,6 +66,28 @@ File kết quả \`P3_FIELD_VALIDATION_RESULTS.json\` chỉ ghi **điều kiện
 - Lưu file vị thế bên ngoài \`web/public/data/\`; mặc định \`p3_field_output/\` đã được \`.gitignore\` loại trừ.
 - Nguồn Native-PIT chỉ làm giàu thông tin; không đọc \`har_rv_forward.sqlite\`, không kết nối tài khoản sàn, \`LIVE_TRADING=DISABLED\`.
 
+## FT-02 — kiểm chứng chi phí và thanh lý trước khi ký duyệt
+
+P2 hiện cung cấp `execution_cost_burden` với mức chi phí vào/thoát tại SL và tỷ trọng trên lỗ gộp. Các mức `declared_rates_bps` được Python quy đổi từ **giả định người chạy tự khai báo**, không được tự suy diễn ra phí sàn. Giao diện chỉ định dạng, không tính lại PnL/bps.
+
+Khi chạy FT-02, nếu muốn xác minh ngữ nghĩa chi phí đầy đủ cho cả nhánh TP và SL cùng ước tính thanh lý có điều kiện, phải truyền các tham số riêng (chỉ là giả định thử nghiệm, không phải phí thực tế):
+
+~~~powershell
+--tp-exit-slippage-bps 2 --liquidation-fee-bps 4
+~~~
+
+Các tham số khác vẫn theo lệnh Native-PIT-first của phần trên. Thiếu `tp_exit_slippage_bps` làm `net_loss_complete_cost_adjusted_ex_funding` ở trạng thái `INSUFFICIENT_DATA`, ngay cả khi đã khai báo trượt giá nhánh SL. Thiếu `liquidation_fee_rate` hoặc quy tắc ký quỹ cần thiết có thể khiến `liquidation_before_sl_warning` không thể đánh giá.
+
+Khi nghiệm thu trực tiếp React, đối chiếu riêng các trường sau với JSON P2 gốc (không lấy số từ giao diện để tái tính):
+
+- `entry_cost`, `sl_exit_cost`, `sl_branch_total_cost` và `sl_cost_pct_of_gross_sl_loss`.
+- Bảng `declared_rates_bps` cho phí vào, phí thoát SL/TP, trượt giá vào/SL/TP và một nửa bid-ask spread. `null` phải hiển thị là **chưa có**, không phải 0.
+- `net_loss_complete_cost_adjusted_ex_funding` chỉ hiện khi `VALID`; khi thiếu funding vẫn được xem mức lỗ **trước funding**, nhưng không được hiển thị `net_loss_funding_adjusted_amount` như kết quả đã có.
+- Khi funding `VALID`, số điều chỉnh chỉ là **độ nhạy funding** dựa trên dữ liệu/giả định, không phải phí tương lai chắc chắn.
+- Cảnh báo thanh lý chỉ hiện theo `liquidation_before_sl_warning.status == VALID`; giá thanh lý có điều kiện chỉ hiện khi Python xuất số hợp lệ.
+
+**FT-02 chưa được đánh dấu PASS** cho đến khi đối chiếu browser trên JSON từ `manifest.db` thật; CI chỉ xác nhận phần mềm hiển thị đúng với fixtures và bộ kiểm thử Python.
+
 ## Ký duyệt P3
 
 | Điều kiện | Trạng thái |

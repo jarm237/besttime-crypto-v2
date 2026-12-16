@@ -1656,6 +1656,18 @@ def build_position_risk_review(
             "exceeds_budget_net_ex_funding": (n_util > 1.0) if n_util is not None else None,
         }
 
+    # P3 FT-02 presentation metadata: Python owns all conversions and the
+    # SL-entry/exit cost split. Missing inputs remain None, never implicit 0.
+    declared_rates_bps: dict[str, float | None] = {
+        "entry_fee_bps": clean_float(costs.entry_fee_rate * 10_000, 6) if costs and costs.entry_fee_rate is not None else None,
+        "sl_exit_fee_bps": clean_float(costs.resolved_sl_exit_fee_rate * 10_000, 6) if costs and costs.resolved_sl_exit_fee_rate is not None else None,
+        "tp_exit_fee_bps": clean_float(costs.resolved_tp_exit_fee_rate * 10_000, 6) if costs and costs.resolved_tp_exit_fee_rate is not None else None,
+        "entry_slippage_bps": clean_float(costs.entry_slippage_rate * 10_000, 6) if costs and costs.entry_slippage_rate is not None else None,
+        "sl_exit_slippage_bps": clean_float(costs.sl_exit_slippage_rate * 10_000, 6) if costs and costs.sl_exit_slippage_rate is not None else None,
+        "tp_exit_slippage_bps": clean_float(costs.tp_exit_slippage_rate * 10_000, 6) if costs and costs.tp_exit_slippage_rate is not None else None,
+        "half_spread_bps": clean_float(costs.half_spread_rate * 10_000, 6) if costs and costs.half_spread_rate is not None else None,
+    }
+
     # 3) Execution-cost burden (Fix 4: explicit fee-only vs explicit-zero vs complete semantics)
     if has_exec_costs and sl_cost_val is not None and gross_loss_val is not None and gross_loss_val > 0.0:
         gross_tp_gain = (be.get("gross_gain_at_tp") or {}).get("value") if isinstance(be, dict) else None
@@ -1668,7 +1680,9 @@ def build_position_risk_review(
             "caveats": cost_sem["caveats"],
             "semantic_label": P2SemanticLabel.DETERMINISTIC_GEOMETRY.value,
             "unit": unit_loss,
+            "declared_rates_bps": declared_rates_bps,
             "entry_cost": clean_float(entry_cost_val, 8 if is_inverse else 4),
+            "sl_exit_cost": clean_float(sl_cost_val - entry_cost_val, 8 if is_inverse else 4),
             "sl_branch_total_cost": clean_float(sl_cost_val, 8 if is_inverse else 4),
             "tp_branch_total_cost": clean_float(tp_cost_val, 8 if is_inverse else 4),
             "sl_cost_pct_of_gross_sl_loss": clean_float((sl_cost_val / gross_loss_val) * 100.0, 4),
@@ -1684,6 +1698,7 @@ def build_position_risk_review(
             "complete_cost_adjusted_status": OutputStatus.INSUFFICIENT_DATA.value,
             "cost_completeness": cost_sem["cost_completeness"],
             "missing_cost_components": cost_sem["missing_cost_components"],
+            "declared_rates_bps": declared_rates_bps,
             "reason": "Explicit execution cost assumptions or valid SL distance unavailable.",
         }
 

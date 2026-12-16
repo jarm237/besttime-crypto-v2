@@ -21,6 +21,30 @@ function MetricText({ metric, suffix = "" }: { metric?: MetricValue | null; suff
   return <>{usable(metric) ? formatNumber(metric.value) + suffix : "Chưa có số liệu"}</>;
 }
 
+
+function presentNumber(value: number | null | undefined, maxDigits = 4): string {
+  return typeof value === "number" && Number.isFinite(value)
+    ? new Intl.NumberFormat("vi-VN", { maximumFractionDigits: maxDigits }).format(value)
+    : "Chưa có số liệu";
+}
+function costStatusText(status: string | undefined): string {
+  switch (status) {
+    case "COMPLETE_EXPLICIT_COSTS": return "Đã khai báo phí, trượt giá và chênh lệch giá";
+    case "COMPLETE_WITH_EXPLICIT_ZERO_SLIPPAGE": return "Người nhập đã xác nhận giả định trượt giá bằng 0";
+    case "FEE_ONLY_MISSING_SLIPPAGE_OR_SPREAD": return "Chỉ có một phần giả định chi phí; chưa được coi là tổng chi phí đầy đủ";
+    default: return "Chưa đủ giả định chi phí để đánh giá";
+  }
+}
+const declaredRateLabels = [
+  ["entry_fee_bps", "Phí vào vị thế"],
+  ["sl_exit_fee_bps", "Phí thoát tại SL"],
+  ["tp_exit_fee_bps", "Phí thoát tại TP"],
+  ["entry_slippage_bps", "Trượt giá khi vào"],
+  ["sl_exit_slippage_bps", "Trượt giá tại SL"],
+  ["tp_exit_slippage_bps", "Trượt giá tại TP"],
+  ["half_spread_bps", "Nửa chênh lệch giá mua / bán"],
+] as const;
+
 export function ReportView({ bundle, rawText, source }: Props) {
   const [copyMessage, setCopyMessage] = useState("");
   const state = describeDataState(bundle.display_state);
@@ -45,7 +69,10 @@ export function ReportView({ bundle, rawText, source }: Props) {
   const review = bundle.position_review;
   const reviewData = review?.position_risk_review_block.data;
   const loss = reviewData?.modeled_loss_if_filled_at_sl;
+  const cost = reviewData?.execution_cost_burden;
+  const funding = reviewData?.funding_adjusted_sensitivity;
   const liq = reviewData?.liquidation_before_sl_warning;
+  const precision = bundle.instrument.instrument_type === "coin_m_delivery" ? 8 : 4;
   const lossCurrency = bundle.instrument.instrument_type === "coin_m_delivery" ? "BTC" : priceUnit;
 
   async function copyRaw() {
@@ -171,18 +198,66 @@ export function ReportView({ bundle, rawText, source }: Props) {
               {loss?.status === "VALID" && usable(loss.gross_loss_amount) ?
                 <div className="direction-grid">
                   <InfoCard label="Thiệt hại nếu khớp đúng giá dừng lỗ đã nhập"
-                    value={formatNumber(loss.gross_loss_amount.value) + " " + lossCurrency}
+                    value={presentNumber(loss.gross_loss_amount.value, precision) + " " + lossCurrency}
                     detail="Không bao gồm trượt giá bất ngờ hoặc biến động vượt mức dừng lỗ." />
                   <InfoCard label="Thiệt hại sau chi phí đã đủ giả định"
                     value={usable(loss.net_loss_complete_cost_adjusted_ex_funding) ?
-                      formatNumber(loss.net_loss_complete_cost_adjusted_ex_funding.value) + " " + lossCurrency : "Chưa đủ dữ liệu"}
+                      presentNumber(loss.net_loss_complete_cost_adjusted_ex_funding.value, precision) + " " + lossCurrency : "Chưa đủ dữ liệu"}
                     detail="Chỉ dùng khi có đầy đủ thông tin phí, chênh lệch giá và trượt giá." />
                 </div> : <Unavailable reason="Vị thế chưa đủ thông tin để tính mức thiệt hại đáng tin cậy." />}
+              <div className="position-cost-breakdown" aria-label="Chi tiết chi phí vị thế">
+                <h3>Chi phí theo giả định đã nhập</h3>
+                <p className="section-note">{costStatusText(cost?.cost_completeness)}. Các số bên dưới do Python tính, không phải phí thực tế từ sàn.</p>
+                {cost?.status === "VALID" ? <>
+                  <div className="metrics-grid">
+                    <InfoCard label="Tổng chi phí vào vị thế"
+                      value={presentNumber(cost.entry_cost, precision) + " " + lossCurrency}
+                      detail="Gồm phí, trượt giá và chênh lệch giá đã khai báo." />
+                    <InfoCard label="Chi phí thoát tại SL"
+                      value={presentNumber(cost.sl_exit_cost, precision) + " " + lossCurrency}
+                      detail="Chi phí thoát riêng, không cộng lại chi phí vào." />
+                    <InfoCard label="Tổng chi phí nhánh SL (vào + thoát)"
+                      value={presentNumber(cost.sl_branch_total_cost, precision) + " " + lossCurrency}
+                      detail="Tổng chi phí đã tính cho tình huống khớp tại SL." />
+                    <InfoCard label="Chi phí bằng bao nhiêu phần trăm lỗ gộp tại SL?"
+                      value={presentNumber(cost.sl_cost_pct_of_gross_sl_loss, 4) + "%"}
+                      detail="Tỷ trọng do Python tính sẵn; không phải xác suất lỗ." />
+                  </div>
+                </> : <Unavailable reason="Chưa có đủ phí đầu vào hoặc khoảng cách SL để tính tổng chi phí." />}
+                {cost?.declared_rates_bps && <div className="assumption-rates">
+                  <strong>Các mức phí và trượt giá đã khai báo (bps)</strong>
+                  <dl>{declaredRateLabels.map(([key, label]) => (
+                    <div key={key}><dt>{label}</dt><dd>{presentNumber(cost.declared_rates_bps?.[key], 6)} bps</dd></div>
+                  ))}</dl>
+                  <p className="section-note">1 bps = 0,01%. Mục thiếu nghĩa là chưa khai báo, không phải 0 bps.</p>
+                </div>}
+                {cost?.complete_cost_adjusted_status !== "VALID" && <Unavailable reason={
+                  "Chưa đủ giả định để xác nhận tổng chi phí khớp lệnh; kết quả lỗ đã gồm đủ chi phí sẽ không được hiển thị như số hợp lệ."
+                } />}
+              </div>
+              <div className="funding-summary">
+                <h3>Ảnh hưởng funding lên mức lỗ</h3>
+                {usable(loss?.net_loss_ex_funding_amount) &&
+                  <p>Lỗ sau các chi phí đã khai báo, chưa tính funding: <strong>{presentNumber(loss.net_loss_ex_funding_amount.value, precision)} {lossCurrency}</strong></p>}
+                {bundle.instrument.instrument_type !== "usd_m_perpetual" || funding?.applicability === "NOT_APPLICABLE" ?
+                  <p className="section-note">Funding định kỳ không áp dụng với loại thị trường này.</p> :
+                  funding?.status === "VALID" && usable(loss?.net_loss_funding_adjusted_amount) &&
+                  usable(loss?.net_loss_complete_cost_adjusted_ex_funding) ? <>
+                    <p>Lỗ có điều chỉnh độ nhạy funding theo giả định Python: <strong>{presentNumber(loss.net_loss_funding_adjusted_amount.value, precision)} {lossCurrency}</strong></p>
+                    <p className="section-note">Funding là độ nhạy dựa trên giả định hoặc dữ liệu đã quan sát, không phải khoản phí tương lai chắc chắn sẽ phát sinh.</p>
+                  </> : <Unavailable reason="Thiếu funding hợp lệ hoặc giả định chi phí chưa đầy đủ. Chỉ xem mức lỗ trước funding; không mặc định funding bằng 0." />}
+              </div>
               {liq?.status === "VALID" && liq.warning_triggered === true &&
-                <div className="danger-box" role="alert"><strong>Cảnh báo về vị thế</strong><p>Trong các giả định đã nhập, mức giá có thể bị thanh lý trước hoặc cùng lúc chạm điểm dừng lỗ của bạn.</p></div>}
+                <div className="danger-box" role="alert"><strong>Cảnh báo về vị thế</strong><p>Trong các giả định đã nhập, mức giá có thể bị thanh lý trước hoặc cùng lúc chạm điểm dừng lỗ của bạn.</p>
+                {typeof liq.estimated_liquidation_price === "number" && Number.isFinite(liq.estimated_liquidation_price) &&
+                  <p>Giá thanh lý ước tính theo Python: <strong>{presentNumber(liq.estimated_liquidation_price, 4)} {priceUnit}</strong></p>}
+                </div>}
               {liq?.status !== "VALID" || liq.warning_triggered === null ?
                 <Unavailable reason="Chưa đủ dữ liệu để so sánh giá thanh lý với điểm dừng lỗ." /> :
-                liq.warning_triggered === false ? <p className="section-note">Theo các giả định được cung cấp, chưa phát hiện giá thanh lý nằm trước điểm dừng lỗ. Đây không phải bảo đảm từ sàn.</p> : null}
+                liq.warning_triggered === false ? <p className="section-note">Theo các giả định được cung cấp, chưa phát hiện giá thanh lý nằm trước điểm dừng lỗ.
+                {typeof liq.estimated_liquidation_price === "number" && Number.isFinite(liq.estimated_liquidation_price) &&
+                  <> Giá thanh lý ước tính: {presentNumber(liq.estimated_liquidation_price, 4)} {priceUnit}.</>}
+                Đây không phải bảo đảm từ sàn.</p> : null}
             </>}
         </div>
       </section>

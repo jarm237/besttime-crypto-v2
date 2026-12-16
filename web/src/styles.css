@@ -177,3 +177,19 @@ a { color: inherit; }
   .toolbar-heading { align-items: center; }
   .table-card .section-subtitle { align-items: flex-start; }
 }
+
+.position-cost-breakdown, .funding-summary { margin-top: 20px; border-top: 1px solid #ecf1f4; padding-top: 18px; }
+.position-cost-breakdown h3, .funding-summary h3 { margin: 0 0 10px; font-size: 14px; }
+.position-cost-breakdown > .metrics-grid { margin-top: 15px; }
+.position-cost-breakdown .info-card { background: #f9fbfc; }
+.position-cost-breakdown .info-card strong { font-size: 17px; color: #28394c; }
+.position-cost-breakdown .unavailable, .funding-summary .unavailable { margin-top: 15px; }
+.assumption-rates { border: 1px solid #e5ebf1; border-radius: 10px; padding: 15px; margin-top: 17px; }
+.assumption-rates > strong { font-size: 13px; }
+.assumption-rates dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; margin: 13px 0 5px; }
+.assumption-rates dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #eef1f3; }
+.assumption-rates dt { font-size: 12px; color: #758395; }
+.assumption-rates dd { margin: 0; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.funding-summary > p { color: #53667a; font-size: 12px; line-height: 1.7; }
+.funding-summary > p strong { color: #1a3548; }
+@media (max-width: 700px) { .assumption-rates dl { grid-template-columns: 1fr; } }

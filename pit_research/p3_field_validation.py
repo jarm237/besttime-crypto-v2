@@ -194,7 +194,7 @@ def run_field_validation(args: argparse.Namespace) -> dict[str, Any]:
     ft01 = evaluate_full_case(btc_snapshot, btc_brief, btc_stress)
     results.append(FieldCase(
         "FT-01", _status(ft01), ft01,
-        "Real BTC archive bars + available P2 derivatives. A missing source is NOT a pass.",
+        "Native-PIT price and P2 telemetry checked independently. Archive is optional; missing derivatives is NOT treated as valid.",
         _save(output_dir, "FT-01-BTC-full", btc_brief, btc_stress),
     ))
 
@@ -208,7 +208,8 @@ def run_field_validation(args: argparse.Namespace) -> dict[str, Any]:
     else:
         fee_values = (
             args.entry_fee_bps, args.exit_fee_bps, args.entry_slippage_bps,
-            args.sl_exit_slippage_bps, args.half_spread_bps,
+            args.sl_exit_slippage_bps, args.tp_exit_slippage_bps,
+            args.half_spread_bps, args.liquidation_fee_bps,
         )
         costs = None
         if any(x is not None for x in fee_values):
@@ -217,7 +218,9 @@ def run_field_validation(args: argparse.Namespace) -> dict[str, Any]:
                 exit_fee_rate=args.exit_fee_bps / 10_000 if args.exit_fee_bps is not None else None,
                 entry_slippage_rate=args.entry_slippage_bps / 10_000 if args.entry_slippage_bps is not None else None,
                 sl_exit_slippage_rate=args.sl_exit_slippage_bps / 10_000 if args.sl_exit_slippage_bps is not None else None,
+                tp_exit_slippage_rate=args.tp_exit_slippage_bps / 10_000 if args.tp_exit_slippage_bps is not None else None,
                 half_spread_rate=args.half_spread_bps / 10_000 if args.half_spread_bps is not None else None,
+                liquidation_fee_rate=args.liquidation_fee_bps / 10_000 if args.liquidation_fee_bps is not None else None,
             )
         pos = HypotheticalPosition(
             side=args.side, entry_price=args.entry_price,
@@ -361,7 +364,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--exit-fee-bps", type=float, default=None)
     parser.add_argument("--entry-slippage-bps", type=float, default=None)
     parser.add_argument("--sl-exit-slippage-bps", type=float, default=None)
+    parser.add_argument("--tp-exit-slippage-bps", type=float, default=None)
     parser.add_argument("--half-spread-bps", type=float, default=None)
+    parser.add_argument("--liquidation-fee-bps", type=float, default=None)
     args = parser.parse_args(argv)
     try:
         result = run_field_validation(args)

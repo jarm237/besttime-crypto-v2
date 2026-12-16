@@ -182,15 +182,52 @@ export interface ModeledLossAtStop extends Record<string, unknown> {
   readonly net_loss_funding_adjusted_amount?: MetricValue;
 }
 
+export interface ExecutionRatesBps {
+  readonly entry_fee_bps?: number | null;
+  readonly sl_exit_fee_bps?: number | null;
+  readonly tp_exit_fee_bps?: number | null;
+  readonly entry_slippage_bps?: number | null;
+  readonly sl_exit_slippage_bps?: number | null;
+  readonly tp_exit_slippage_bps?: number | null;
+  readonly half_spread_bps?: number | null;
+}
+export interface ExecutionCostBurden {
+  readonly status: AssessmentStatus;
+  readonly complete_cost_adjusted_status?: AssessmentStatus;
+  readonly cost_completeness?: string;
+  readonly missing_cost_components?: readonly string[];
+  /** P2 Python-calculated values: UI NEVER derives cost from rates or price. */
+  readonly entry_cost?: number | null;
+  readonly sl_exit_cost?: number | null;
+  readonly sl_branch_total_cost?: number | null;
+  /** Already in percentage points (not a fractional rate). */
+  readonly sl_cost_pct_of_gross_sl_loss?: number | null;
+  /** Rates multiplied by 10000 by P2 Python, NOT React. */
+  readonly declared_rates_bps?: ExecutionRatesBps;
+}
+export interface FundingSensitivity {
+  readonly status: AssessmentStatus;
+  readonly applicability?: string;
+  readonly source?: string;
+  readonly reason?: string;
+  readonly signed_cost_fraction_of_entry_notional?: number | null;
+}
 export interface PositionReviewData extends Record<string, unknown> {
   readonly decision_origin?: string;
   readonly modeled_loss_if_filled_at_sl?: ModeledLossAtStop;
   readonly risk_budget_utilization?: Readonly<Record<string, unknown>>;
-  readonly execution_cost_burden?: Readonly<Record<string, unknown>>;
-  readonly liquidation_boundary?: Readonly<Record<string, unknown>>;
+  readonly execution_cost_burden?: ExecutionCostBurden;
+  readonly funding_adjusted_sensitivity?: FundingSensitivity;
+  readonly liquidation_boundary?: {
+    readonly status?: AssessmentStatus;
+    readonly estimated_liquidation_price?: MetricValue | null;
+    readonly boundary_exists_in_positive_price_space?: boolean | null;
+  };
   readonly liquidation_before_sl_warning?: {
     readonly status: AssessmentStatus;
     readonly warning_triggered: boolean | null;
+    readonly estimated_liquidation_price?: number | null;
+    readonly stop_loss_price?: number | null;
     readonly reason?: string;
   };
 }
