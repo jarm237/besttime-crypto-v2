@@ -126,7 +126,10 @@ def _display_state(brief: Mapping[str, Any]) -> str:
     if status != "FRESH" or brief.get("overall_validity") != "VALID":
         return "INSUFFICIENT_DATA"
     provenance = str(ss.get("data_provenance", "")).upper()
-    if ss.get("historical_replay_mode") is True or "HISTORICAL" in provenance:
+    # Mixed operational snapshots may include *older* archive bars, but their
+    # reference price still comes strictly from Native-PIT. Do not mistake
+    # the historical supplement for a historical-replay report.
+    if ss.get("historical_replay_mode") is True or provenance == "HISTORICAL_NON_NATIVE_PIT_ARCHIVE":
         return "HISTORICAL_REPLAY"
     return "OBSERVED_AT_AS_OF"
 

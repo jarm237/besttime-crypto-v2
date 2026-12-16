@@ -1,92 +1,80 @@
-# P3.3 — Biên bản kiểm thử giao diện bằng dữ liệu thực
+# P3.3 — Native-PIT-first: kiểm thử dữ liệu thật
 
-**Trạng thái:** NOT_RUN / PENDING_LOCAL_EVIDENCE  
+**Trạng thái:** IMPLEMENTED / LOCAL_EVIDENCE_PENDING  
 **PR:** https://github.com/jarm237/besttime-crypto-v2/pull/3  
-**Kết luận:** Chưa đủ bằng chứng P3_ACCEPTANCE_PASS.
+**Đánh giá P3 tổng thể:** CHƯA ĐẠT — chưa có kết quả trên máy thu thập thực và kiểm tra giao diện.
 
-## Cách chạy tại máy Windows (PowerShell)
+## Dữ liệu mặc định
 
-Bộ chạy nằm trong pit_research/p3_field_validation.py. Hãy thay đường dẫn bên dưới bằng đường dẫn local thật, và chọn đúng mốc UTC có archive 5 phút tương ứng.
+Trực tiếp đọc thư mục Native-PIT chứa \`manifest.db\` và các blob \`raw/sha256/**/**.body.zst\`.
+
+- Bộ đọc nến kiểm tra đúng **nguồn sàn + tên thị trường + symbol + 5m** trong \`request_params_json\`, chỉ nhận các capture gốc \`NATIVE_REALTIME\` hoặc \`NATIVE_LATE\` đã thành công.
+- Mỗi blob được giải nén và kiểm tra SHA-256 trước khi sử dụng; không truy cập API, không ghi vào cơ sở dữ liệu.
+- Chỉ nhận nến đóng đủ 5 phút, có \`close_time_ms < as_of_ms\` và \`close_time_ms <= response_received_ms <= as_of_ms\`.
+- Với nến trùng \`open_time_ms\`, dùng bản ghi có thời điểm nhận đầu tiên; không dùng bản cập nhật về sau để thay đổi quá khứ.
+- Nếu không có nến Native-PIT hợp lệ thì **không có giá tham chiếu**. Archive không được thay giá.
+- Nếu có \`--exports-root\`, chỉ thêm nến archive có thời điểm kết thúc **trước nến Native-PIT đầu tiên**, giữ nhãn kết hợp \`NATIVE_PIT_WITH_HISTORICAL_NON_NATIVE_PIT_ARCHIVE\`.
+- Mốc vận hành mặc định là **UTC hiện tại lúc chạy**, không tự lùi về lần ghi dữ liệu gần nhất để tạo cảm giác dữ liệu mới.
+- Collector mặc định chỉ thu thập BTCUSDT. ETH thiếu dữ liệu được hiển thị là thiếu; chỉ đọc ETH nếu có capture ETH thực sự với metadata đúng tài sản.
+
+## Chạy trên Windows PowerShell
+
+Tại repo \`besttime-crypto-v2\`:
 
 ~~~powershell
 git fetch origin
 git switch feat/p3-product-delivery
 python -m pip install -e ".[test]"
 
-$archive = "D:\REPLACE_WITH_ARCHIVE_ROOT"
-$btcAsOf = "2026-11-30T00:00:00Z"
-$ethAsOf = "2026-11-30T00:00:00Z"
+$pitRoot = "D:\YOUR_NATIVE_PIT_ROOT"  # Thư mục chứa manifest.db, không phải file manifest.db
+Test-Path (Join-Path $pitRoot "manifest.db")
 
-# Phân tích lịch sử. Các con số vị thế là GIẢ ĐỊNH THỬ NGHIỆM, không phải khuyến nghị.
-python -m pit_research.p3_field_validation --mode historical `
-  --exports-root "$archive" --btc-as-of "$btcAsOf" --eth-as-of "$ethAsOf" `
-  --entry-price 60000 --quantity-base 0.1 --stop-loss 58000 --take-profit 64000 `
-  --collateral 1000 --maintenance-margin-rate 0.004 `
-  --entry-fee-bps 4 --exit-fee-bps 4 `
-  --entry-slippage-bps 2 --sl-exit-slippage-bps 2 --half-spread-bps 1
+# FT-01 đến FT-04, mặc định dùng Native-PIT, không yêu cầu archive.
+python -m pit_research.p3_field_validation --pit-root "$pitRoot" `
+  --entry-price 60000 --quantity-base 0.1 --stop-loss 58000 `
+  --take-profit 64000 --collateral 1000 --maintenance-margin-rate 0.004 `
+  --entry-fee-bps 4 --exit-fee-bps 4 --entry-slippage-bps 2 `
+  --sl-exit-slippage-bps 2 --half-spread-bps 1
 ~~~
 
-**Lưu ý:** Các mốc/đường dẫn và số vị thế ở trên chỉ là ví dụ để chạy thử, không phải dữ liệu local đã xác minh. PowerShell cần giữ dấu nối dòng ở cuối mỗi dòng lệnh.
+Các tham số vị thế chỉ là **tình huống giả định do người chạy tự chọn**, không phải khuyến nghị. Nếu muốn kiểm tra đúng một phiên đã ghi nhận, thêm \`--btc-as-of 2026-12-16T08:00:00Z\` và \`--eth-as-of ...\`, thay bằng mốc hợp lệ tại máy bạn.
 
-Chế độ Native-PIT vận hành (chỉ khi archive nến 5 phút có dữ liệu khớp mốc kiểm tra):
+**Archive là tùy chọn:** thêm \`--exports-root "D:\YOUR_ARCHIVE_ROOT"\` nếu muốn mở rộng mẫu thống kê lịch sử. Thiếu archive không ngăn lưới giá giả định trên nến Native-PIT hợp lệ.
 
-~~~powershell
-$native = "D:\REPLACE_WITH_NATIVE_PIT_ROOT"
-python -m pit_research.p3_field_validation --mode operational `
-  --exports-root "$archive" --evidence-root "$native" `
-  --btc-as-of "REPLACE_WITH_REAL_UTC_AS_OF" --eth-as-of "REPLACE_WITH_REAL_UTC_AS_OF" `
-  --stale-as-of "REPLACE_WITH_REAL_LATER_UTC_AS_OF"
-~~~
+**Chế độ historical riêng:** chỉ khi cần đối chiếu replay cũ, chạy \`--mode historical --exports-root "D:\YOUR_ARCHIVE_ROOT" --btc-as-of 2026-11-30T00:00:00Z\`. Không dùng kết quả này để tuyên bố giá hiện tại.
 
-Nếu kết quả không đạt, lệnh trả mã thoát 2, **vẫn xuất JSON và kết quả đối chiếu**. Điều này chủ ý ngăn việc đánh dấu đạt chỉ vì chạy được script.
+## Đối chiếu trên web
 
-## File xuất ra (local, không commit)
+Chạy \`cd web; npm install; npm run dev\`, sau đó nạp JSON từ thư mục \`p3_field_output/\` bằng nút “Chọn file báo cáo”.
 
-Thư mục mặc định: p3_field_output/ — đã được Git bỏ qua.
-
-| File | Mục đích |
-|---|---|
-| FT-01-BTC-full.json | BTC, báo cáo không có vị thế |
-| FT-02-BTC-position.json | Dùng cùng BTC snapshot, vị thế giả định được nhập rõ ràng (chỉ local) |
-| FT-03-BTC-partial.json | Nến BTC **thật**, chủ động bỏ telemetry trong bộ nhớ để thử trường hợp thiếu một phần |
-| FT-03-ETH-no-proxy.json | Kiểm tra ETH không được thay bằng BTC; có thể thiếu nến vì P1 loader hiện chưa hỗ trợ ETH |
-| FT-04-BTC-stale.json | Siết giới hạn độ mới; không được dùng giá nếu đã quá hạn |
-| P3_FIELD_VALIDATION_RESULTS.json | Kiểm tra đầu ra Python; chưa xác nhận render thực tế |
-
-**Giới hạn dữ liệu:** Loader P1 hiện đọc BTCUSDT Spot, BTCUSDT USD-M và một số COIN-M; chưa đọc ETHUSDT 5m theo đường archive hiện tại. Native-PIT P2 bổ sung dữ liệu hợp đồng, không tự tạo nến 5m lịch sử cho BTC khi archive thiếu. Không thay asset hoặc tạo giá giả.
-
-## Checklist đối chiếu trong web
-
-Khởi chạy: cd web; npm install; npm run dev. Nạp từng file JSON bằng nút Chọn file báo cáo.
-
-| Kịch bản | Kết quả Python | Kết quả UI | Bằng chứng cần lưu |
-|---|---|---|---|
-| FT-01: đủ nến BTC + nguồn telemetry | NOT_RUN | NOT_RUN | Nhãn nguồn, giá, biến động lịch sử, bảng ±1/2/5/10% |
-| FT-02: BTC + vị thế đã tính | NOT_RUN | NOT_RUN | Mức lỗ tại SL, chi phí, cảnh báo thanh lý hoặc thiếu input |
-| FT-03: BTC thiếu telemetry một phần | NOT_RUN | NOT_RUN | Dữ liệu hợp đồng thiếu, phần giá/lịch sử vẫn hữu ích |
-| FT-03 ETH: không thay bằng BTC | NOT_RUN | NOT_RUN | ETH thiếu nến là thiếu, không hiển thị giá BTC |
-| FT-04: giá BTC quá hạn | NOT_RUN | NOT_RUN | Nhãn Cũ; không hiển thị giá tham chiếu và stress như hợp lệ |
-
-Chụp ảnh giao diện và đối chiếu file Python thực tế: as_of_utc, snapshot_digest, request_digests và code_version phải trùng. Tải hoặc sao chép JSON gốc phải giữ đúng dữ liệu. Không cần đưa vị thế cá nhân hoặc snapshot chưa làm sạch lên GitHub.
-
-## Các rủi ro nghiệm thu cần theo dõi
-
-1. FT-03 BTC là **cố ý bỏ dữ liệu hợp đồng**, vẫn dựa trên nến archive thật. Nó không chứng minh nguồn dữ liệu thực tế tự nhiên thiếu telemetry.
-2. FT-03 ETH có thể BLOCKED do đường đọc nến ETH chưa hỗ trợ. Không đổi nhãn thành PASS.
-3. FT-02 cần **xác nhận tỷ lệ chi phí thực sự hiện trên web**. P2 có tính phần chi phí, nhưng phiên bản giao diện hiện chỉ trình bày một số khoản lỗ đã tính sẵn; nếu thiếu tỷ lệ thì giữ nghiệm thu FT-02 mở.
-4. FT-04 chỉ PASS khi snapshot thật sự STALE, không phải MISSING. Việc đặt ngưỡng một giây không tự bảo đảm điều kiện này.
-5. Dữ liệu historical được gọi là lịch sử dù FRESH theo mốc replay; chưa có chiến lược giao dịch đã xác nhận; LIVE_TRADING vẫn DISABLED.
-6. Không đọc outcome trong har_rv_forward.sqlite; không truy cập API sàn hoặc thông tin tài khoản cá nhân.
-
-## Chốt P3-AC1 đến P3-AC6
-
-| AC | Trạng thái | Bằng chứng cần có |
+| Kịch bản | Điều kiện đạt | Kết quả thực tế |
 |---|---|---|
-| AC1 — Có giá trị dù không nhập vị thế | PENDING | FT-01 |
-| AC2 — Tiếng Việt dễ hiểu, không gợi ý mua/bán | PENDING | FT-01..04 |
-| AC3 — Dữ liệu đầy đủ, thiếu một phần, quá hạn | PENDING | FT-01, FT-03, FT-04 |
-| AC4 — Khớp nguồn và JSON gốc | PENDING | File + bản chụp + mã kiểm toán |
-| AC5 — P1/P2/P3 và web CI xanh | PENDING | Actions trên HEAD PR #3 |
-| AC6 — Người dùng đọc hiểu trong thời gian ngắn | PENDING | Checklist xác nhận thủ công |
+| FT-01 — BTC đang được thu thập | Giá Native-PIT còn mới, lưới giá ±1/2/5/10% đúng; thông tin lịch sử chỉ hiện nếu đủ nến | NOT_RUN |
+| FT-02 — Vị thế giả định | Lỗ tại SL/chi phí/cảnh báo tương ứng đúng các số trong JSON gốc, không tự tính trên web | NOT_RUN |
+| FT-03 — Thiếu dữ liệu | Bỏ telemetry trong bộ nhớ không làm thay đổi giá BTC; ETH không được mượn giá BTC nếu chưa có nến ETH | NOT_RUN |
+| FT-04 — Dữ liệu quá hạn | Chỉ đạt khi thực sự STALE; giá tham chiếu và bảng giá giả định phải bị ẩn | NOT_RUN |
 
-**Trạng thái mặc định:** P3_FIELD_VALIDATION_PENDING. Chỉ chuyển P3_ACCEPTANCE_PASS khi có kết quả local và bằng chứng UI, tuyệt đối không tự suy ra từ CI xanh.
+File kết quả \`P3_FIELD_VALIDATION_RESULTS.json\` chỉ ghi **điều kiện nguồn/đầu ra Python**. Trạng thái \`DATA_CHECK_PASS\` không có nghĩa đã quan sát hoặc ký duyệt giao diện web.
+
+## Trạng thái và giới hạn
+
+- FT-01: nếu collector không kịp ghi nến, hệ thống có thể báo STALE/MISSING. Điều này không phải lỗi cần che.
+- FT-01: telemetry phái sinh hoặc funding có thể thiếu độc lập với giá; báo cáo phải giữ lý do thiếu.
+- FT-02: Position Review cần có tham số rõ ràng; cảnh báo thanh lý chỉ xuất hiện nếu engine đủ điều kiện tính.
+- FT-03 ETH: việc thiếu thu thập là tình huống kiểm tra fail-closed **đúng dự kiến**, không phải chứng cứ hệ thống đã theo dõi ETH thành công.
+- FT-04: đặt \`max_data_age_seconds=1\` không đảm bảo STALE nếu as-of trùng thời điểm nhận nến; trường hợp MISSING hoặc FRESH được ghi BLOCKED.
+- Lưu file vị thế bên ngoài \`web/public/data/\`; mặc định \`p3_field_output/\` đã được \`.gitignore\` loại trừ.
+- Nguồn Native-PIT chỉ làm giàu thông tin; không đọc \`har_rv_forward.sqlite\`, không kết nối tài khoản sàn, \`LIVE_TRADING=DISABLED\`.
+
+## Ký duyệt P3
+
+| Điều kiện | Trạng thái |
+|---|---|
+| AC1 — Không cần nhập vị thế vẫn xem được | PENDING_REAL_DATA |
+| AC2 — Ngôn ngữ dễ hiểu, phân biệt nguồn | PENDING_BROWSER |
+| AC3 — 4 kịch bản thực địa | NOT_RUN |
+| AC4 — Khớp JSON gốc và nguồn | PENDING |
+| AC5 — Python/Web CI của PR HEAD | PENDING_NEW_CI |
+| AC6 — Walkthrough & xác nhận đọc hiểu | NOT_RUN |
+
+**Phán quyết:** P3_FIELD_VALIDATION_PENDING, PR #3 tiếp tục DRAFT. Chỉ chuyển sang Ready for Review khi có minh chứng thật và không còn lỗi ảnh hưởng nghiệm thu.

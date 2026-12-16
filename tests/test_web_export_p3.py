@@ -164,3 +164,27 @@ def test_rejects_missing_block_or_missing_source_lineage() -> None:
     del bad["historical_excursion_block"]
     with pytest.raises(WebBundleError):
         build_web_bundle(bad, _report("stress"))
+
+def test_native_with_historical_supplement_is_not_mislabelled_replay() -> None:
+    brief = _report("brief", replay=False)
+    stress = _report("stress", replay=False)
+    for report in (brief, stress):
+        report["snapshot_summary"]["data_provenance"] = (
+            "NATIVE_PIT_WITH_HISTORICAL_NON_NATIVE_PIT_ARCHIVE"
+        )
+        report["snapshot_summary"]["reference_price_provenance"] = (
+            "NATIVE_PIT_LAST_CLOSED_BAR_CLOSE"
+        )
+    bundle = build_web_bundle(brief, stress)
+    assert bundle["display_state"] == "OBSERVED_AT_AS_OF"
+    assert bundle["market_brief"]["snapshot_summary"]["data_provenance"].startswith("NATIVE_PIT")
+
+
+def test_mixed_snapshot_still_fails_closed_when_stale() -> None:
+    brief = _report("brief", replay=False, freshness="STALE")
+    stress = _report("stress", replay=False, freshness="STALE")
+    for report in (brief, stress):
+        report["snapshot_summary"]["data_provenance"] = (
+            "NATIVE_PIT_WITH_HISTORICAL_NON_NATIVE_PIT_ARCHIVE"
+        )
+    assert build_web_bundle(brief, stress)["display_state"] == "STALE"

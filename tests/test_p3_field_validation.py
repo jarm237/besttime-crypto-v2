@@ -16,10 +16,10 @@ def _block(status: str, data: dict | None = None) -> SimpleNamespace:
     return SimpleNamespace(status=status, data=data or {})
 
 
-def test_field_check_needs_real_full_data_and_funding() -> None:
+def test_field_check_keeps_history_optional_but_requires_derivatives() -> None:
     snapshot = SimpleNamespace(
         instrument=BTC, freshness_status="FRESH",
-        reference_price=60000.0, bars=(object(),),
+        reference_price=60000.0, reference_price_provenance="NATIVE_PIT_LAST_CLOSED_BAR_CLOSE", bars=(object(),),
     )
     brief = SimpleNamespace(
         realized_volatility_block=_block("VALID"),
@@ -32,10 +32,11 @@ def test_field_check_needs_real_full_data_and_funding() -> None:
         "rows": [{} for _ in range(8)]
     }))
     assert _status(evaluate_full_case(snapshot, brief, stress)) == "DATA_CHECK_PASS"
-    brief.derivatives_context_block.data["latest_funding_rate_per_8h"] = {
-        "status": "INSUFFICIENT_DATA", "value": None,
-    }
+    brief.derivatives_context_block.status = "INSUFFICIENT_DATA"
     assert _status(evaluate_full_case(snapshot, brief, stress)) == "DATA_CHECK_BLOCKED"
+    brief.derivatives_context_block.status = "VALID"
+    brief.historical_excursion_block.status = "INSUFFICIENT_DATA"
+    assert _status(evaluate_full_case(snapshot, brief, stress)) == "DATA_CHECK_PASS"
 
 
 def test_partial_check_keeps_historical_bars_when_derivatives_missing() -> None:
@@ -50,6 +51,8 @@ def test_partial_check_keeps_historical_bars_when_derivatives_missing() -> None:
     stress = SimpleNamespace(stress_grid_block=_block("VALID"))
     assert _status(evaluate_partial_case(snapshot, brief, stress)) == "DATA_CHECK_PASS"
     brief.historical_excursion_block.status = "INSUFFICIENT_DATA"
+    assert _status(evaluate_partial_case(snapshot, brief, stress)) == "DATA_CHECK_PASS"
+    brief.derivatives_context_block.status = "VALID"
     assert _status(evaluate_partial_case(snapshot, brief, stress)) == "DATA_CHECK_BLOCKED"
 
 

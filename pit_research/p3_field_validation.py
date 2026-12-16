@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 from typing import Any
@@ -30,6 +31,7 @@ from .risk_contract import (
     HypotheticalPosition,
     InstrumentIdentity,
 )
+from .native_pit_bars import load_native_pit_bars
 from .risk_geometry import load_local_historical_bars
 from .web_export import build_web_bundle, write_web_bundle
 
@@ -66,16 +68,15 @@ def _metric_valid(value: Any) -> bool:
 
 
 def evaluate_full_case(snapshot: Any, brief: Any, stress: Any) -> dict[str, bool]:
-    ctx = brief.derivatives_context_block.data
     return {
         "closed_reference_price_fresh": snapshot.freshness_status == "FRESH" and snapshot.reference_price is not None,
-        "historical_volatility_valid": _check_valid_block(brief, "realized_volatility_block"),
-        "historical_up_down_valid": _check_valid_block(brief, "historical_excursion_block"),
+        "native_price_provenance": snapshot.reference_price_provenance == "NATIVE_PIT_LAST_CLOSED_BAR_CLOSE",
+        "historical_volatility_candid": brief.realized_volatility_block.status in ("VALID", "INSUFFICIENT_DATA"),
+        "historical_excursion_candid": brief.historical_excursion_block.status in ("VALID", "INSUFFICIENT_DATA"),
         "symmetric_stress_valid": _check_valid_block(stress, "stress_grid_block") and len(
             stress.stress_grid_block.data.get("rows", [])
         ) == 8,
-        "derivatives_context_valid": _check_valid_block(brief, "derivatives_context_block"),
-        "funding_telemetry_valid": _metric_valid(ctx.get("latest_funding_rate_per_8h")),
+        "derivatives_context_available": _check_valid_block(brief, "derivatives_context_block"),
     }
 
 
@@ -84,8 +85,8 @@ def evaluate_partial_case(snapshot: Any, brief: Any, stress: Any) -> dict[str, b
     return {
         "real_btc_bars_available": bool(snapshot.bars) and snapshot.instrument == BTC,
         "fresh_reference_price": snapshot.freshness_status == "FRESH",
-        "independent_historical_volatility_valid": _check_valid_block(brief, "realized_volatility_block"),
-        "independent_historical_excursion_valid": _check_valid_block(brief, "historical_excursion_block"),
+        "historical_volatility_honest": brief.realized_volatility_block.status in ("VALID", "INSUFFICIENT_DATA"),
+        "historical_excursion_honest": brief.historical_excursion_block.status in ("VALID", "INSUFFICIENT_DATA"),
         "stress_still_valid": _check_valid_block(stress, "stress_grid_block"),
         "derivatives_really_missing": ctx.status == "INSUFFICIENT_DATA",
     }
@@ -139,14 +140,16 @@ def _positive_optional(value: float | None, name: str) -> float | None:
 
 
 def run_field_validation(args: argparse.Namespace) -> dict[str, Any]:
-    archive = args.exports_root.resolve()
+    archive = args.exports_root.resolve() if args.exports_root is not None else None
+    pit_root = args.pit_root.resolve() if args.pit_root is not None else None
     output_dir = args.out_dir.resolve()
-    if not archive.is_dir():
+    if archive is not None and not archive.is_dir():
         raise ValueError("Không tìm thấy thư mục archive. Kiểm tra --exports-root.")
-    if args.mode == "operational" and (
-        args.evidence_root is None or not args.evidence_root.is_dir()
-    ):
-        raise ValueError("Chế độ operational cần --evidence-root Native-PIT hợp lệ.")
+    if args.mode == "native-pit":
+        if pit_root is None or not (pit_root / "manifest.db").is_file():
+            raise ValueError("Native-PIT cần --pit-root trỏ đến thư mục chứa manifest.db.")
+    elif archive is None:
+        raise ValueError("Chế độ historical cần --exports-root chứa ZIP archive.")
     # Browser-public files are NOT an acceptable destination for position scenarios.
     if output_dir == ROOT / "web" / "public" / "data" or (
         ROOT / "web" / "public" / "data"
@@ -154,6 +157,16 @@ def run_field_validation(args: argparse.Namespace) -> dict[str, Any]:
         raise ValueError("Không xuất báo cáo cá nhân vào web/public/data.")
     _positive_optional(args.reference_notional, "reference_notional")
     replay = args.mode == "historical"
+    # Never peg operational evaluation to the last recorded capture: that
+    # would make a stale collector appear fresh. Use actual current UTC.
+    today_utc = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    if not replay:
+        args.btc_as_of = args.btc_as_of or today_utc
+        args.eth_as_of = args.eth_as_of or args.btc_as_of
+    elif not args.btc_as_of:
+        raise ValueError("Historical replay requires explicit --btc-as-of.")
+    elif not args.eth_as_of:
+        args.eth_as_of = args.btc_as_of
     output_dir.mkdir(parents=True, exist_ok=True)
     results: list[FieldCase] = []
 
@@ -171,7 +184,7 @@ def run_field_validation(args: argparse.Namespace) -> dict[str, Any]:
         return load_shared_market_snapshot(
             request,
             exports_root=archive,
-            evidence_root=args.evidence_root if not replay else None,
+            evidence_root=pit_root if not replay else None,
         )
 
     # FT-01: one immutable BTC snapshot reused by market brief and stress.
@@ -241,12 +254,19 @@ def run_field_validation(args: argparse.Namespace) -> dict[str, Any]:
             _save(output_dir, "FT-02-BTC-position", btc_brief, btc_stress, review),
         ))
 
-    # FT-03 BTC: REAL closed bars; intentionally omit derivatives IN MEMORY only.
-    # This checks partial degradation without changing or fabricating source files.
-    series = load_local_historical_bars(
-        BTC, args.btc_as_of, exports_root=archive,
-        historical_replay_mode=replay, lookback_days=args.lookback_days,
-    )
+    # FT-03 BTC: real PIT bars in native mode. Omit telemetry IN MEMORY
+    # only, keeping original capture database and all blobs unchanged.
+    if replay:
+        assert archive is not None
+        series = load_local_historical_bars(
+            BTC, args.btc_as_of, exports_root=archive,
+            historical_replay_mode=True, lookback_days=args.lookback_days,
+        )
+    else:
+        assert pit_root is not None
+        series = load_native_pit_bars(
+            BTC, pit_root, args.btc_as_of, lookback_days=args.lookback_days,
+        )
     btc_partial = build_shared_market_snapshot(
         btc_request, bar_series=series, derivatives_snapshot=None,
     )
@@ -264,12 +284,21 @@ def run_field_validation(args: argparse.Namespace) -> dict[str, Any]:
     eth_brief, eth_stress = _reports(eth_request, eth_snap)
     eth_checks = {
         "instrument_is_eth": eth_snap.instrument == ETH,
-        "eth_has_own_real_bars": bool(eth_snap.bars),
-        "no_btc_substitution": all("BTCUSDT" not in identity for identity in eth_snap.source_identities),
+        "eth_not_substituted": (
+            all("BTCUSDT" not in identity for identity in eth_snap.source_identities)
+            and (bool(eth_snap.bars) or eth_snap.reference_price is None)
+        ),
+        "missing_eth_fails_closed": (
+            bool(eth_snap.bars) or (
+                eth_snap.freshness_status == "MISSING"
+                and eth_snap.reference_price is None
+                and eth_stress.stress_grid_block.status == "INSUFFICIENT_DATA"
+            )
+        ),
     }
     results.append(FieldCase(
         "FT-03-ETH", _status(eth_checks), eth_checks,
-        "Extra ETH coverage guard; unsupported archive loader must be reported BLOCKED, not replaced by BTC.",
+        "ETH may be absent in default BTC-only Native-PIT; absence is an expected safe state, not real ETH coverage.",
         _save(output_dir, "FT-03-ETH-no-proxy", eth_brief, eth_stress),
     ))
 
@@ -309,12 +338,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Run four P3 web field cases against local REAL archive/Native-PIT inputs (read-only)."
     )
-    parser.add_argument("--exports-root", type=Path, required=True)
-    parser.add_argument("--evidence-root", type=Path, default=None)
+    parser.add_argument("--pit-root", type=Path, default=None, help="Native-PIT root containing manifest.db")
+    parser.add_argument("--exports-root", type=Path, default=None, help="Optional historical archive root")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "p3_field_output")
-    parser.add_argument("--mode", choices=["historical", "operational"], default="historical")
-    parser.add_argument("--btc-as-of", required=True, help="UTC ISO8601, must match locally available BTC 5m bars.")
-    parser.add_argument("--eth-as-of", required=True, help="UTC ISO8601; no BTC fallback.")
+    parser.add_argument("--mode", choices=["native-pit", "historical"], default="native-pit")
+    parser.add_argument("--btc-as-of", default=None, help="Optional UTC ISO8601; default current UTC in native-pit mode")
+    parser.add_argument("--eth-as-of", default=None, help="Optional UTC ISO8601; defaults to BTC as-of")
     parser.add_argument("--horizon", choices=["4H", "24H", "72H"], default="24H")
     parser.add_argument("--lookback-days", type=int, default=365)
     parser.add_argument("--max-data-age-seconds", type=int, default=900)

@@ -39,6 +39,7 @@ from .p2_contracts import (
     canonical_sha256,
     resolve_code_version,
 )
+from .native_pit_bars import load_native_pit_bars
 from .risk_contract import (
     AssessmentBlock,
     AssessmentScope,
@@ -595,7 +596,14 @@ def build_shared_market_snapshot(
     else:
         bars_t = filtered.bars
         pub_lag = bar_series.publication_lag_ms
-        avail_t = tuple(format_utc_ms(b.close_time_ms + pub_lag) for b in bars_t)
+        if bar_series.bar_available_at_ms is not None:
+            first_seen = {
+                b.open_time_ms: received
+                for b, received in zip(bar_series.bars, bar_series.bar_available_at_ms)
+            }
+            avail_t = tuple(format_utc_ms(first_seen[b.open_time_ms]) for b in bars_t)
+        else:
+            avail_t = tuple(format_utc_ms(b.close_time_ms + pub_lag) for b in bars_t)
         bar_int = bar_series.bar_interval_ms
         last_bar_utc = filtered.provenance.last_closed_bar_utc
         cov_ratio = float(filtered.provenance.coverage_ratio or 0.0)
@@ -611,7 +619,11 @@ def build_shared_market_snapshot(
         else:
             freshness = FreshnessStatus.FRESH.value
             ref_price = clean_float(filtered.last_close_price, 6)
-            ref_prov = "OBSERVED_LAST_CLOSED_BAR_CLOSE"
+            ref_prov = (
+                "NATIVE_PIT_LAST_CLOSED_BAR_CLOSE"
+                if data_prov.startswith("NATIVE_PIT")
+                else "OBSERVED_LAST_CLOSED_BAR_CLOSE"
+            )
 
     # Reproducible digest over canonical snapshot content (bars hashed deterministically)
     bar_digest = canonical_sha256(
@@ -675,32 +687,74 @@ def load_shared_market_snapshot(
     exports_root: Path | None = None,
     evidence_root: Path | None = None,
 ) -> SharedMarketSnapshot:
-    """Read-only loader creating one SharedMarketSnapshot from local archives / Native-PIT."""
+    """As-of snapshot from Native-PIT first (operational), archives only for history.
+
+    Operational reference_price can ONLY come from previously received, closed,
+    exact-instrument native bars. An archive never substitutes if that source
+    is absent/stale. Historical replay retains the original archive-only path.
+    """
     bar_series: BarSeries | None = None
     deriv_snap: DerivativesSnapshot | None = None
-    if exports_root is not None:
-        bar_series = load_local_historical_bars(
-            request.instrument,
-            request.as_of_utc,
-            exports_root=exports_root,
-            historical_replay_mode=request.historical_replay_mode,
+    if request.historical_replay_mode:
+        if exports_root is not None:
+            bar_series = load_local_historical_bars(
+                request.instrument, request.as_of_utc,
+                exports_root=exports_root, historical_replay_mode=True,
+                lookback_days=request.lookback_days,
+            )
+            deriv_snap = load_local_historical_funding(
+                request.instrument, request.as_of_utc,
+                exports_root=exports_root, historical_replay_mode=True,
+            )
+    elif evidence_root is not None:
+        native_bars = load_native_pit_bars(
+            request.instrument, evidence_root, request.as_of_utc,
             lookback_days=request.lookback_days,
         )
-        deriv_snap = load_local_historical_funding(
-            request.instrument,
-            request.as_of_utc,
-            exports_root=exports_root,
-            historical_replay_mode=request.historical_replay_mode,
+        bar_series = native_bars
+        # Archives are history ONLY, never an operational reference-price source.
+        # If native bars exist, supplement strictly BEFORE the first native bar.
+        # The mixed provenance label must retain the archive origin visibly.
+        if native_bars is not None and exports_root is not None:
+            archive = load_local_historical_bars(
+                request.instrument, request.as_of_utc,
+                exports_root=exports_root, historical_replay_mode=False,
+                lookback_days=request.lookback_days,
+            )
+            if archive is not None:
+                earliest_native_open = native_bars.bars[0].open_time_ms
+                previous_archive = tuple(
+                    b for b in archive.bars
+                    if b.close_time_ms < earliest_native_open
+                )
+                if previous_archive:
+                    bar_series = BarSeries(
+                        instrument=request.instrument,
+                        bar_interval_ms=native_bars.bar_interval_ms,
+                        bars=previous_archive + native_bars.bars,
+                        source_identity=(
+                            native_bars.source_identity + " + " + archive.source_identity
+                        ),
+                        data_provenance="NATIVE_PIT_WITH_HISTORICAL_NON_NATIVE_PIT_ARCHIVE",
+                        publication_lag_ms=0,
+                        observed_at_utc=native_bars.observed_at_utc,
+                        bar_available_at_ms=(
+                            tuple(b.close_time_ms + archive.publication_lag_ms
+                                  for b in previous_archive)
+                            + (
+                                native_bars.bar_available_at_ms
+                                or tuple(b.close_time_ms for b in native_bars.bars)
+                            )
+                        ),
+                    )
+        deriv_snap = load_native_pit_snapshot(
+            request.instrument, evidence_root, request.as_of_utc,
         )
-    if evidence_root is not None and not request.historical_replay_mode:
-        pit_snap = load_native_pit_snapshot(request.instrument, evidence_root, request.as_of_utc)
-        if pit_snap is not None:
-            deriv_snap = pit_snap
+    # Operational call without evidence_root intentionally returns no market
+    # reference price, even if an archive root was supplied.
 
     return build_shared_market_snapshot(
-        request,
-        bar_series=bar_series,
-        derivatives_snapshot=deriv_snap,
+        request, bar_series=bar_series, derivatives_snapshot=deriv_snap,
     )
 
 

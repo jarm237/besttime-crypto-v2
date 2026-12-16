@@ -122,12 +122,21 @@ class BarSeries:
     data_provenance: str
     publication_lag_ms: int = 0
     observed_at_utc: str | None = None
+    # P3 Native-PIT: exact first response_received_ms for each bar.
+    # None preserves P1 archive and synthetic input behavior unchanged.
+    bar_available_at_ms: tuple[int, ...] | None = None
 
     def __post_init__(self) -> None:
         if self.bar_interval_ms <= 0:
             raise ValueError("bar_interval_ms must be > 0")
         if self.publication_lag_ms < 0:
             raise ValueError("publication_lag_ms must be >= 0")
+        if self.bar_available_at_ms is not None:
+            if len(self.bar_available_at_ms) != len(self.bars):
+                raise ValueError("bar_available_at_ms must align with bars")
+            for bar, available in zip(self.bars, self.bar_available_at_ms):
+                if type(available) is not int or available < bar.close_time_ms:
+                    raise ValueError("Bar cannot be available before close_time_ms")
 
 
 @dataclass(frozen=True)
@@ -250,6 +259,10 @@ def validate_and_filter_bars(
 
     as_of_ms = request.as_of_ms
     pub_lag = series.publication_lag_ms
+    native_available = (
+        {id(b): at for b, at in zip(series.bars, series.bar_available_at_ms)}
+        if series.bar_available_at_ms is not None else {}
+    )
     seen_open: set[int] = set()
     kept: list[OhlcBar] = []
     rejected_future = 0
@@ -274,6 +287,7 @@ def validate_and_filter_bars(
             bar.open_time_ms >= as_of_ms
             or bar.close_time_ms >= as_of_ms
             or (bar.close_time_ms + pub_lag) > as_of_ms
+            or native_available.get(id(bar), bar.close_time_ms + pub_lag) > as_of_ms
         ):
             rejected_future += 1
             if reject_on_future_bar:
@@ -316,6 +330,9 @@ def validate_and_filter_bars(
 
     first_ot = kept[0].open_time_ms
     last_bar = kept[-1]
+    last_available_ms = native_available.get(
+        id(last_bar), last_bar.close_time_ms + pub_lag
+    )
     span_steps = ((last_bar.open_time_ms - first_ot) // series.bar_interval_ms) + 1
     missing = max(0, span_steps - len(kept))
     coverage = len(kept) / span_steps if span_steps > 0 else 0.0
@@ -325,7 +342,7 @@ def validate_and_filter_bars(
     prov = ObservationProvenance(
         instrument=request.instrument,
         observed_at_utc=series.observed_at_utc or format_utc_ms(last_bar.close_time_ms),
-        available_at_utc=format_utc_ms(last_bar.close_time_ms + pub_lag),
+        available_at_utc=format_utc_ms(last_available_ms),
         source_identity=series.source_identity,
         data_provenance=series.data_provenance,
         last_closed_bar_utc=format_utc_ms(last_bar.close_time_ms),
