@@ -20,9 +20,9 @@ npm run build
 
 ## Nạp dữ liệu
 
-1. Dùng Python tạo hai JSON từ P2 `market-brief` và `stress-grid` cùng một mốc dữ liệu.
-2. Ghép bằng `python -m pit_research.web_export --market-brief-json market.json --stress-grid-json stress.json --output report.json`.
-3. Kéo thả `report.json` vào trang web hoặc bấm **Chọn file báo cáo**. Mọi dữ liệu file người dùng được đọc trong browser, không upload.
+1. Đơn giản nhất, chạy `python -m pit_research.p3_field_validation --pit-root <NATIVE_PIT_ROOT>` tại thư mục repo. Lệnh tạo báo cáo JSON từ Native-PIT và không cần archive.
+2. Hoặc nếu đã có hai báo cáo P2 cùng snapshot, ghép bằng `python -m pit_research.web_export --market-brief-json market.json --stress-grid-json stress.json --output report.json`.
+3. Kéo thả JSON vừa tạo từ `p3_field_output/` (hoặc `report.json`) vào trang web, hoặc bấm **Chọn file báo cáo**. File được đọc trong browser, không upload.
 4. Nếu muốn xuất công khai các báo cáo **không có dữ liệu riêng tư**, đặt JSON đã kiểm tra vào `web/public/data/`, rồi thêm tên file vào `web/public/data/index.json`. Không đưa báo cáo vị thế cá nhân vào thư mục này.
 
 `index.json` mặc định rỗng, trang web không có số liệu giả. Nếu thiếu dữ liệu cho cặp đồng tiền/thời gian đã chọn, UI hiện thông báo rõ.

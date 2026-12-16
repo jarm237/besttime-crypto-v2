@@ -1,48 +1,38 @@
-# P3.1 — Bộ file hợp đồng Web-first
+# P3 — Web-first và Native-PIT-first
 
-Bộ source và đặc tả P3.1 đã được đẩy lên nhánh `feat/p3-product-delivery` của `jarm237/besttime-crypto-v2`, dựa trên `main@8fbe6a8f1667b9975e57a248e6c0fdb664f51d14`. Chưa merge vào `main`; giao diện React hoàn chỉnh chưa được triển khai.
+Ứng dụng đã triển khai React + TypeScript trên nhánh `feat/p3-product-delivery`. Giao diện chỉ đọc các file JSON do Python P1/P2 tính sẵn, không có API sàn hoặc khả năng đặt lệnh. **PR #3 vẫn là Draft**, chưa merge và chưa hoàn tất kiểm thử dữ liệu thật.
 
-## Files
+## Tạo báo cáo từ Native-PIT (không cần archive)
 
-- `P3_PRODUCT_DELIVERY_SPEC.md`: phạm vi, người dùng, 6 acceptance criteria và giới hạn bảo vệ.
-- `pit_research/web_export.py`: đóng gói JSON từ P2; không tự tính số liệu và không đọc SQLite/nguồn mạng.
-- `web/src/types/riskContract.ts`: TypeScript types và parser cho file bundle tải từ máy người dùng.
-- `tests/test_web_export_p3.py`: 6 test contract với P2-like JSON synthetic.
-- `web/tsconfig.p3-contract.json`: thiết lập tsc riêng để kiểm tra TypeScript contract trước khi scaffold web.
+~~~powershell
+$pitRoot = "D:\YOUR_NATIVE_PIT_ROOT"  # Thư mục chứa manifest.db
+python -m pit_research.p3_field_validation --pit-root "$pitRoot"
+~~~
 
-## Tạo bundle từ dữ liệu P2 đã tính
+Lệnh mặc định lấy thời điểm UTC khi chạy, kiểm tra BTC, ETH và dữ liệu cũ, rồi lưu các JSON tại `p3_field_output/` (được Git bỏ qua). Không có tham số vị thế thì FT-02 là NOT_RUN; muốn kiểm tra vị thế cần truyền rõ thông số giả định, xem hướng dẫn `P3_FIELD_VALIDATION_REPORT.md`.
 
-Ví dụ Python CLI **cần chạy tại repo thật**, dùng `--exports-root` trỏ tới dữ liệu lịch sử đã có:
+Archive ZIP là **tùy chọn** (thêm `--exports-root`), chỉ bổ sung dữ liệu lịch sử, không được thay thế giá Native-PIT khi quá hạn hoặc thiếu dữ liệu. Chỉ dùng `--mode historical` để chạy replay từ archive riêng, không coi kết quả là thị trường hiện tại.
 
-```bash
-python -m pit_research.p2_cli market-brief \
-  --venue binance_um --instrument-type usd_m_perpetual \
-  --symbol BTCUSDT --horizon 24H --as-of-utc 2026-11-30T00:00:00Z \
-  --exports-root ./YOUR_ARCHIVE_ROOT --format json > market.json
+## Xem trên React
 
-python -m pit_research.p2_cli stress-grid \
-  --venue binance_um --instrument-type usd_m_perpetual \
-  --symbol BTCUSDT --horizon 24H --as-of-utc 2026-11-30T00:00:00Z \
-  --exports-root ./YOUR_ARCHIVE_ROOT --format json > stress.json
+~~~bash
+cd web
+npm install
+npm run dev
+~~~
 
-python -m pit_research.web_export \
-  --market-brief-json market.json --stress-grid-json stress.json \
-  --output ./web/public/data/btc-24h.json
-```
+Mở giao diện Vite, nạp `p3_field_output/FT-01-BTC-full.json` hoặc một file P3 hợp lệ. File người dùng chỉ ở bộ nhớ trình duyệt, không được upload lên máy chủ. Không commit báo cáo vị thế cá nhân hoặc đưa chúng vào `web/public/data/`.
 
-Lưu ý: `YOUR_ARCHIVE_ROOT` chỉ là đường dẫn placeholder. Cả hai lệnh P2 phải dùng **cùng dữ liệu và phiên bản code**, nếu không exporter sẽ từ chối. Không dùng `--forecast-root`.
+## Kiểm thử
 
-**Không được để báo cáo vị thế cá nhân thật vào `web/public/data/` hoặc commit lên GitHub** vì các file static đó có thể bị công khai. Chỉ import file cá nhân trực tiếp trong browser sau khi giao diện hỗ trợ.
+~~~bash
+python -m pytest -q tests/
+cd web
+npm run typecheck
+npm test
+npm run build
+~~~
 
-## Kiểm thử đã chạy tại thư mục gói
+Bộ xuất JSON: `pit_research/web_export.py`. Hợp đồng TypeScript: `web/src/types/riskContract.ts`. Bộ đọc nến Native-PIT: `pit_research/native_pit_bars.py`.
 
-```bash
-python -m pytest -q tests/test_web_export_p3.py  # 6 passed
-cd web && tsc --project tsconfig.p3-contract.json  # PASS
-```
-
-Kiểm thử này **chưa phải** P1/P2 regression hoặc full suite trên repo thực. Khi đưa vào repo, phải kiểm tra đúng dữ liệu P2 thật, chạy 31 P1 + 21 P2 + P3 tests, build/test React và các test CI tương ứng.
-
-## Phạm vi chưa làm
-
-React UI, Vite bootstrap, import file qua trình duyệt, lựa chọn các bundle, formatter tiếng Việt, tích hợp trên dữ liệu archive/Native-PIT thực, và form nhập vị thế mới chưa được triển khai ở P3.1.
+Đây là code đã xây dựng và kiểm thử tự động; **FT-01..FT-04 với dữ liệu trên máy thật và kiểm tra bằng mắt chưa được thực hiện**, không được coi PR là `P3_ACCEPTANCE_PASS` chỉ vì CI xanh.

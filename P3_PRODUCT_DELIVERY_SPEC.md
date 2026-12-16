@@ -109,21 +109,31 @@ Các mã dài (`snapshot_digest`, `request_digest`, `code_version`) chỉ xuất
 - **P3-A — Web static-first:** React + TypeScript, chọn bundle có sẵn và nạp file JSON trực tiếp; không có API bắt buộc.
 - **P3-B — Dễ đọc:** diễn giải tiếng Việt, biểu đồ và bảng; các cảnh báo thiếu dữ liệu được ưu tiên hơn số liệu.
 - **P3-C — Vị thế tùy chọn:** chỉ xem review đã được Python tính; muốn tương tác nhập mới phải có phương thức Python riêng, chưa nằm trong P3.1.
-- **P3-D — Chạy với dữ liệu thật:** export archive và Native-PIT read-only, kiểm thử thiếu/cũ, không đọc HAR-RV outcomes.
+- **P3-D — Chạy với dữ liệu thật:** Native-PIT là nguồn chính, archive chỉ bổ sung lịch sử tùy chọn; kiểm thử thiếu/cũ, không đọc HAR-RV outcomes.
 
 ## 7. Tiêu chí nghiệm thu (P3-AC1…AC6)
 
 1. **AC1 — Có giá trị khi chưa nhập vị thế:** BTC/ETH + 4H/24H/72H khi có bundle hợp lệ cho phép xem giá/độ mới, biến động lịch sử, mức tăng/giảm và bảng giả định. Nếu thiếu bundle báo thiếu rõ ràng, không bịa dữ liệu.
 2. **AC2 — Dễ hiểu mà không sai:** màn hình chính không cần biết RV/P95/SHA; mỗi thống kê chỉ hiện khi `VALID`, phải phân biệt số liệu quá khứ với kịch bản giả định và không có đề xuất mua/bán.
-3. **AC3 — Kiểm tra trên dữ liệu thật:** có kết quả chạy archive và Native-PIT (read-only) cho 3 trường hợp `VALID`, thiếu một phần và `STALE`, kèm lời giải thích phần nào còn dùng được.
+3. **AC3 — Kiểm tra trên dữ liệu thật:** có kết quả chạy Native-PIT (read-only) không bắt buộc archive cho các trường hợp giá hợp lệ, thiếu một phần và quá hạn, kèm lời giải thích phần nào còn dùng được.
 4. **AC4 — Truy vết và tái lập:** Text/Markdown/JSON hoặc UI chi tiết lưu nguyên `as_of_utc`, `snapshot_digest`, ba request digests tương ứng, `code_version`; xuất JSON xác định và không thay số liệu P2.
 5. **AC5 — Không phá P1/P2:** CI vẫn PASS P1 31/31, P2 21/21, toàn bộ offline Python + build/test web; không có web math, HAR-RV outcome reads, live execution hoặc tài khoản sàn.
 6. **AC6 — Kiểm tra trải nghiệm:** một người dùng không biết các thuật ngữ có thể trả lời ba câu hỏi ở §1 bằng bản mẫu trên dữ liệu thật; ghi checklist và ví dụ tốt/xấu, không nhầm shock với điểm cắt lỗ được khuyến nghị.
 
 ## 8. Quyết định chưa đưa vào P3.1
 
-- Tự xác định `as_of` hiện tại bằng cách tìm và xác minh file nguồn: thuộc P3-A, cần kiểm tra dữ liệu thật trước.
+- Native-PIT chạy P3.3 lấy UTC hiện tại làm `as_of` mặc định, không tự lùi về capture cuối để làm dữ liệu cũ trông như mới. Kiểm tra giá và khoảng trống dữ liệu thật còn nằm trong nghiệm thu thực địa.
 - Local read-only endpoint để tính Position Review khi người dùng nhập mới: **chưa phê duyệt**.
 - Tự động gọi Binance, lưu tài khoản cá nhân, đưa ra Entry/SL/TP hoặc giao dịch: **ngoài phạm vi**.
 
 **Giới hạn truy vết:** P3.1 chỉ đối chiếu mã băm và metadata do P2 cung cấp; không xác thực nguồn gốc cryptographic của một file JSON do bên thứ ba gửi. Không tuyên bố một file tự tải lên là dữ liệu sàn đã xác thực.
+
+## 9. P3.3 — Quy tắc Native-PIT-first (đã triển khai trên nhánh P3)
+
+- Lệnh chạy thực địa mặc định: `python -m pit_research.p3_field_validation --pit-root <THU_MUC_CO_MANIFEST_DB>`. `--exports-root` không bắt buộc.
+- Nến Native được đọc chỉ bằng SQLite `mode=ro` và blob zstd đã xác thực SHA-256. Mỗi capture phải đúng nguồn, endpoint, symbol, loại thị trường và khung nến `5m`; chỉ dùng lần thu thập gốc đã thành công, không dùng `BACKFILLED` làm Native.
+- Nến chưa đóng hoặc được nhận sau mốc `as_of_utc` bị loại; với cùng `open_time_ms`, giữ phiên bản nến đóng có `response_received_ms` sớm nhất. Thời điểm nhận đó cũng được giữ trong `bar_availability_utc` của snapshot.
+- Với báo cáo vận hành, `reference_price` **chỉ** đến từ nến Native-PIT đã đóng và còn mới. Không có Native hợp lệ thì không dùng archive để thay giá. Phân phối lịch sử thiếu mẫu vẫn có thể `INSUFFICIENT_DATA` riêng, trong khi bảng stress giá vẫn có thể hợp lệ.
+- Nếu có archive, chỉ bổ sung nến kết thúc **trước nến Native đầu tiên**; báo cáo phải ghi `NATIVE_PIT_WITH_HISTORICAL_NON_NATIVE_PIT_ARCHIVE`, tuyệt đối không nâng nến archive thành Native-PIT.
+- BTC và ETH phải có stream thu thập tương ứng. Cấu hình collector mặc định chưa thu ETH; khi không có nến ETH thật phải hiển thị thiếu dữ liệu, không thay bằng BTC.
+- Native-PIT không cần đọc HAR-RV forward outcomes. Live trading luôn bị tắt. P3.3 chưa nghiệm thu thực địa khi chưa có bằng chứng local và walkthrough trên web.
