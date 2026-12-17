@@ -1,8 +1,8 @@
 # P3.3 — Native-PIT-first: kiểm thử dữ liệu thật
 
-**Trạng thái:** IMPLEMENTED / LOCAL_EVIDENCE_PENDING  
+**Trạng thái:** FIELD_CHECKS_PASS / BROWSER_CORE_PASS / FINAL_EXPORT_UX_SIGNOFF_PENDING  
 **PR:** https://github.com/jarm237/besttime-crypto-v2/pull/3  
-**Đánh giá P3 tổng thể:** CHƯA ĐẠT — chưa có kết quả trên máy thu thập thực và kiểm tra giao diện.
+**Đánh giá P3 tổng thể:** đã đạt kiểm tra Python trên dữ liệu Native-PIT thật và xác minh giao diện cốt lõi. Chưa xác nhận thao tác copy/download JSON và nghiệm thu trải nghiệm cuối.
 
 ## Dữ liệu mặc định
 
@@ -49,10 +49,10 @@ Chạy \`cd web; npm install; npm run dev\`, sau đó nạp JSON từ thư mục
 
 | Kịch bản | Điều kiện đạt | Kết quả thực tế |
 |---|---|---|
-| FT-01 — BTC đang được thu thập | Giá Native-PIT còn mới, lưới giá ±1/2/5/10% đúng; thông tin lịch sử chỉ hiện nếu đủ nến | NOT_RUN |
-| FT-02 — Vị thế giả định | Lỗ tại SL/chi phí/cảnh báo tương ứng đúng các số trong JSON gốc, không tự tính trên web | NOT_RUN |
-| FT-03 — Thiếu dữ liệu | Bỏ telemetry trong bộ nhớ không làm thay đổi giá BTC; ETH không được mượn giá BTC nếu chưa có nến ETH | NOT_RUN |
-| FT-04 — Dữ liệu quá hạn | Chỉ đạt khi thực sự STALE; giá tham chiếu và bảng giá giả định phải bị ẩn | NOT_RUN |
+| FT-01 — BTC đang được thu thập | Giá Native-PIT còn mới, lưới giá ±1/2/5/10% đúng; thông tin lịch sử chỉ hiện nếu đủ nến | PYTHON 6/6 PASS; BROWSER PASS |
+| FT-02 — Vị thế giả định | Lỗ tại SL/chi phí/cảnh báo tương ứng đúng các số trong JSON gốc, không tự tính trên web | PYTHON 6/6 PASS (FT-02 remediation); BROWSER PASS |
+| FT-03 — Thiếu dữ liệu | Bỏ telemetry trong bộ nhớ không làm thay đổi giá BTC; ETH không được mượn giá BTC nếu chưa có nến ETH | PYTHON BTC 6/6 + ETH 3/3 PASS; BROWSER PASS |
+| FT-04 — Dữ liệu quá hạn | Chỉ đạt khi thực sự STALE; giá tham chiếu và bảng giá giả định phải bị ẩn | PYTHON 3/3 PASS; BROWSER PASS (STALE, giá không hợp lệ, stress bị khóa) |
 
 File kết quả \`P3_FIELD_VALIDATION_RESULTS.json\` chỉ ghi **điều kiện nguồn/đầu ra Python**. Trạng thái \`DATA_CHECK_PASS\` không có nghĩa đã quan sát hoặc ký duyệt giao diện web.
 
@@ -86,17 +86,27 @@ Khi nghiệm thu trực tiếp React, đối chiếu riêng các trường sau v
 - Khi funding `VALID`, số điều chỉnh chỉ là **độ nhạy funding** dựa trên dữ liệu/giả định, không phải phí tương lai chắc chắn.
 - Cảnh báo thanh lý chỉ hiện theo `liquidation_before_sl_warning.status == VALID`; giá thanh lý có điều kiện chỉ hiện khi Python xuất số hợp lệ.
 
-**FT-02 chưa được đánh dấu PASS** cho đến khi đối chiếu browser trên JSON từ `manifest.db` thật; CI chỉ xác nhận phần mềm hiển thị đúng với fixtures và bộ kiểm thử Python.
+**FT-02 PASS ở tầng Python và giao diện browser**, theo bằng chứng JSON và ảnh từ người vận hành; các giá trị là giả định và không phải cam kết phí/thanh lý của sàn.
 
 ## Ký duyệt P3
 
 | Điều kiện | Trạng thái |
 |---|---|
-| AC1 — Không cần nhập vị thế vẫn xem được | PENDING_REAL_DATA |
-| AC2 — Ngôn ngữ dễ hiểu, phân biệt nguồn | PENDING_BROWSER |
-| AC3 — 4 kịch bản thực địa | NOT_RUN |
-| AC4 — Khớp JSON gốc và nguồn | PENDING |
-| AC5 — Python/Web CI của PR HEAD | PENDING_NEW_CI |
-| AC6 — Walkthrough & xác nhận đọc hiểu | NOT_RUN |
+| AC1 — Không cần nhập vị thế vẫn xem được | PASS_BROWSER |
+| AC2 — Ngôn ngữ dễ hiểu, phân biệt nguồn | PASS_VISIBLE_UI |
+| AC3 — 4 kịch bản thực địa | PASS_NATIVE_PIT_AND_BROWSER_CORE |
+| AC4 — Khớp JSON gốc và nguồn | PASS_VALUES_AND_LINEAGE / COPY_DOWNLOAD_UNVERIFIED |
+| AC5 — Python/Web CI của PR HEAD | PASS_EA16B2F |
+| AC6 — Walkthrough & xác nhận đọc hiểu | PARTIAL / EXPLICIT_USER_UX_SIGNOFF_PENDING |
 
-**Phán quyết:** P3_FIELD_VALIDATION_PENDING, PR #3 tiếp tục DRAFT. Chỉ chuyển sang Ready for Review khi có minh chứng thật và không còn lỗi ảnh hưởng nghiệm thu.
+**Phán quyết:** P3_FIELD_CHECKS_PASS; P3_BROWSER_CORE_PASS; P3_ACCEPTANCE_PENDING_FINAL_EXPORT_AND_UX_SIGNOFF. PR #3 giữ Draft, chưa merge. Không cần chạy lại collector.
+
+## Kết quả thực địa và ảnh React — 17/12/2026
+
+- FRESH: as_of 2026-12-17T10:12:31Z, last_closed_bar_utc 2026-12-17T09:59:59.999Z, tuổi nến ~751 giây dưới ngưỡng 900. FT-01 6/6 PASS; FT-03 BTC partial 6/6 PASS; FT-03 ETH safe no-proxy 3/3 PASS.
+- STALE: as_of 2026-12-17T10:15:34Z với cùng last_closed_bar_utc, tuổi ~934 giây vượt 900. FT-04 3/3 PASS; screenshot React xác nhận nạp FT-04-BTC-stale.json, nhãn Dữ liệu đã cũ, Không có giá hợp lệ, và bảng stress cảnh báo không tạo các mức giá giả định từ giá cũ.
+- FT-02 remediation trên ea16b2f tái lập đúng mốc FRESH, 6/6 PASS. Cùng snapshot digest snap_e862fe32a2766bc0cd1f3e1f8ae212c6ef26670f0a1238fb1d3c360f7349f671 với FT-01. React: gross SL 200 USDT; entry cost 4.20, SL-exit cost 4.06, total 8.26 (4.13%); loss trước funding 208.26, sensitivity-adjusted 209.527; liquidation estimate 50,263.1579 USDT, cảnh báo trước SL không kích hoạt.
+- Audit drawers trong screenshot FT-02 và FT-04 hiện as_of_utc, NATIVE_PIT_OBSERVED, digest và mã yêu cầu, code_version. FT-04 file gốc tạo ở cc7468ad nên code_version cc7468ad là đúng provenance, không phải sai lệch với branch HEAD ea16b2f.
+- CI HEAD ea16b2f SUCCESS: https://github.com/jarm237/besttime-crypto-v2/actions/runs/50039901384; 198 Python tests và 10 web tests PASS (theo báo cáo local và CI).
+- Bằng chứng thực địa và ảnh do người vận hành cung cấp trong hội thoại; các file local không nằm trong repo. Không được commit manifest.db, raw PIT blobs hay dữ liệu vị thế private.
+- Còn thiếu nghiệm thu thực tế thao tác Sao chép JSON gốc / Tải JSON gốc và xác nhận đọc hiểu cuối; hai nút chỉ mới được nhìn thấy trong ảnh. Giữ PR Draft đến khi xác nhận hoặc điều chỉnh tiêu chí bằng quyết định rõ ràng.
