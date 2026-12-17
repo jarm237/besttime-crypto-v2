@@ -139,6 +139,18 @@ def _positive_optional(value: float | None, name: str) -> float | None:
     return value
 
 
+def _position_from_args(args: argparse.Namespace) -> HypotheticalPosition:
+    """Preserve explicitly declared liquidation assumptions; never invent mark convention."""
+    return HypotheticalPosition(
+        side=args.side, entry_price=args.entry_price,
+        quantity_base=args.quantity_base, stop_loss_price=args.stop_loss,
+        take_profit_price=args.take_profit, margin_model="isolated",
+        collateral_amount=args.collateral, collateral_currency="USDT",
+        maintenance_margin_rate=args.maintenance_margin_rate,
+        mark_price_convention=args.mark_price_convention,
+    )
+
+
 def run_field_validation(args: argparse.Namespace) -> dict[str, Any]:
     archive = args.exports_root.resolve() if args.exports_root is not None else None
     pit_root = args.pit_root.resolve() if args.pit_root is not None else None
@@ -222,13 +234,7 @@ def run_field_validation(args: argparse.Namespace) -> dict[str, Any]:
                 half_spread_rate=args.half_spread_bps / 10_000 if args.half_spread_bps is not None else None,
                 liquidation_fee_rate=args.liquidation_fee_bps / 10_000 if args.liquidation_fee_bps is not None else None,
             )
-        pos = HypotheticalPosition(
-            side=args.side, entry_price=args.entry_price,
-            quantity_base=args.quantity_base, stop_loss_price=args.stop_loss,
-            take_profit_price=args.take_profit, margin_model="isolated",
-            collateral_amount=args.collateral, collateral_currency="USDT",
-            maintenance_margin_rate=args.maintenance_margin_rate,
-        )
+        pos = _position_from_args(args)
         position_request = PositionRiskReviewRequest(
             snapshot_digest=btc_snapshot.snapshot_digest,
             instrument=BTC,
@@ -360,6 +366,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--take-profit", type=float, default=None)
     parser.add_argument("--collateral", type=float, default=None)
     parser.add_argument("--maintenance-margin-rate", type=float, default=None)
+    parser.add_argument(
+        "--mark-price-convention", type=str, default=None,
+        help="Explicit hypothetical mark-price convention for liquidation modeling; never inferred.",
+    )
     parser.add_argument("--entry-fee-bps", type=float, default=None)
     parser.add_argument("--exit-fee-bps", type=float, default=None)
     parser.add_argument("--entry-slippage-bps", type=float, default=None)

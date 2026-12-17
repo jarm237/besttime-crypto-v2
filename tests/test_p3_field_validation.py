@@ -9,6 +9,7 @@ from pit_research.p3_field_validation import (
     evaluate_full_case,
     evaluate_partial_case,
     evaluate_stale_case,
+    _position_from_args,
 )
 
 
@@ -64,3 +65,18 @@ def test_stale_check_distinguishes_missing_from_stale_and_withholds_price() -> N
     assert _status(evaluate_stale_case(missing, stress)) == "DATA_CHECK_BLOCKED"
     stale.reference_price = 60000.0
     assert _status(evaluate_stale_case(stale, stress)) == "DATA_CHECK_BLOCKED"
+
+
+def test_ft02_mark_convention_is_explicit_and_never_inferred() -> None:
+    args = SimpleNamespace(
+        side="LONG", entry_price=60000.0, quantity_base=0.1,
+        stop_loss=58000.0, take_profit=64000.0,
+        collateral=1000.0, maintenance_margin_rate=0.004,
+        mark_price_convention="USER_ASSUMED_MARK_PRICE_FOR_SCENARIO",
+    )
+    pos = _position_from_args(args)
+    assert pos.mark_price_convention == "USER_ASSUMED_MARK_PRICE_FOR_SCENARIO"
+    assert pos.stop_loss_price == 58000.0
+    assert pos.maintenance_margin_rate == 0.004
+    args.mark_price_convention = None
+    assert _position_from_args(args).mark_price_convention is None
