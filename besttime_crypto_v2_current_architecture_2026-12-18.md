@@ -44,6 +44,7 @@ flowchart LR
         H --> L
     end
     subgraph PRODUCT["E. Read-only P1–P3 product (merged on main)"]
+        MB["Default operational Market Brief<br/>blinded HAR-RV health only"]
         P1["P1: risk_contract / risk_geometry<br/>descriptive risk & deterministic geometry"]
         P2["P2: p2_contracts / p2_engine<br/>market brief / stress / position review"]
         WB["P3: web_export.py<br/>versioned JSON bundle"]
@@ -57,15 +58,20 @@ flowchart LR
     DR --> W
     AR --> DS
     M -. "verified PIT read-only" .-> DS
+    M -. "operational status RO" .-> MB
     M -. "native closed 5m bars / causal as-of RO" .-> P1
     M -. "native 5m / derivatives RO" .-> P2
     AR -. "optional historical context<br/>never replaces operational price" .-> P2
     BS --> H
-    L -. "blinded operational metadata ONLY" .-> P1
+    L -. "blinded operational metadata ONLY" .-> MB
     P2 -. "future API adapter, not connected" .-> API
+
+    GOV["GOVERNANCE<br/>NO_VALIDATED_OPPORTUNITY / LIVE_TRADING DISABLED<br/>No outcome peeking, trading or API credentials"]
+    GOV -.- PRODUCT
+    GOV -.- FW
 ```
 
-**Chú giải:** Nét liền là pipeline/quan hệ xử lý đã triển khai; nét đứt là cạnh đọc một chiều với chính sách provenance, hoặc một đề xuất tương lai được ghi nhãn rõ. Không có đường dữ liệu từ ledger outcome HAR-RV vào tính toán P1/P2/P3, không có đường từ UI tới order execution.
+**Chú giải:** Nét liền là pipeline/quan hệ xử lý đã triển khai; nét đứt là cạnh đọc một chiều với chính sách provenance, hoặc một đề xuất tương lai được ghi nhãn rõ. Nhánh `Default operational Market Brief` (blinded monitoring) tách biệt với P1 `--risk-profile`, vốn chủ động **từ chối** `--forecast-root`. Không có đường dữ liệu từ ledger outcome HAR-RV vào tính toán P1/P2/P3, không có đường từ UI tới order execution.
 
 ## 3. Cấu trúc repository đã xác minh trên baseline
 
