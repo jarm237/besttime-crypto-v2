@@ -1,6 +1,6 @@
 # P4 — Local Read-Only API: contract-first specification
 
-> **State:** `DRAFT_SPEC / NOT_APPROVED / NO_IMPLEMENTATION`  
+> **State:** `SPEC_FOR_REVIEW / NOT_MERGED / NO_IMPLEMENTATION`  
 > **Basis:** `main@291917c71deb6da1aca38041d438ae4c847fe37b` (P1–P3 `CLOSED_PASS`, PR #4 documentation merge).  
 > **Proposed product milestone:** P4 Local Read-Only API, independent of P3 and frozen research/collector writers.  
 > **Purpose:** Replace repeated manual Python CLI + JSON re-import with an **explicitly local, read-only computation endpoint** while preserving the P3 manual-file workflow. This document does not enable any service.
@@ -13,7 +13,7 @@
 
 The implementation MUST NOT import or call `forward_har.py` outcome functionality; MUST NOT accept `--forecast-root` and MUST NOT read `har_rv_forward.sqlite`. The prospective forward stream remains blinded through **2027-06-13T00:30:00Z**. `LIVE_TRADING=DISABLED` and `opportunity_status=NO_VALIDATED_OPPORTUNITY` remain immutable product outputs.
 
-Proposed backend: stdlib `ThreadingHTTPServer` only, bound **exclusively to IPv4 `127.0.0.1`**; port specified on startup (e.g. 8765; `0` only in tests), with bounded concurrent handlers and read timeouts. No additional runtime framework dependency. The actual launch/module path is an implementation decision, not proof that the server exists.
+Proposed backend: stdlib `ThreadingHTTPServer` bound exclusively to IPv4 `127.0.0.1`, port given at startup (0 only in tests). Admission uses non-blocking `threading.BoundedSemaphore(4)` **before per-connection worker creation**, a finite `request_queue_size=8`, and socket read/write timeout (e.g. 5s); timeout does not cancel Python/SQLite/zstd work. No additional framework is required; no server exists in this spec PR.
 
 ## 2. Canonical sources and reusable Python interfaces
 
@@ -37,11 +37,11 @@ The API response body for both report endpoints is the **entire P3 web bundle**:
 - `GET` must not change persistent state. `POST /position-review` is a computation-only RPC: no position saved, no account database, no orders/side effects.
 - No fallback from a refused/missing native reference price to archive price, BTC price for ETH, or another contract. `STALE` and `MISSING` are **successful fail-closed report states**, not invented upstream HTTP 500s.
 - Parse query once, reject duplicate/unknown parameters; URL decode once; reject invalid control characters, path traversal and overly long query (2 KiB cap). Reject non-finite numbers and bool-as-number.
-- Capture a single UTC request `as_of_utc` at request start (not the time of last capture); propagate unchanged through P2/P3 outputs. Explicit client-supplied `as_of_utc` triggers **EXPLICIT_AS_OF** display semantics even if the candle is FRESH relative to that old timestamp.
+- Capture one **server-side UTC CURRENT_REQUEST `as_of_utc`** at request start; reuse unchanged across that request's P2/P3 assessments. P4 v1 rejects client-provided `as_of_utc` in query or JSON (400), and has no as-of mode header or replay mode. Optional injected Python `clock_fn` belongs to the application factory **only for deterministic offline tests**, never HTTP input.
 
 ### 3.1. `GET /api/v1/health`
 
-No body, no parameter. Fixed-source health check reads only the configured `--pit-root/manifest.db` through SQLite URI `mode=ro`. Health is **diagnostic, not authentication** and must not leak local absolute paths.
+No body or query parameters. Health is explicitly scoped to **BTCUSDT / binance_um / usd_m_perpetual** only (returned in `instrument`), not ETH or Spot. Read only the configured startup `--pit-root/manifest.db` via SQLite URI `mode=ro`. Health is diagnostic, not authentication, and never reveals absolute paths.
 
 **HTTP 200** if service can open the native manifest read-only, even when its data is STALE or MISSING; **503** only if the configured store is unavailable/corrupt/inaccessible. Reply shape:
 
@@ -71,7 +71,7 @@ The example timestamps are **illustrative fixtures, not actual current health**.
 
 Required query fields: `venue`, `instrument_type`, `symbol`, `horizon`. Supported horizons exactly `4H`, `24H`, `72H`. Canonical instrument validation rejects cross-market aliases; a valid but uncollected ETH instrument yields safe missing reports, **never BTC substitution**.
 
-Optional: `max_age_seconds` defaults to `900`. For the operational product this may be made stricter (`1..900`) but may **not** be raised above 900 by an untrusted browser request. An explicit `as_of_utc` must be a strict UTC ISO-8601 instant not later than current server UTC, with no clock-cutoff peeking. Arbitrary replay before the native collector began will return missing data; it is **not** permission to switch to the archive-only P2 replay path. Archive supplement is disabled in initial P4 implementation; a separately reviewed option may add **historical context only**, without changing the reference price.
+Optional `max_age_seconds` defaults to `900` and must be an integer in **1..900**. Bad numeric syntax yields 400; outside range yields 422. `freshness_seconds` is not an alias and is rejected (400 unknown query key). `as_of_utc` and historical/replay selectors from client are rejected (400); the server uses CURRENT_REQUEST time and MUST NOT backdate to last capture or switch to archive-only P2 replay. Archive supplementation is disabled in P4 v1; a separately approved future option can add **older historical context only**, never operational reference price.
 
 ```http
 GET /api/v1/market-risk?venue=binance_um&instrument_type=usd_m_perpetual&symbol=BTCUSDT&horizon=24H
@@ -80,7 +80,7 @@ Accept: application/json
 
 **HTTP 200** body: exact `serialize_web_bundle(build_web_bundle(brief, stress))` UTF-8 bytes, with `position_review=null`. The response itself retains statuses when RV/excursion/derivatives are incomplete. Stale price must produce `display_state="STALE"`, unavailable reference and no valid shocked price calculations.
 
-Response header `X-Besttime-As-Of-Mode: CURRENT_REQUEST` for omitted `as_of_utc`, or `EXPLICIT_AS_OF` when supplied; for the latter the web UI must explicitly say **“Xem lại mốc dữ liệu đã chọn — không phải giá hiện tại”**. Never rewrite `as_of_utc` or `code_version` to make old data look fresh.
+P3 bundle is the **self-contained audit artifact**. `as_of_utc` always records that request's server UTC instant and survives JSON copy/download/manual P3 import without external header or hidden UI context. Never rewrite `as_of_utc` or `code_version` to make stale data appear fresh.
 
 ### 3.3. `POST /api/v1/position-review`
 
@@ -122,34 +122,50 @@ The example inputs are **hypothetical test assumptions**, not Binance fees or a 
 
 - **HTTP 200**: exact P3 bundle with `position_review` containing P2 output, including `INSUFFICIENT_DATA` where costs/funding/liquidation assumptions are missing but the request is otherwise structurally valid. HTTP status 200 does not imply the model block is `VALID`.
 - **HTTP 422**: malformed or inconsistent position/instrument/model contract (missing required keys, invalid enum, negative price, non-finite number, unsupported cross-venue combination). Do not invent a position.
-- `as_of_utc` optional: same explicit-as-of rules/header as market-risk. Refreshing the market report and the position report separately may result in distinct snapshots; P3 renderer MUST NOT merge the two unless metadata and digest match. A single `POST` emits its own self-consistent market, stress and position bundle.
+Client `as_of_utc` is forbidden (400). A GET at T1 and POST at T2 can differ in `as_of_utc`, `snapshot_digest` or freshness (including a new candle or crossing 900s). Each response is **one internally consistent** P3 bundle, built from one P2 snapshot. React MUST NOT join a Position Review from T2 into Market Brief from T1; display the Position Review's **own `as_of_utc` and accompanying market/stress results**, or warn explicitly about the mismatch, preserving both raw bundles if both are retained.
 
-### 3.4. Error envelope
+### 3.4. Error envelope and HTTP status matrix
 
-All errors (not valid `STALE`/`MISSING` reports) use:
+All errors (unlike valid STALE/MISSING assessment bundles) use a sanitized fixed envelope:
 
 ```json
 {"error": {"code": "INVALID_INPUT", "message": "Thông số không hợp lệ."}}
 ```
 
-Fixed code set and status: `BAD_REQUEST` (400, malformed JSON/query), `MISSING_CONTENT_LENGTH` (411), `PAYLOAD_TOO_LARGE` (413), `UNSUPPORTED_MEDIA_TYPE` (415), `FORBIDDEN_ORIGIN` (403), `INVALID_INPUT` (422), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `DATA_SOURCE_UNAVAILABLE` (503), `INTERNAL_ERROR` (500, sanitized). `OPTIONS` serves only allowed preflight routes. Errors contain no stack trace, local file path, secret, position payload or HAR metadata. Error response also includes `Cache-Control: no-store` and a restricted CORS header only when the origin is allowed.
+| HTTP | Conditions | Example / requirement |
+|---|---|---|
+| **200 OK** | Valid input, even when individual blocks are degraded | STALE >900s, absent ETH stream, optional FT-02 funding/cost/liquidation inputs missing → `INSUFFICIENT_DATA`; no fabricated price or zero assumptions |
+| **400 Bad Request** | Malformed JSON/query or unsupported wire parameter | Broken JSON, duplicate JSON/query keys, nonnumeric `max_age_seconds=abc`, unknown query key, client `as_of_utc`, unsupported JSON top-level |
+| **403 Forbidden** | Unapproved Origin/Host | Foreign `Origin` / `Origin: null`; invalid loopback Host/port |
+| **404 Not Found** | Unknown route | `GET /api/v1/unknown` |
+| **405 Method Not Allowed** | Wrong verb on existing route | `GET /api/v1/position-review` |
+| **411 Length Required** | Missing or malformed POST `Content-Length` | No length / invalid length syntax |
+| **413 Payload Too Large** | POST `Content-Length` exceeds 16 KiB | Excessive JSON payload |
+| **415 Unsupported Media Type** | Wrong POST Content-Type | `text/plain` |
+| **422 Unprocessable Entity** | Structurally well-formed input violates P2/P4 domain/schema | `max_age_seconds` out of 1..900, quantity negative, invalid side, missing required position fields |
+| **503 Service Unavailable** | Worker admission full, SQLite busy beyond timeout, or native store unavailable | `Retry-After: 1` for capacity or DB busy; sanitized service failure |
+| **500 Internal Server Error** | Unexpected handler error | Sanitized, no traceback or private data |
+
+Reject `Transfer-Encoding: chunked` for POST with 400. Serve `OPTIONS` only for explicit allowlisted preflight routes. Errors always carry `Cache-Control: no-store` and a restricted CORS header **only** for an allowlisted Origin; never reflect arbitrary origins, leak position body, local paths, secrets, stack traces or HAR outcomes.
 
 ## 4. Local network security, concurrency and filesystem boundary
 
-1. Hardbind to `127.0.0.1` (not `0.0.0.0`, `::` or LAN). Verify `Host` is exactly an allowed loopback authority (`127.0.0.1:<port>` or explicitly documented equivalent) to mitigate DNS rebinding. Reject any path/request-supplied filesystem root; `--pit-root` is trusted **startup-only** configuration, never a query/body field.
-2. CORS allowlist defaults to explicit local UI origins `http://127.0.0.1:5173` and `http://localhost:5173`, optionally configured through a strict localhost-port allowlist at startup. For requests with `Origin`, reject any not on this list, **including GET**. For browser `POST` require an allowed `Origin` and `Content-Type: application/json`; disallow `Origin: null`. No credentials, cookies, bearer secrets, wildcard CORS, remote hostname or reflective origins. CORS alone is **not** authorization: bind, Host/Origin and request parsing are independently enforced.
-3. Enforce `Content-Length` exactly for `POST`; reject chunked transfer/body over 16 KiB, duplicate JSON keys and unknown top-level/position/cost fields. Apply socket read timeout, handler concurrency budget and compact error logging; do not log personal position body, credentials or raw reports.
-4. Every DB read: SQLite URI `mode=ro`, no `immutable=1` shortcut if WAL visibility might be affected, no temporary writes/seals/reconciliation, never `ATTACH` arbitrary DB or execute caller-provided SQL. Enforce verified blob roots and source identity. For strict “no writes” test use isolated temp evidence fixture, monitor DB + blob hashes and file list, and disable Python bytecode writes for test process (`PYTHONDONTWRITEBYTECODE=1`).
-5. `--forecast-root` is not accepted by this service. No import/read from `har_rv_forward.sqlite` or blind outcome query path, even in `/health`. No API tokens or exchange credentials.
-6. Health should not be interpreted as market freshness: data can be STALE with service status OK. An unexpected DB error returns 503; missing native captures return an assessment with safe `MISSING` status when the manifest is readable.
+1. **Loopback and Host.** Bind only IPv4 `127.0.0.1`, never `0.0.0.0`, IPv6 `::`, or LAN. Accept Host authority only `127.0.0.1:<bound_port>` or `localhost:<bound_port>` (exact host and actual port); reject foreign/mismatched Host (403) to mitigate DNS rebinding. `--pit-root` is a trusted startup-only argument, never supplied by request.
+2. **Origin + CORS.** Default allowlist: `http://127.0.0.1:5173` and `http://localhost:5173`; optional startup-only exact loopback-port allowlist. Reject unallowlisted `Origin` even for GET; browser POST requires allowlisted `Origin` and `application/json`. Reject `Origin: null`, remote hostnames, cookies/credentials and wildcard CORS. Host validation and bind rules must remain effective independently of CORS.
+3. **Strict POST framing.** UTF-8 JSON only. Hard cap **16 KiB including bytes** for `Content-Length`; unknown/malformed/duplicate length is rejected, no chunked POST, no unbounded request-body streaming. Check duplicate JSON keys, unknown fields, non-finite numbers and bool-as-number. Apply 400/422/411/413/415 consistently. No logging personal position JSON or raw report bodies.
+4. **SQLite connection lifetime under WAL.** Open a **short-lived connection per request** through SQLite URI `mode=ro`; set `PRAGMA busy_timeout=2000` (milliseconds), then `PRAGMA query_only=ON`; perform bounded reads, close reliably in `finally` even on error. Do not retain a read transaction across requests: it can delay writer checkpoints and inflate WAL. `query_only` adds a defensive layer, not a replacement for `mode=ro`. On SQLITE_BUSY after the timeout return 503 with `Retry-After: 1`. No `immutable=1` when collector runs, no arbitrary SQL/`ATTACH`, temp write, reconciliation or sealing.
+5. **WAL sidecars and field evidence.** SQLite `mode=ro` does not guarantee no filesystem-sidecar effects: live WAL readers can need/create/map `manifest.db-shm` and interact with `manifest.db-wal`, depending on OS, locking and permissions. Do **not** substitute `immutable=1` to hide sidecar friction or misread changing WAL. In isolated tests, compare DB/blob/seal content hashes and file inventories and set `PYTHONDONTWRITEBYTECODE=1`. Separately test the API while the **Windows collector writer is active**, recording `-wal`/`-shm` existence, size, timestamps/permissions and checkpoint behavior; distinguish legitimate collector-origin changes from reader-origin mutations (never demand invariant WAL bytes under a live writer). On inaccessible WAL sidecars return a visible 503 rather than bypassing locking.
+6. **Bound thread creation, not only handler work.** `ThreadingHTTPServer` creates a thread per admitted connection by default. Override the **pre-thread admission path** (e.g. `process_request`) to non-blockingly acquire `threading.BoundedSemaphore(4)` **before** starting any worker; release once in a worker `finally`. When saturated, emit a minimal 503 + `Retry-After: 1` and close connection without starting/queueing another worker. Merely acquiring a semaphore *inside* the handler would still allow unbounded thread creation. Configure explicit `request_queue_size=8` with a bounded rejection path.
+7. **Network timeout ≠ compute timeout.** Set accepted socket timeout (e.g. `self.connection.settimeout(5)` in handler setup) to bound stalled `recv`/`send`. This does **not** cancel synchronous SQLite scans, SHA verification, `zstd` decompression or Python calculations. Bound lookback, blobs scanned, request data size and synchronous work; a disconnected client must not launch detached background jobs. Add deterministic saturation, timeout and slow-body tests.
+8. **Isolation.** Reject `--forecast-root`. Never import/attach/read `har_rv_forward.sqlite` or outcomes (including in health); never use trading credentials. A readable manifest can yield service OK/data STALE or MISSING. Native store failure is 503.
 
 ## 5. React compatibility and immutable original JSON
 
 - **Default remains the fully tested P3 manual import.** API mode is optional; no API running → clear Vietnamese connection notice and **manual JSON import still usable**, never hide a previously imported valid file because API is down.
-- When API responds, obtain **raw UTF-8 text with `response.text()` first**; validate via `parseRiskWebBundle(JSON.parse(raw))` but keep the **original unmodified `raw` string** for rendering, copying and downloading. Do not reserialize via `JSON.stringify(parsed)` or reorder keys; the byte sequence must be the one produced by `serialize_web_bundle`.
+- When API responds, read **raw UTF-8** via `response.text()`, validate using `parseRiskWebBundle(JSON.parse(raw))` and keep that exact original `raw` for view/copy/download. Never normalize/re-serialize with `JSON.stringify(parsed)`: downloaded UTF-8 bytes must match `serialize_web_bundle`. A saved P3 bundle must be self-contained without auxiliary HTTP metadata.
 - Both export buttons retain P3 behavior. SHA-256 of downloaded file should equal SHA-256 of raw UTF-8 API response; Windows clipboard may normalize LF to CRLF, so compare normalized text without treating a newline platform convention as mutated JSON.
-- Explicit as-of label must be visible in API mode and cannot change the stored `as_of_utc` in response or UI. No browser-side PnL, funding, liquidation computation or invented `VALID` state.
-- If refresh/polling is implemented in P4, it must be **opt-in or clearly visible**, no more frequent than a documented minimum (proposed ≥60 seconds), never silently backdate `as_of`, never cache stale prices. Out-of-order responses must not overwrite a newer user-selected instrument/horizon. A “Refresh” button can ship before automatic polling.
+- Show the bundle's server `as_of_utc` and actual data-freshness status (observed **at** that time, not guaranteed real-time). If Position Review belongs to a separate request, show its own time/market context or warn on mismatch; **never merge** reports with different `as_of_utc` / `snapshot_digest`. No browser-side PnL/funding/liquidation calculations or invented `VALID` state.
+- **P4 v1: Manual Refresh only, no auto-polling.** Each click creates one new CURRENT_REQUEST report; prevent out-of-order response overwrites. A future opt-in polling design requires separate review. If collector is scheduled approximately hourly, explain briefly in Vietnamese near `Dữ liệu đã cũ` that a 900s freshness threshold can expire between captures, without relaxing PIT or labeling stale values as fresh. Collector cadence belongs to a separate workstream.
 - Position parameters are sent **only to loopback** on explicit action, not logged or persisted; no third-party analytics/remote upload. Avoid placing private reports under `web/public/data/`.
 
 ## 6. Offline acceptance matrix (implementation PR, not this spec PR)
@@ -166,23 +182,28 @@ Use fixed UTC fixtures, temp `manifest.db` with synthetic **provenance-labeled**
 | P4-06 | Historical archive available, Native absent/stale | Never substitute archive into operational reference price; archive optional only |
 | P4-07 | POST valid explicit costs / no TP slippage / no mark convention | P2-computed values when complete; incomplete blocks fail closed, no implicit-zero |
 | P4-08 | Invalid enums, duplicate keys, non-finite, bool number, unknown field | 400 or 422 defined errors; never 200 fabricated valid assessment |
-| P4-09 | Origin/Host foreign or `null`; POST wrong media/missing length/oversized body | Appropriate 403/411/413/415; no permissive CORS |
-| P4-10 | Two requests with same fixed Native-PIT snapshot/as-of | Identical canonical bytes and SHA-256; code_version and request hashes retained |
+| P4-09 | Foreign Host/Origin/`null`, missing/oversized length, unsupported media or chunked POST | Consistent 400/403/411/413/415; no CORS bypass, no unbounded body |
+| P4-10 | Two requests with same immutable PIT snapshot and injected Python `clock_fn` | Identical bytes/SHA-256; no HTTP clock override; digests and code_version preserved |
 | P4-11 | API file export + clipboard + manual import fallback | Raw download hash exact; clipboard LF normalized match; API outage does not break file import |
-| P4-12 | Source integrity before/after GET/POST, simulated DB failure | No writes to manifest/blobs/seals/forecast; 503 on genuine source failure |
-| P4-13 | Concurrency, timeout, oversized query, non-loopback binding attempt | Bounded resource use; refuse off-host listener; clear sanitized errors |
-| P4-14 | Frozen HAR-RV artifact/forecast root absent or adversarial | No attempt to read ledger/outcome; `--forecast-root` rejected; `live_trading=DISABLED` |
+| P4-12 | Isolated fixture integrity plus Windows concurrent collector WAL probe | No API-caused DB/blob/seal mutation; record `-wal`/`-shm` sidecars, close in `finally`, 503 for busy/inaccessible store; attribute writer changes separately |
+| P4-13 | Admission saturation, slow socket, long decode/query, non-loopback bind | Pre-thread 4-slot bounded semaphore; instant 503 + `Retry-After: 1`; bounded backlog and work; timeout does not imply Python task cancellation |
+| P4-14 | Frozen HAR-RV artifact/forecast root absent or adversarial | No ledger/outcome read, `--forecast-root` rejected, `live_trading=DISABLED` |
+| P4-15 | Client `as_of_utc` or clock override in HTTP query/body | 400, CURRENT_REQUEST only; injected `clock_fn` available only to offline Python test factory |
+| P4-16 | Market GET at T1 then position POST at T2 across new candle or age=900s | Separate self-consistent bundles, no mixed digest/as_of; own position timestamp or mismatch warning |
+| P4-17 | API raw JSON download, copy, manual re-import | Exact downloaded UTF-8 SHA-256, normalized clipboard text equivalence, fully self-contained time semantics |
 
 Target CI: current P1/P2/P3 suites remain green plus isolated P4 Python HTTP tests and React fallback/API-render tests. All tests offline and deterministic; avoid flaky wall-clock sleeps by fixing `as_of_utc` or injecting an explicit clock in test harness.
 
-## 7. Design decisions to approve BEFORE implementation
+## 7. P4 v1 decisions resolved for specification review
 
-This is a contract proposal, not a mandate to begin coding. During the separate P4 design review, explicitly ratify:
+The following choices are frozen in **this draft contract**, subject to reviewer approval/merge and **not** authorization for implementation:
 
-1. Whether HTTP 200 with per-block `INSUFFICIENT_DATA` is accepted for every otherwise-valid but partially cost-specified `position-review` (recommended to preserve P2 semantics), distinct from 422 schema errors.
-2. Whether `max_age_seconds` must be strictly capped at 900 (recommended) versus allowing an explicitly flagged diagnostic override which **must never** claim the operational reference is fresh.
-3. Whether v1 ships manual refresh only or an opt-in ≥60s polling mode; preserve static JSON manual import in both.
-4. Whether health reports only default BTCUSDT USD-M or provides an instrument-scoped optional view; no ARBITRARY file path parameter.
-5. Whether provenance/audit headers (`X-Besttime-As-Of-Mode`) and frontend labels are sufficient to distinguish explicit historical as-of from present-time observation without modifying P3 bundle schema.
+1. **Partially specified cost/funding/liquidation assumptions:** HTTP 200 with P2 per-block `INSUFFICIENT_DATA` for valid input, versus 422 for invalid schema/domain; never implicitly fill absent inputs with zero.
+2. **Freshness:** `max_age_seconds` defaults to 900, restricted to **integer 1..900**; no web-facing override to claim stale or archive prices are fresh.
+3. **Refresh:** **Manual Refresh only** for P4 v1, without polling; P3 offline manual JSON import remains functional.
+4. **Health:** explicitly instrument-scoped to default **BTCUSDT USD-M**, response always contains `instrument`; data STALE/MISSING need not imply service 503.
+5. **Time:** server **CURRENT_REQUEST only**; client `as_of_utc` rejected (400), no replay-mode header, test-only Python `clock_fn`, no joining T1/T2 P3 bundles with distinct digest/time.
 
-**Gate:** `P4_SPEC=PROPOSED`; `P4_IMPLEMENTATION=NOT_STARTED`; `LIVE_TRADING=DISABLED`; `HAR_RV_FORWARD=BLINDED`. No implementation work authorized solely by merging this document.
+Gate to review: one-file documentation-only PR, latest-head Offline CI SUCCESS, manual Markdown render check, explicit reviewer acceptance. A subsequent implementation PR owns P4-01..P4-17 offline tests and later React integration.
+
+**Gate:** `P4_SPEC=PROPOSED_FOR_REVIEW`; `P4_IMPLEMENTATION=NOT_STARTED`; `LIVE_TRADING=DISABLED`; `HAR_RV_FORWARD=BLINDED`. No implementation work authorized solely by merging this document.
