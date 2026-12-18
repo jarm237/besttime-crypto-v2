@@ -1102,6 +1102,8 @@ def test_18_fix4_explicit_execution_cost_semantics_missing_vs_zero_vs_complete()
     assert ml_fo["net_loss_complete_cost_adjusted_ex_funding"]["status"] == OutputStatus.INSUFFICIENT_DATA.value
     assert ml_fo["net_loss_complete_cost_adjusted_ex_funding"]["value"] is None
     assert "MISSING_SLIPPAGE_OR_SPREAD_NOT_MODELED_AS_ZERO" in cb_fo["caveats"]
+    assert cb_fo["declared_rates_bps"]["entry_slippage_bps"] is None
+    assert cb_fo["declared_rates_bps"]["sl_exit_fee_bps"] == 4.0
 
     # 2) Explicit zero slippage & zero half-spread -> explicitly labeled COMPLETE_WITH_EXPLICIT_ZERO_SLIPPAGE
     rev_zero_slip = build_position_risk_review(
@@ -1146,7 +1148,18 @@ def test_18_fix4_explicit_execution_cost_semantics_missing_vs_zero_vs_complete()
     assert cb_fc["explicit_zero_slippage"] is False
     assert cb_fc["complete_cost_adjusted_status"] == OutputStatus.VALID.value
     assert math.isclose(cb_fc["entry_cost"], 42.0, abs_tol=1e-4)
+    assert math.isclose(cb_fc["sl_exit_cost"], 46.4, abs_tol=1e-4)
     assert math.isclose(cb_fc["sl_branch_total_cost"], 88.4, abs_tol=1e-4)
+    assert math.isclose(cb_fc["sl_cost_pct_of_gross_sl_loss"], 4.42, abs_tol=1e-4)
+    assert cb_fc["declared_rates_bps"] == {
+        "entry_fee_bps": 4.0,
+        "sl_exit_fee_bps": 4.0,
+        "tp_exit_fee_bps": 4.0,
+        "entry_slippage_bps": 2.0,
+        "sl_exit_slippage_bps": 3.0,
+        "tp_exit_slippage_bps": 1.0,
+        "half_spread_bps": 1.0,
+    }
     assert math.isclose(ml_fc["net_loss_complete_cost_adjusted_ex_funding"]["value"], 2_088.4, abs_tol=1e-4)
 
 

@@ -39,6 +39,7 @@ from .p2_contracts import (
     canonical_sha256,
     resolve_code_version,
 )
+from .native_pit_bars import load_native_pit_bars
 from .risk_contract import (
     AssessmentBlock,
     AssessmentScope,
@@ -595,7 +596,14 @@ def build_shared_market_snapshot(
     else:
         bars_t = filtered.bars
         pub_lag = bar_series.publication_lag_ms
-        avail_t = tuple(format_utc_ms(b.close_time_ms + pub_lag) for b in bars_t)
+        if bar_series.bar_available_at_ms is not None:
+            first_seen = {
+                b.open_time_ms: received
+                for b, received in zip(bar_series.bars, bar_series.bar_available_at_ms)
+            }
+            avail_t = tuple(format_utc_ms(first_seen[b.open_time_ms]) for b in bars_t)
+        else:
+            avail_t = tuple(format_utc_ms(b.close_time_ms + pub_lag) for b in bars_t)
         bar_int = bar_series.bar_interval_ms
         last_bar_utc = filtered.provenance.last_closed_bar_utc
         cov_ratio = float(filtered.provenance.coverage_ratio or 0.0)
@@ -611,7 +619,11 @@ def build_shared_market_snapshot(
         else:
             freshness = FreshnessStatus.FRESH.value
             ref_price = clean_float(filtered.last_close_price, 6)
-            ref_prov = "OBSERVED_LAST_CLOSED_BAR_CLOSE"
+            ref_prov = (
+                "NATIVE_PIT_LAST_CLOSED_BAR_CLOSE"
+                if data_prov.startswith("NATIVE_PIT")
+                else "OBSERVED_LAST_CLOSED_BAR_CLOSE"
+            )
 
     # Reproducible digest over canonical snapshot content (bars hashed deterministically)
     bar_digest = canonical_sha256(
@@ -675,32 +687,74 @@ def load_shared_market_snapshot(
     exports_root: Path | None = None,
     evidence_root: Path | None = None,
 ) -> SharedMarketSnapshot:
-    """Read-only loader creating one SharedMarketSnapshot from local archives / Native-PIT."""
+    """As-of snapshot from Native-PIT first (operational), archives only for history.
+
+    Operational reference_price can ONLY come from previously received, closed,
+    exact-instrument native bars. An archive never substitutes if that source
+    is absent/stale. Historical replay retains the original archive-only path.
+    """
     bar_series: BarSeries | None = None
     deriv_snap: DerivativesSnapshot | None = None
-    if exports_root is not None:
-        bar_series = load_local_historical_bars(
-            request.instrument,
-            request.as_of_utc,
-            exports_root=exports_root,
-            historical_replay_mode=request.historical_replay_mode,
+    if request.historical_replay_mode:
+        if exports_root is not None:
+            bar_series = load_local_historical_bars(
+                request.instrument, request.as_of_utc,
+                exports_root=exports_root, historical_replay_mode=True,
+                lookback_days=request.lookback_days,
+            )
+            deriv_snap = load_local_historical_funding(
+                request.instrument, request.as_of_utc,
+                exports_root=exports_root, historical_replay_mode=True,
+            )
+    elif evidence_root is not None:
+        native_bars = load_native_pit_bars(
+            request.instrument, evidence_root, request.as_of_utc,
             lookback_days=request.lookback_days,
         )
-        deriv_snap = load_local_historical_funding(
-            request.instrument,
-            request.as_of_utc,
-            exports_root=exports_root,
-            historical_replay_mode=request.historical_replay_mode,
+        bar_series = native_bars
+        # Archives are history ONLY, never an operational reference-price source.
+        # If native bars exist, supplement strictly BEFORE the first native bar.
+        # The mixed provenance label must retain the archive origin visibly.
+        if native_bars is not None and exports_root is not None:
+            archive = load_local_historical_bars(
+                request.instrument, request.as_of_utc,
+                exports_root=exports_root, historical_replay_mode=False,
+                lookback_days=request.lookback_days,
+            )
+            if archive is not None:
+                earliest_native_open = native_bars.bars[0].open_time_ms
+                previous_archive = tuple(
+                    b for b in archive.bars
+                    if b.close_time_ms < earliest_native_open
+                )
+                if previous_archive:
+                    bar_series = BarSeries(
+                        instrument=request.instrument,
+                        bar_interval_ms=native_bars.bar_interval_ms,
+                        bars=previous_archive + native_bars.bars,
+                        source_identity=(
+                            native_bars.source_identity + " + " + archive.source_identity
+                        ),
+                        data_provenance="NATIVE_PIT_WITH_HISTORICAL_NON_NATIVE_PIT_ARCHIVE",
+                        publication_lag_ms=0,
+                        observed_at_utc=native_bars.observed_at_utc,
+                        bar_available_at_ms=(
+                            tuple(b.close_time_ms + archive.publication_lag_ms
+                                  for b in previous_archive)
+                            + (
+                                native_bars.bar_available_at_ms
+                                or tuple(b.close_time_ms for b in native_bars.bars)
+                            )
+                        ),
+                    )
+        deriv_snap = load_native_pit_snapshot(
+            request.instrument, evidence_root, request.as_of_utc,
         )
-    if evidence_root is not None and not request.historical_replay_mode:
-        pit_snap = load_native_pit_snapshot(request.instrument, evidence_root, request.as_of_utc)
-        if pit_snap is not None:
-            deriv_snap = pit_snap
+    # Operational call without evidence_root intentionally returns no market
+    # reference price, even if an archive root was supplied.
 
     return build_shared_market_snapshot(
-        request,
-        bar_series=bar_series,
-        derivatives_snapshot=deriv_snap,
+        request, bar_series=bar_series, derivatives_snapshot=deriv_snap,
     )
 
 
@@ -1602,6 +1656,18 @@ def build_position_risk_review(
             "exceeds_budget_net_ex_funding": (n_util > 1.0) if n_util is not None else None,
         }
 
+    # P3 FT-02 presentation metadata: Python owns all conversions and the
+    # SL-entry/exit cost split. Missing inputs remain None, never implicit 0.
+    declared_rates_bps: dict[str, float | None] = {
+        "entry_fee_bps": clean_float(costs.entry_fee_rate * 10_000, 6) if costs and costs.entry_fee_rate is not None else None,
+        "sl_exit_fee_bps": clean_float(costs.resolved_sl_exit_fee_rate * 10_000, 6) if costs and costs.resolved_sl_exit_fee_rate is not None else None,
+        "tp_exit_fee_bps": clean_float(costs.resolved_tp_exit_fee_rate * 10_000, 6) if costs and costs.resolved_tp_exit_fee_rate is not None else None,
+        "entry_slippage_bps": clean_float(costs.entry_slippage_rate * 10_000, 6) if costs and costs.entry_slippage_rate is not None else None,
+        "sl_exit_slippage_bps": clean_float(costs.sl_exit_slippage_rate * 10_000, 6) if costs and costs.sl_exit_slippage_rate is not None else None,
+        "tp_exit_slippage_bps": clean_float(costs.tp_exit_slippage_rate * 10_000, 6) if costs and costs.tp_exit_slippage_rate is not None else None,
+        "half_spread_bps": clean_float(costs.half_spread_rate * 10_000, 6) if costs and costs.half_spread_rate is not None else None,
+    }
+
     # 3) Execution-cost burden (Fix 4: explicit fee-only vs explicit-zero vs complete semantics)
     if has_exec_costs and sl_cost_val is not None and gross_loss_val is not None and gross_loss_val > 0.0:
         gross_tp_gain = (be.get("gross_gain_at_tp") or {}).get("value") if isinstance(be, dict) else None
@@ -1614,7 +1680,9 @@ def build_position_risk_review(
             "caveats": cost_sem["caveats"],
             "semantic_label": P2SemanticLabel.DETERMINISTIC_GEOMETRY.value,
             "unit": unit_loss,
+            "declared_rates_bps": declared_rates_bps,
             "entry_cost": clean_float(entry_cost_val, 8 if is_inverse else 4),
+            "sl_exit_cost": clean_float(sl_cost_val - entry_cost_val, 8 if is_inverse else 4),
             "sl_branch_total_cost": clean_float(sl_cost_val, 8 if is_inverse else 4),
             "tp_branch_total_cost": clean_float(tp_cost_val, 8 if is_inverse else 4),
             "sl_cost_pct_of_gross_sl_loss": clean_float((sl_cost_val / gross_loss_val) * 100.0, 4),
@@ -1630,6 +1698,7 @@ def build_position_risk_review(
             "complete_cost_adjusted_status": OutputStatus.INSUFFICIENT_DATA.value,
             "cost_completeness": cost_sem["cost_completeness"],
             "missing_cost_components": cost_sem["missing_cost_components"],
+            "declared_rates_bps": declared_rates_bps,
             "reason": "Explicit execution cost assumptions or valid SL distance unavailable.",
         }
 

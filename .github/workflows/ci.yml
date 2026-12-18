@@ -29,5 +29,31 @@ jobs:
       - name: Run targeted P1 and P2 risk profile tests
         run: python -m pytest -v tests/test_risk_profile_p1.py tests/test_p2_risk_intelligence.py
 
-      - name: Run full offline test suite
+      - name: Run full offline Python test suite
         run: python -m pytest -q tests/
+
+  web-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install web dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck React and TypeScript
+        run: npm run typecheck
+
+      - name: Run web render and safety tests
+        run: npm test
+
+      - name: Build static web app
+        run: npm run build

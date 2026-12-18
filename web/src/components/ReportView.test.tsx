@@ -1,0 +1,257 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import { ReportView } from "./ReportView";
+import { parseRiskWebBundle } from "../types/riskContract";
+import type { RiskWebBundle } from "../types/riskContract";
+
+function makeBundle(): RiskWebBundle {
+  const instrument = { venue: "binance_um", instrument_type: "usd_m_perpetual", symbol: "BTCUSDT" };
+  const summary = {
+    snapshot_digest: "snap_test", instrument, as_of_utc: "2026-11-30T00:00:00Z",
+    reference_price: 59983.7, freshness_status: "FRESH", data_provenance: "HISTORICAL_NON_NATIVE_PIT_ARCHIVE",
+    historical_replay_mode: true, coverage_ratio: 1, missing_bars: 0,
+  };
+  const governance = {
+    product_mode: "RISK_INTELLIGENCE_DESCRIPTIVE_ONLY",
+    opportunity_status: "NO_VALIDATED_OPPORTUNITY",
+    buy_sell_hold_signal: "DISABLED", live_trading: "DISABLED",
+    har_rv_forward_outcomes_accessed: false, db_write_performed: false,
+  };
+  const metric = (value: number, status = "VALID") => ({
+    value, status, unit: "fraction_return", horizon: "24H",
+    coverage: "unit_fixture", value_role: "HISTORICAL_DESCRIPTION", caveats: [],
+  });
+  const block = (data: unknown, status = "VALID") => ({
+    status, data, dependencies: {}, caveats: [], abstention_reasons: [],
+  });
+  const base = {
+    schema_version: "besttime-p2-risk-intelligence-v1.0", code_version: "test-revision",
+    as_of_utc: summary.as_of_utc, instrument, horizon: "24H", snapshot_digest: "snap_test",
+    overall_validity: "VALID", assessment_scope: "MARKET_LINKED",
+    opportunity_status: "NO_VALIDATED_OPPORTUNITY", snapshot_summary: summary,
+    caveats: [], abstention_reasons: [], governance,
+  };
+  const brief = {
+    ...base, request_digest: "req_mrb",
+    realized_volatility_block: block({
+      realized_vol_annualized_pct: metric(54.0685),
+      historical_rv_percentile_context: { status: "VALID", current_rv_percentile_rank: metric(80.27) },
+    }),
+    historical_excursion_block: block({
+      distributions: {
+        max_up_excursion: { p50: metric(0.011), p90: metric(0.0354) },
+        max_down_excursion: { p50: metric(0.0132), p90: metric(0.0391) },
+      },
+    }),
+    ewma_reference_block: block({}, "BASELINE_ONLY"),
+    derivatives_context_block: block({
+      funding_status: "INSUFFICIENT_DATA",
+      availability_caveats: ["MISSING_AVAILABILITY_TIMESTAMP"],
+      mark_index_basis_bps: metric(0, "INSUFFICIENT_DATA"),
+    }, "INSUFFICIENT_DATA"),
+  };
+  const stress = {
+    ...base, request_digest: "req_sg",
+    stress_grid_block: block({
+      rows: [
+        { shock_pct: -10, shocked_price: 53985.33, shock_fraction: -0.1, direction: "DOWNWARD", historical_exceedance: { status: "VALID", numerator: 2, denominator: 365, frequency: .005 } },
+        { shock_pct: 10, shocked_price: 65982.07, shock_fraction: 0.1, direction: "UPWARD", historical_exceedance: { status: "VALID", numerator: 1, denominator: 365, frequency: .003 } },
+      ],
+    }),
+    historical_anchors_block: block({}),
+  };
+  return {
+    bundle_schema_version: "besttime-p3-web-bundle-v1",
+    as_of_utc: summary.as_of_utc,
+    instrument,
+    horizon: "24H",
+    snapshot_digest: "snap_test",
+    code_version: "test-revision",
+    request_digests: { market_brief: "req_mrb", stress_grid: "req_sg", position_review: null },
+    display_state: "HISTORICAL_REPLAY",
+    opportunity_status: "NO_VALIDATED_OPPORTUNITY",
+    live_trading: "DISABLED",
+    market_brief: brief, stress_grid: stress, position_review: null,
+  } as unknown as RiskWebBundle;
+}
+
+function markup(bundle: RiskWebBundle): string {
+  return renderToStaticMarkup(createElement(ReportView, {
+    bundle, rawText: JSON.stringify(bundle), source: "local-test.json",
+  }));
+}
+
+describe("Web UI đọc số liệu P2 đã tính sẵn", () => {
+  it("hiển thị số đã có, trạng thái lịch sử và không tự khuyến nghị giao dịch", () => {
+    const bundle = parseRiskWebBundle(makeBundle());
+    const html = markup(bundle);
+    expect(html).toContain("Dữ liệu lịch sử");
+    expect(html).toContain("59.983,70");
+    expect(html).toContain("Cao hơn khoảng 80,27%");
+    expect(html).toContain("2 / 365 giai đoạn");
+    expect(html).toContain("không");
+    expect(html).toContain("đề xuất mua hoặc bán");
+    expect(html).toContain("Xem chi tiết dữ liệu");
+    expect(html).toContain("Chưa có thông tin vị thế");
+  });
+  it("dữ liệu cũ không hiển thị giá và bảng sốc giá như hợp lệ", () => {
+    const bundle = makeBundle();
+    const stale = {
+      ...bundle, display_state: "STALE",
+      market_brief: {
+        ...bundle.market_brief, overall_validity: "INSUFFICIENT_DATA",
+        snapshot_summary: { ...bundle.market_brief.snapshot_summary, freshness_status: "STALE", reference_price: null },
+      },
+      stress_grid: {
+        ...bundle.stress_grid,
+        snapshot_summary: { ...bundle.stress_grid.snapshot_summary, freshness_status: "STALE", reference_price: null },
+      },
+    } as unknown as RiskWebBundle;
+    const html = markup(stale);
+    expect(html).toContain("Dữ liệu đã cũ");
+    expect(html).toContain("Không có giá hợp lệ");
+    expect(html).not.toContain("53.985,33");
+    expect(html).not.toContain("59.983,70");
+  });
+  it("từ chối dữ liệu lạ và các trường khuyến nghị bị cấm", () => {
+    const bundle = makeBundle();
+    expect(() => parseRiskWebBundle({ ...bundle, live_trading: "ENABLED" })).toThrow();
+    expect(() => parseRiskWebBundle({
+      ...bundle,
+      market_brief: { ...bundle.market_brief, recommended_side: "LONG" },
+    })).toThrow();
+    expect(() => parseRiskWebBundle({
+      ...bundle,
+      stress_grid: { ...bundle.stress_grid, snapshot_digest: "another" },
+    })).toThrow();
+  });
+  it("không biến số 0 thiếu dữ liệu thành giá trị hợp lệ", () => {
+    const bundle = makeBundle();
+    const wrong = {
+      ...bundle, market_brief: {
+        ...bundle.market_brief, realized_volatility_block: {
+          ...bundle.market_brief.realized_volatility_block,
+          data: {
+            realized_vol_annualized_pct: { value: 0, status: "INSUFFICIENT_DATA" },
+            historical_rv_percentile_context: {
+              status: "INSUFFICIENT_DATA",
+              current_rv_percentile_rank: { value: 0, status: "INSUFFICIENT_DATA" },
+            },
+          },
+        },
+      },
+    } as unknown as RiskWebBundle;
+    const html = markup(wrong);
+    expect(html).toContain("Chưa đủ dữ liệu");
+    expect(html).not.toContain("Cao hơn khoảng 0%");
+  });
+});
+
+function withPositionReview(options: { funding: "valid" | "missing"; costs: "complete" | "partial"; liq: "warning" | "unknown" }): RiskWebBundle {
+  const base = makeBundle();
+  const metric = (value: number | null, status: "VALID" | "INSUFFICIENT_DATA" = "VALID") => ({
+    value, status, unit: "quote_currency", horizon: "24H", coverage: "unit_fixture",
+    value_role: "DETERMINISTIC_SCENARIO", caveats: [],
+  });
+  const netComplete = options.costs === "complete";
+  const fundingValid = options.funding === "valid";
+  const details = {
+    status: "VALID",
+    dependencies: {},
+    caveats: [],
+    abstention_reasons: [],
+    data: {
+      modeled_loss_if_filled_at_sl: {
+        status: "VALID",
+        gross_loss_amount: metric(2000),
+        net_loss_ex_funding_amount: metric(2088.4),
+        net_loss_complete_cost_adjusted_ex_funding: metric(
+          netComplete ? 2088.4 : null,
+          netComplete ? "VALID" : "INSUFFICIENT_DATA",
+        ),
+        net_loss_funding_adjusted_amount: metric(
+          fundingValid ? 2090.2 : null,
+          fundingValid ? "VALID" : "INSUFFICIENT_DATA",
+        ),
+      },
+      execution_cost_burden: {
+        status: "VALID",
+        complete_cost_adjusted_status: netComplete ? "VALID" : "INSUFFICIENT_DATA",
+        cost_completeness: netComplete ? "COMPLETE_EXPLICIT_COSTS" : "FEE_ONLY_MISSING_SLIPPAGE_OR_SPREAD",
+        entry_cost: 42,
+        sl_exit_cost: 46.4,
+        sl_branch_total_cost: 88.4,
+        sl_cost_pct_of_gross_sl_loss: 4.42,
+        declared_rates_bps: {
+          entry_fee_bps: 4,
+          sl_exit_fee_bps: 4,
+          tp_exit_fee_bps: 4,
+          entry_slippage_bps: netComplete ? 2 : null,
+          sl_exit_slippage_bps: netComplete ? 3 : null,
+          tp_exit_slippage_bps: netComplete ? 1 : null,
+          half_spread_bps: netComplete ? 1 : null,
+        },
+      },
+      funding_adjusted_sensitivity: {
+        status: fundingValid ? "VALID" : "INSUFFICIENT_DATA",
+        source: fundingValid ? "OBSERVED_RECENT_FUNDING_SENSITIVITY_ONLY" : undefined,
+      },
+      liquidation_before_sl_warning: {
+        status: options.liq === "warning" ? "VALID" : "INSUFFICIENT_DATA",
+        warning_triggered: options.liq === "warning" ? true : null,
+        estimated_liquidation_price: options.liq === "warning" ? 59_000 : null,
+        stop_loss_price: 58_000,
+      },
+    },
+  };
+  const positionReview = {
+    ...base.market_brief,
+    request_digest: "req_pos",
+    decision_origin: "HYPOTHETICAL_USER_PLAN",
+    decision_origin_caveat: "USER_DECLARED_DECISION_ORIGIN_NOT_VERIFIED_ALPHA",
+    position_risk_review_block: details,
+    side_specific_adverse_excursion_block: { status: "INSUFFICIENT_DATA", dependencies: {}, data: {}, caveats: [], abstention_reasons: [] },
+    p1_scenario_geometry_block: { status: "VALID", dependencies: {}, data: {}, caveats: [], abstention_reasons: [] },
+  };
+  return {
+    ...base,
+    display_state: "OBSERVED_AT_AS_OF",
+    request_digests: { ...base.request_digests, position_review: "req_pos" },
+    position_review: positionReview,
+  } as RiskWebBundle;
+}
+
+describe("FT-02: chi phí và funding chỉ được đọc từ Python", () => {
+  it("hiển thị phí vào/ra, tổng chi phí, bps, tỷ trọng và cảnh báo thanh lý đúng JSON", () => {
+    const bundle = parseRiskWebBundle(withPositionReview({funding:"valid", costs:"complete", liq:"warning"}));
+    const html = markup(bundle);
+    expect(html).toContain("Chi phí thoát tại SL");
+    expect(html).toContain("42 USDT");
+    expect(html).toContain("46,4 USDT");
+    expect(html).toContain("88,4 USDT");
+    expect(html).toContain("4,42%");
+    expect(html).toContain("2 bps");
+    expect(html).toContain("Phí vào vị thế");
+    expect(html).toContain("Trượt giá tại TP");
+    expect(html).toContain("2.088,4 USDT");
+    expect(html).toContain("2.090,2 USDT");
+    expect(html).toContain("59.000 USDT");
+    expect(html).toContain("Cảnh báo về vị thế");
+  });
+  it("thiếu funding: hiển thị lỗ trước funding, không ngầm thay funding bằng 0", () => {
+    const html = markup(withPositionReview({funding:"missing", costs:"complete", liq:"unknown"}));
+    expect(html).toContain("2.088,4 USDT");
+    expect(html).toContain("Thiếu funding hợp lệ");
+    expect(html).toContain("không mặc định funding bằng 0");
+    expect(html).not.toContain("2.090,2 USDT");
+    expect(html).toContain("Chưa đủ dữ liệu để so sánh giá thanh lý");
+  });
+  it("thiếu trượt giá: giữ trạng thái chi phí chưa đầy đủ, không dùng net-loss như đầy đủ", () => {
+    const html = markup(withPositionReview({funding:"valid", costs:"partial", liq:"unknown"}));
+    expect(html).toContain("Chỉ có một phần giả định chi phí");
+    expect(html).toContain("Chưa đủ giả định để xác nhận tổng chi phí");
+    expect(html).not.toContain("2.090,2 USDT");
+    expect(html).toContain("Chưa có số liệu");
+  });
+});

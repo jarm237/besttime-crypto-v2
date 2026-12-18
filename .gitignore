@@ -60,3 +60,6 @@ pit_research_exports/
 # Local Python package build artifacts
 build/
 *.egg-info/
+
+# P3 local field validation evidence and private hypothetical position reports
+p3_field_output/
