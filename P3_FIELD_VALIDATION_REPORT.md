@@ -1,8 +1,8 @@
 # P3.3 — Native-PIT-first: kiểm thử dữ liệu thật
 
-**Trạng thái:** FIELD_CHECKS_PASS / BROWSER_CORE_PASS / FINAL_EXPORT_UX_SIGNOFF_PENDING  
+**Trạng thái:** P3_ACCEPTANCE_PASS (STATIC_READ_ONLY_MVP; reviewer walkthrough; independent novice trial not performed)  
 **PR:** https://github.com/jarm237/besttime-crypto-v2/pull/3  
-**Đánh giá P3 tổng thể:** đã đạt kiểm tra Python trên dữ liệu Native-PIT thật và xác minh giao diện cốt lõi. Chưa xác nhận thao tác copy/download JSON và nghiệm thu trải nghiệm cuối.
+**Đánh giá P3 tổng thể:** đã đạt kiểm tra Native-PIT thực địa, giao diện React và toàn vẹn xuất JSON gốc. AC6 được ký duyệt theo reviewer walkthrough qua ảnh thật, không tuyên bố đã tuyển người dùng mới để thử nghiệm.
 
 ## Dữ liệu mặc định
 
@@ -95,11 +95,11 @@ Khi nghiệm thu trực tiếp React, đối chiếu riêng các trường sau v
 | AC1 — Không cần nhập vị thế vẫn xem được | PASS_BROWSER |
 | AC2 — Ngôn ngữ dễ hiểu, phân biệt nguồn | PASS_VISIBLE_UI |
 | AC3 — 4 kịch bản thực địa | PASS_NATIVE_PIT_AND_BROWSER_CORE |
-| AC4 — Khớp JSON gốc và nguồn | PASS_VALUES_AND_LINEAGE / COPY_DOWNLOAD_UNVERIFIED |
+| AC4 — Khớp JSON gốc và nguồn | PASS_DOWNLOAD_SHA256_AND_CLIPBOARD_LF_NORMALIZED |
 | AC5 — Python/Web CI của PR HEAD | PASS_EA16B2F |
-| AC6 — Walkthrough & xác nhận đọc hiểu | PARTIAL / EXPLICIT_USER_UX_SIGNOFF_PENDING |
+| AC6 — Walkthrough & xác nhận đọc hiểu | PASS_REVIEWER_WALKTHROUGH / INDEPENDENT_NOVICE_TEST_NOT_RUN |
 
-**Phán quyết:** P3_FIELD_CHECKS_PASS; P3_BROWSER_CORE_PASS; P3_ACCEPTANCE_PENDING_FINAL_EXPORT_AND_UX_SIGNOFF. PR #3 giữ Draft, chưa merge. Không cần chạy lại collector.
+**Phán quyết:** P3_ACCEPTANCE_PASS cho phạm vi MVP static/read-only đã khóa. Bằng chứng đủ để chuyển PR #3 sang quy trình review/merge sau khi CI commit biên bản cuối xanh. Không tuyên bố có kiểm thử độc lập với người dùng chưa biết thuật ngữ; không cần chạy lại collector.
 
 ## Kết quả thực địa và ảnh React — 17/12/2026
 
@@ -109,4 +109,44 @@ Khi nghiệm thu trực tiếp React, đối chiếu riêng các trường sau v
 - Audit drawers trong screenshot FT-02 và FT-04 hiện as_of_utc, NATIVE_PIT_OBSERVED, digest và mã yêu cầu, code_version. FT-04 file gốc tạo ở cc7468ad nên code_version cc7468ad là đúng provenance, không phải sai lệch với branch HEAD ea16b2f.
 - CI HEAD ea16b2f SUCCESS: https://github.com/jarm237/besttime-crypto-v2/actions/runs/50039901384; 198 Python tests và 10 web tests PASS (theo báo cáo local và CI).
 - Bằng chứng thực địa và ảnh do người vận hành cung cấp trong hội thoại; các file local không nằm trong repo. Không được commit manifest.db, raw PIT blobs hay dữ liệu vị thế private.
-- Còn thiếu nghiệm thu thực tế thao tác Sao chép JSON gốc / Tải JSON gốc và xác nhận đọc hiểu cuối; hai nút chỉ mới được nhìn thấy trong ảnh. Giữ PR Draft đến khi xác nhận hoặc điều chỉnh tiêu chí bằng quyết định rõ ràng.
+- Hoàn tất đối chiếu thực địa bổ sung ngày 18/12/2026: download SHA-256 trùng byte; clipboard Windows chuyển LF sang CRLF nhưng trùng chính xác khi chuẩn hóa LF. Đã đánh giá nội dung UX từ ảnh và ba câu hỏi trong §1 của đặc tả. Không còn blocker chức năng trong phạm vi MVP, dù chưa có user study độc lập.
+
+## AC4 — Kiểm thử file tải về và clipboard (18/12/2026)
+
+Bằng chứng PowerShell do người vận hành cung cấp sau khi thao tác thật trên báo cáo `stale/FT-04-BTC-stale.json`:
+
+| Kiểm tra | Kết quả |
+|---|---|
+| File tải `besttime-btcusdt-24h.json` với JSON Python gốc | PASS, SHA-256 khớp chính xác |
+| Clipboard `-ceq` nguyên định dạng | False do Windows chuyển LF sang CRLF |
+| Clipboard `-ceq` sau chuẩn hóa CRLF→LF | PASS, toàn bộ chuỗi khớp |
+| Thứ tự khóa, số liệu, khoảng trắng và nội dung | Không có khác biệt sau chuẩn hóa |
+
+SHA-256 (hai file): `38C82C90450CA2B514D56DA8A8ADC25298F7E975051856C20413DE822E561A9B`.
+
+Dữ liệu clipboard: bản gốc `11,406` ký tự/byte UTF-8 với `312` LF; clipboard `11,718` ký tự vì thêm `312` CR. Đây là chuyển mã xuống dòng ở clipboard của Windows, không có thay đổi JSON. Không sửa mã nguồn để cưỡng ép clipboard lưu nguyên bytes.
+
+**Phán quyết AC4: PASS.** Lưu ý SHA-256 được xác nhận bằng terminal của người vận hành, không phải từ file local được truy cập trực tiếp trên GitHub.
+
+## AC6 — Reviewer walkthrough cho ba câu hỏi sản phẩm
+
+Đã rà soát ảnh trình duyệt thực tế FT-01 → FT-04 theo các câu hỏi trong `P3_PRODUCT_DELIVERY_SPEC.md §1`; không nhận đây là user study với người dùng độc lập.
+
+| Câu hỏi dành cho người không biết thuật ngữ | Bằng chứng đọc hiểu | Đánh giá |
+|---|---|---|
+| 1. Dữ liệu thuộc thời điểm nào, có mới không? | Nhãn quan sát / dữ liệu cũ, thời điểm đánh giá 17:12 và 17:15 ICT, trạng thái không có giá hợp lệ khi STALE | PASS |
+| 2. Biến động lịch sử lớn đến đâu? | Các mục biến động/phân vị hiện “Chưa có số liệu” / “Chưa đủ dữ liệu” khi thiếu mẫu; không bịa số hay xác suất | PASS (trả lời trung thực: hiện chưa đủ mẫu) |
+| 3. Nếu giá thay đổi hoặc có vị thế thì hậu quả? | Bảng stress ±1/2/5/10% ghi rõ “Giả định – Không phải dự báo”; FT-02 nêu thiệt hại SL 200 USDT, chi phí 8,26 USDT, lỗ trước funding 208,26 USDT; không đề xuất mua/bán | PASS |
+
+**Ví dụ tốt:** người đọc nhận biết “Dữ liệu đã cũ / Không có giá hợp lệ” ở FT-04 và không diễn dịch bảng stress cũ thành giá tham chiếu hiện tại; giá sốc là tình huống giả định, không phải điểm cắt lỗ được khuyến nghị.
+
+**Ví dụ xấu phải tránh:** diễn dịch 10% stress như dự báo hoặc tín hiệu mua bán; coi “Chưa đủ dữ liệu” bằng biến động bằng 0; gọi `209,527 USDT` là phí funding chắc chắn hoặc giá thanh lý có điều kiện là số chính thức từ sàn. Các ảnh đã quan sát không thể hiện lỗi này.
+
+**Giới hạn UX không chặn MVP:** thuật ngữ `funding`, `basis`, `bps` trong thông tin phái sinh có thể cần tooltip/giải thích ở bản sau; chưa có thử nghiệm độc lập với người dùng chưa hiểu thuật ngữ. Do đó **AC6: PASS qua reviewer walkthrough có ghi giới hạn**, không tuyên bố số liệu nghiên cứu khả dụng với người dùng bên ngoài.
+
+## Release governance
+
+- Phạm vi nghiệm thu: React đọc JSON tĩnh; Python tính toàn bộ số liệu; Native-PIT chỉ đọc và giữ thời điểm nhận; archive chỉ tùy chọn; không có API tự động.
+- Không commit local `manifest.db`, raw captures, tư liệu vị thế hay dữ liệu HAR-RV forward.
+- Giữ `LIVE_TRADING=DISABLED`, không truy cập kết quả forward bị làm mù trước `2027-06-13T00:30:00Z`.
+- Sửa đổi commit này chỉ cập nhật biên bản; mọi merge vẫn phải qua CI xanh và quy trình PR.
