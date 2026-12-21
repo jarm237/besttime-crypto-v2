@@ -26,6 +26,8 @@ export interface LocalPosition {
   collateral_currency?: string;
   collateral_amount?: number;
   maintenance_margin_rate?: number;
+  fee_reserve_amount?: number;
+  account_equity_total?: number;
   mark_price_convention?: string;
 }
 
