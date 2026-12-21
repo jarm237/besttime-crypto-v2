@@ -1,17 +1,31 @@
-/** P4 opt-in local API controls. P3 manual-file import remains independent. */
+/** P4 opt-in local API controls. P3 manual import remains independent. */
 import { useEffect, useRef, useState } from "react";
 import type { Horizon } from "../types/riskContract";
 import { getLocalMarket, postLocalPosition } from "../lib/localApi";
-import type { LocalPosition, LocalResponse, LocalSelection } from "../lib/localApi";
+import type { LocalResponse, LocalSelection } from "../lib/localApi";
+import {
+  buildPositionPayload, EXECUTION_COST_FIELDS,
+} from "../lib/localPositionInput";
+import type { CostRateKey, PositionDraft } from "../lib/localPositionInput";
 
 type Selection = { symbol: string; instrumentType: string; horizon: Horizon };
+
+export interface LocalReference {
+  referencePrice: number | null;
+  freshnessStatus: string;
+  asOfUtc: string;
+  snapshotDigest: string;
+  source: string;
+}
+
 type Props = {
   selection: Selection;
+  reference?: LocalReference | null;
   onLoaded: (report: LocalResponse) => void;
   onError: (message: string) => void;
 };
 
-export function LocalApiPanel({ selection, onLoaded, onError }: Props) {
+export function LocalApiPanel({ selection, reference, onLoaded, onError }: Props) {
   const [enabled, setEnabled] = useState(false);
   const [portText, setPortText] = useState("8765");
   const [busy, setBusy] = useState(false);
@@ -22,7 +36,12 @@ export function LocalApiPanel({ selection, onLoaded, onError }: Props) {
   const [stop, setStop] = useState("");
   const [target, setTarget] = useState("");
   const [collateral, setCollateral] = useState("");
-  const [entryFee, setEntryFee] = useState("");
+  const [marginModel, setMarginModel] = useState<PositionDraft["marginModel"]>("isolated");
+  const [maintenanceMarginBps, setMaintenanceMarginBps] = useState("");
+  const [feeReserve, setFeeReserve] = useState("");
+  const [accountEquity, setAccountEquity] = useState("");
+  const [markPriceConvention, setMarkPriceConvention] = useState("");
+  const [costsBps, setCostsBps] = useState<PositionDraft["costsBps"]>({});
   const generation = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -43,23 +62,6 @@ export function LocalApiPanel({ selection, onLoaded, onError }: Props) {
     };
   }
 
-  function positive(text: string, label: string): number {
-    const value = Number(text);
-    if (!text.trim() || !Number.isFinite(value) || value <= 0) {
-      throw new Error("Vui lòng nhập " + label + " là số dương.");
-    }
-    return value;
-  }
-
-  function nonnegativeOptional(text: string, label: string): number | undefined {
-    if (!text.trim()) return undefined;
-    const value = Number(text);
-    if (!Number.isFinite(value) || value < 0) {
-      throw new Error("Giả định " + label + " phải là số không âm.");
-    }
-    return value;
-  }
-
   async function load(withPosition: boolean): Promise<void> {
     if (!enabled) return;
     abortRef.current?.abort();
@@ -71,33 +73,15 @@ export function LocalApiPanel({ selection, onLoaded, onError }: Props) {
     try {
       const port = Number(portText);
       const market = marketSelection();
-      let result: LocalResponse;
-      if (withPosition) {
-        const position: LocalPosition = {
-          side, entry_price: positive(entry, "giá vào"),
-          quantity_base: positive(quantity, "khối lượng"),
-          margin_model: market.instrument_type === "spot" ? "cash_spot" : "isolated",
-        };
-        const stopValue = nonnegativeOptional(stop, "dừng lỗ");
-        const targetValue = nonnegativeOptional(target, "chốt lời");
-        const collateralValue = nonnegativeOptional(collateral, "ký quỹ");
-        const feeValue = nonnegativeOptional(entryFee, "phí vào lệnh");
-        if (stopValue !== undefined) position.stop_loss_price = positive(stop, "dừng lỗ");
-        if (targetValue !== undefined) position.take_profit_price = positive(target, "chốt lời");
-        if (collateralValue !== undefined) {
-          position.collateral_amount = collateralValue;
-          position.collateral_currency = market.instrument_type === "coin_m_delivery" ? "BTC" : "USDT";
-        }
-        result = await postLocalPosition(port, {
-          ...market,
-          decision_origin: "HYPOTHETICAL_USER_PLAN",
-          position,
-          ...(feeValue === undefined ? {} : { cost_assumptions: { entry_fee_rate: feeValue } }),
-        }, controller.signal);
-      } else {
-        result = await getLocalMarket(port, market, controller.signal);
-      }
+      const result = withPosition
+        ? await postLocalPosition(port, buildPositionPayload(market, {
+            side, entry, quantity, stop, target, collateral,
+            marginModel, maintenanceMarginBps, feeReserve, accountEquity,
+            markPriceConvention, costsBps,
+          }), controller.signal)
+        : await getLocalMarket(port, market, controller.signal);
       if (controller.signal.aborted || generation.current !== requestId) return;
+      // Never splice observations or digests from different GET/POST calls.
       onLoaded(result);
     } catch (error) {
       if (!controller.signal.aborted && generation.current === requestId) {
@@ -107,6 +91,17 @@ export function LocalApiPanel({ selection, onLoaded, onError }: Props) {
       if (generation.current === requestId) setBusy(false);
     }
   }
+
+  function setCost(key: CostRateKey, value: string) {
+    setCostsBps(current => ({ ...current, [key]: value }));
+  }
+
+  const observed = reference?.referencePrice;
+  const hasObserved = reference?.freshnessStatus === "FRESH" &&
+    typeof observed === "number" && Number.isFinite(observed);
+  const entered = entry.trim() ? Number(entry) : null;
+  const differentEntry = hasObserved && entered !== null && Number.isFinite(entered) &&
+    Math.abs(entered - observed) > 0.000001;
 
   return (
     <section className="toolbar card" aria-label="Kết nối API cục bộ">
@@ -133,42 +128,108 @@ export function LocalApiPanel({ selection, onLoaded, onError }: Props) {
             {positionOpen ? "Ẩn vị thế giả định" : "Đánh giá vị thế giả định"}
           </button>
         </div>
-        {positionOpen && <div className="selector-grid" aria-label="Giả định vị thế">
-          <label>Chiều vị thế
-            <select value={side} onChange={event => setSide(event.target.value as "LONG" | "SHORT")}>
-              <option value="LONG">LONG</option>
-              <option value="SHORT">SHORT</option>
-            </select>
-          </label>
-          <label>Giá vào giả định
-            <input aria-label="Giá vào giả định" type="number" min="0"
-              value={entry} onChange={event => setEntry(event.target.value)} />
-          </label>
-          <label>Khối lượng cơ sở
-            <input aria-label="Khối lượng cơ sở" type="number" min="0"
-              value={quantity} onChange={event => setQuantity(event.target.value)} />
-          </label>
-          <label>Dừng lỗ (tùy chọn)
-            <input aria-label="Dừng lỗ" type="number" min="0"
-              value={stop} onChange={event => setStop(event.target.value)} />
-          </label>
-          <label>Chốt lời (tùy chọn)
-            <input aria-label="Chốt lời" type="number" min="0"
-              value={target} onChange={event => setTarget(event.target.value)} />
-          </label>
-          <label>Ký quỹ (tùy chọn)
-            <input aria-label="Ký quỹ" type="number" min="0"
-              value={collateral} onChange={event => setCollateral(event.target.value)} />
-          </label>
-          <label>Phí vào lệnh — tỷ lệ, không mặc định 0
-            <input aria-label="Phí vào lệnh" type="number" min="0" step="0.0001"
-              value={entryFee} onChange={event => setEntryFee(event.target.value)} />
-          </label>
+        {positionOpen && <>
+          <div className="section-heading">
+            <div>
+              <strong>Giá tham chiếu ≠ giá vào giả định</strong>
+              <p>Giá tham chiếu chỉ được đọc từ báo cáo đã chọn. Entry luôn do bạn tự nhập; API không tự sao chép giá.</p>
+            </div>
+          </div>
+          {reference ? <div className="section-note" role="status">
+            Giá tham chiếu trong báo cáo: <strong>{
+              hasObserved ? new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 4 }).format(observed) + " USDT"
+                : "Không có giá FRESH hợp lệ"
+            }</strong>
+            {" · "}Snapshot: {new Date(reference.asOfUtc).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
+            {" · "}Nguồn: {reference.source}
+            {" · "}Digest: {reference.snapshotDigest.slice(0, 18)}…
+          </div> : <p className="section-note">
+            Chưa chọn báo cáo tham chiếu. Bấm Làm mới thủ công trước khi đối chiếu Entry.
+          </p>}
+          {differentEntry && <p className="section-note" role="status">
+            Entry bạn nhập khác giá BTC quan sát trong báo cáo. Đây là hai dữ liệu riêng, không phải lỗi tính toán.
+          </p>}
+          <div className="selector-grid" aria-label="Giả định vị thế">
+            <label>Chiều vị thế
+              <select value={side} onChange={event => setSide(event.target.value as "LONG" | "SHORT")}>
+                <option value="LONG">LONG</option>
+                <option value="SHORT">SHORT</option>
+              </select>
+            </label>
+            <label>Giá vào giả định (Entry, không tự cập nhật)
+              <input aria-label="Giá vào giả định" type="number" min="0" step="any"
+                value={entry} onChange={event => setEntry(event.target.value)} />
+            </label>
+            <label>Khối lượng cơ sở
+              <input aria-label="Khối lượng cơ sở" type="number" min="0" step="any"
+                value={quantity} onChange={event => setQuantity(event.target.value)} />
+            </label>
+            <label>Dừng lỗ (tùy chọn)
+              <input aria-label="Dừng lỗ" type="number" min="0" step="any"
+                value={stop} onChange={event => setStop(event.target.value)} />
+            </label>
+            <label>Chốt lời (tùy chọn)
+              <input aria-label="Chốt lời" type="number" min="0" step="any"
+                value={target} onChange={event => setTarget(event.target.value)} />
+            </label>
+            <label>Ký quỹ ({selection.instrumentType === "coin_m_delivery" ? "BTC" : "USDT"}, tùy chọn)
+              <input aria-label="Ký quỹ" type="number" min="0" step="any"
+                value={collateral} onChange={event => setCollateral(event.target.value)} />
+            </label>
+          </div>
+
+          <details>
+            <summary>Chi phí khớp lệnh — khai báo theo bps (không mặc định bằng 0)</summary>
+            <p className="section-note">Nhập 4 nghĩa là 4 bps = 0,04%. Để trống là chưa biết; chỉ nhập 0 nếu chủ động giả định bằng 0.</p>
+            <div className="selector-grid">
+              {EXECUTION_COST_FIELDS.map(({ key, label }) => (
+                <label key={key}>{label}
+                  <input type="number" aria-label={label} min="0" max="10000" step="any"
+                    value={costsBps[key] ?? ""} onChange={event => setCost(key, event.target.value)} />
+                </label>
+              ))}
+            </div>
+          </details>
+
+          {selection.instrumentType !== "spot" && <details>
+            <summary>Thông số thanh lý và margin — khai báo từ giả định của bạn</summary>
+            <p className="section-note">Các tham số này không được suy ra từ sàn. Giá thanh lý chỉ là ước lượng có điều kiện, không thay thế quy tắc tier/mark của exchange.</p>
+            <div className="selector-grid">
+              <label>Mô hình ký quỹ
+                <select aria-label="Mô hình ký quỹ" value={marginModel}
+                  onChange={event => setMarginModel(event.target.value as PositionDraft["marginModel"])}>
+                  <option value="isolated">Isolated</option>
+                  <option value="cross">Cross</option>
+                  <option value="portfolio">Portfolio</option>
+                </select>
+              </label>
+              <label>Tỷ lệ duy trì ký quỹ (bps)
+                <input aria-label="Tỷ lệ duy trì ký quỹ" type="number" min="0" max="10000"
+                  step="any" value={maintenanceMarginBps} onChange={event => setMaintenanceMarginBps(event.target.value)} />
+              </label>
+              <label>Dự phòng phí thanh lý ({selection.instrumentType === "coin_m_delivery" ? "BTC" : "USDT"}, tùy chọn)
+                <input aria-label="Dự phòng phí thanh lý" type="number" min="0" step="any"
+                  value={feeReserve} onChange={event => setFeeReserve(event.target.value)} />
+              </label>
+              <label>Tổng tài sản ký quỹ (tùy chọn, cho Cross)
+                <input aria-label="Tổng tài sản ký quỹ" type="number" min="0" step="any"
+                  value={accountEquity} onChange={event => setAccountEquity(event.target.value)} />
+              </label>
+              <label>Quy ước mark price (tự khai báo, tùy chọn)
+                <input aria-label="Quy ước mark price" type="text" maxLength={128}
+                  placeholder="Ví dụ: MARK_PRICE_HYPOTHETICAL" value={markPriceConvention}
+                  onChange={event => setMarkPriceConvention(event.target.value)} />
+              </label>
+            </div>
+          </details>}
           <button type="button" disabled={busy} onClick={() => void load(true)}>
-            Tính vị thế giả định
+            {busy ? "Đang đánh giá…" : "Tính vị thế giả định"}
           </button>
-        </div>}
-        <p>Nếu collector cập nhật khoảng mỗi giờ, dữ liệu có thể bị đánh dấu đã cũ sau 900 giây. Chế độ nhập file JSON thủ công luôn hoạt động độc lập với API.</p>
+        </>}
+        <p className="section-note">
+          Nếu collector cập nhật khoảng mỗi giờ, giá có thể bị đánh dấu STALE sau 900 giây.
+          Dữ liệu không tự làm mới; nhập file JSON thủ công luôn độc lập với API.
+        </p>
       </>}
     </section>
   );
