@@ -104,13 +104,13 @@ export default function App() {
     }
     if (accepted.length) {
       setReports(prev => {
-        const next = [...prev];
-        for (const item of accepted) {
-          const index = next.findIndex(p => reportKey(p.bundle) === reportKey(item.bundle));
-          if (index >= 0) next[index] = item;
-          else next.push(item);
-        }
-        return next;
+        // A manual import is an explicit user choice and must take precedence
+        // over older API snapshots of the same instrument and horizon.
+        const keys = new Set(accepted.map(item => reportKey(item.bundle)));
+        const uniqueAccepted = accepted.filter((item, index) =>
+          accepted.findIndex(other => reportKey(other.bundle) === reportKey(item.bundle)) === index
+        );
+        return [...uniqueAccepted, ...prev.filter(item => !keys.has(reportKey(item.bundle)))].slice(0, 50);
       });
       const first = accepted[0].bundle;
       setSelection({ symbol: first.instrument.symbol, instrumentType: first.instrument.instrument_type, horizon: first.horizon });
