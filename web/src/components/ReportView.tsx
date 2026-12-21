@@ -68,6 +68,8 @@ export function ReportView({ bundle, rawText, source }: Props) {
   const reasons = summaryReasons(bundle);
   const review = bundle.position_review;
   const reviewData = review?.position_risk_review_block.data;
+  const positionSummary = reviewData?.position_summary;
+  const enteredPrice = positionSummary?.entry_price_quote;
   const loss = reviewData?.modeled_loss_if_filled_at_sl;
   const cost = reviewData?.execution_cost_burden;
   const funding = reviewData?.funding_adjusted_sensitivity;
@@ -195,6 +197,19 @@ export function ReportView({ bundle, rawText, source }: Props) {
             <>
               <div className="position-head"><strong>Bản kiểm tra vị thế đã tính sẵn</strong>
                 <span className="scenario-chip">Tình huống giả định</span></div>
+              {typeof enteredPrice === "number" && Number.isFinite(enteredPrice) &&
+                <div className="metrics-grid" aria-label="Đối chiếu giá giả định và giá thị trường">
+                  <InfoCard label="Giá vào do bạn nhập (Entry)"
+                    value={presentNumber(enteredPrice, 4) + " " + priceUnit}
+                    detail="USER_SUPPLIED_HYPOTHETICAL — không phải giá khớp thực tế." />
+                  <InfoCard label="Giá tham chiếu từ Native-PIT"
+                    value={refValid ? formatPrice(ss.reference_price) + " " + priceUnit : "Không có giá FRESH hợp lệ"}
+                    detail="Snapshot tại thời điểm đánh giá; không được tự thay thế Entry." />
+                </div>}
+              {typeof enteredPrice === "number" && refValid &&
+                typeof ss.reference_price === "number" &&
+                Math.abs(enteredPrice - ss.reference_price) > 0.000001 &&
+                <p className="section-note">Entry giả định khác giá tham chiếu của snapshot. Mức lỗ/lãi được P2 tính từ Entry do bạn nhập, không phải giá thị trường.</p>}
               {loss?.status === "VALID" && usable(loss.gross_loss_amount) ?
                 <div className="direction-grid">
                   <InfoCard label="Thiệt hại nếu khớp đúng giá dừng lỗ đã nhập"
