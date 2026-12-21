@@ -8,7 +8,6 @@ from __future__ import annotations
 import argparse
 from dataclasses import fields
 from datetime import datetime, timezone
-from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
@@ -89,11 +88,16 @@ def _strict_dataclass_data(value: Any, allowed: frozenset[str], required: frozen
         raise APIError(422, "INVALID_INPUT")
     if not required <= value.keys() or value.keys() - allowed:
         raise APIError(422, "INVALID_INPUT")
+    text_fields = frozenset({
+        "side", "margin_model", "collateral_currency", "mark_price_convention",
+    })
     for key, item in value.items():
-        if key in _POSITION_KEYS | _COST_KEYS and isinstance(item, bool):
-            raise APIError(422, "INVALID_INPUT")
-        if key in _POSITION_KEYS | _COST_KEYS and item is not None and not isinstance(item, (int, float, str)):
-            raise APIError(422, "INVALID_INPUT")
+        if key in text_fields:
+            if item is not None and not isinstance(item, str):
+                raise APIError(422, "INVALID_INPUT")
+        elif item is not None:
+            if isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item):
+                raise APIError(422, "INVALID_INPUT")
     return value
 
 
@@ -186,6 +190,25 @@ def _report(root: Path, at: str, params: dict[str, Any], *, position: bool) -> s
         instrument=instrument, as_of_utc=at, horizon=horizon,
         max_data_age_seconds=max_age, historical_replay_mode=False,
     )
+    # Validate user position before querying potentially unavailable local data.
+    entered_position = None
+    costs = None
+    if position:
+        if params.get("decision_origin") not in {d.value for d in DecisionOrigin}:
+            raise APIError(422, "INVALID_INPUT")
+        position_params = _strict_dataclass_data(
+            params.get("position"), _POSITION_KEYS, frozenset({"side", "entry_price"})
+        )
+        costs_data = params.get("cost_assumptions")
+        if costs_data is not None:
+            costs = CostAssumptions(**_strict_dataclass_data(
+                costs_data, _COST_KEYS, frozenset()
+            ))
+        try:
+            entered_position = HypotheticalPosition(**position_params)
+        except (TypeError, ValueError) as exc:
+            raise APIError(422, "INVALID_INPUT") from exc
+
     snapshot = load_shared_market_snapshot(req, evidence_root=root)
     brief = build_market_risk_brief(req, snapshot)
     stress = build_objective_stress_grid(
@@ -197,19 +220,8 @@ def _report(root: Path, at: str, params: dict[str, Any], *, position: bool) -> s
     )
     review = None
     if position:
-        if params.get("decision_origin") not in {d.value for d in DecisionOrigin}:
-            raise APIError(422, "INVALID_INPUT")
-        position_params = _strict_dataclass_data(
-            params.get("position"), _POSITION_KEYS, frozenset({"side", "entry_price"})
-        )
-        costs_data = params.get("cost_assumptions")
-        costs = None
-        if costs_data is not None:
-            costs = CostAssumptions(**_strict_dataclass_data(
-                costs_data, _COST_KEYS, frozenset()
-            ))
+        assert entered_position is not None
         try:
-            entered_position = HypotheticalPosition(**position_params)
             review_req = PositionRiskReviewRequest(
                 snapshot_digest=snapshot.snapshot_digest, instrument=instrument,
                 as_of_utc=snapshot.as_of_utc, horizon=horizon,
@@ -314,6 +326,8 @@ class LocalROHandler(BaseHTTPRequestHandler):
         hosts = self.headers.get_all("Host") or []
         if len(hosts) != 1 or not hosts[0].strip():
             raise APIError(400, "MALFORMED_HOST")
+        if any(c.isspace() or c in "/\\@" for c in hosts[0]):
+            raise APIError(400, "MALFORMED_HOST")
         port = self.server.server_address[1]
         if hosts[0] not in {f"127.0.0.1:{port}", f"localhost:{port}"}:
             raise APIError(403, "FORBIDDEN_HOST")
@@ -333,7 +347,7 @@ class LocalROHandler(BaseHTTPRequestHandler):
         lengths = self.headers.get_all("Content-Length") or []
         if not lengths:
             raise APIError(411, "LENGTH_REQUIRED")
-        if len(lengths) != 1 or not re.fullmatch(r"[0-9]+", lengths[0]):
+        if len(lengths) != 1 or not re.fullmatch(r"[0-9]+", lengths[0]) or len(lengths[0]) > 8:
             raise APIError(400, "AMBIGUOUS_FRAMING")
         length = int(lengths[0])
         if length > MAX_BODY:
