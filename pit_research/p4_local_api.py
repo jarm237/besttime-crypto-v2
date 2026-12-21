@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import socket
 import sqlite3
+import sys
 import threading
 from typing import Any, Callable
 from urllib.parse import parse_qsl, urlsplit
@@ -146,8 +147,12 @@ def _read_health(root: Path, at: str) -> dict[str, Any]:
     if not db_path.is_file():
         raise FileNotFoundError("Native-PIT manifest unavailable")
     # Explicit autocommit/manual SQL transaction works on Python 3.11+.
-    conn = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True,
-                           timeout=2.0, isolation_level=None)
+    options: dict[str, Any] = {"uri": True, "timeout": 2.0}
+    if sys.version_info >= (3, 12):
+        options["autocommit"] = True
+    else:
+        options["isolation_level"] = None
+    conn = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", **options)
     try:
         conn.execute("PRAGMA busy_timeout=2000")
         conn.execute("PRAGMA query_only=ON")
@@ -200,16 +205,20 @@ def _report(root: Path, at: str, params: dict[str, Any], *, position: bool) -> s
             params.get("position"), _POSITION_KEYS, frozenset({"side", "entry_price"})
         )
         costs_data = params.get("cost_assumptions")
-        if costs_data is not None:
-            costs = CostAssumptions(**_strict_dataclass_data(
-                costs_data, _COST_KEYS, frozenset()
-            ))
         try:
+            if costs_data is not None:
+                costs = CostAssumptions(**_strict_dataclass_data(
+                    costs_data, _COST_KEYS, frozenset()
+                ))
             entered_position = HypotheticalPosition(**position_params)
         except (TypeError, ValueError) as exc:
             raise APIError(422, "INVALID_INPUT") from exc
 
-    snapshot = load_shared_market_snapshot(req, evidence_root=root)
+    try:
+        snapshot = load_shared_market_snapshot(req, evidence_root=root)
+    except (ValueError, TypeError) as exc:
+        # Malformed/corrupt Native-PIT evidence is a source failure, not 422.
+        raise APIError(503, "SOURCE_UNAVAILABLE") from exc
     brief = build_market_risk_brief(req, snapshot)
     stress = build_objective_stress_grid(
         StressGridRequest(
@@ -383,6 +392,8 @@ class LocalROHandler(BaseHTTPRequestHandler):
     def _dispatch(self) -> None:
         origin: str | None = None
         try:
+            # Capture once before any parsing, SQL or zstd work: CURRENT_REQUEST.
+            at = format_utc_ms(_clock_ms(self.server.clock_fn))
             origin = self._preflight()
             if len(self.path) > MAX_QUERY + 64:
                 raise APIError(400, "MALFORMED_QUERY")
@@ -415,7 +426,6 @@ class LocalROHandler(BaseHTTPRequestHandler):
                 raise APIError(400, "UNKNOWN_PARAMETER")
             elif set(params) - _MARKET_KEYS:
                 raise APIError(400, "UNKNOWN_PARAMETER")
-            at = format_utc_ms(_clock_ms(self.server.clock_fn))
             if route.path.endswith("/health"):
                 payload = json.dumps(_read_health(self.server.pit_root, at),
                                      ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n"
@@ -428,10 +438,14 @@ class LocalROHandler(BaseHTTPRequestHandler):
                 route = urlsplit(self.path).path
                 allow = PATH_METHODS.get(route, "") + ", OPTIONS"
             self._fail(exc, origin, allow=allow)
+        except (BrokenPipeError, ConnectionResetError, TimeoutError):
+            # Client disconnected or hit the finite socket timeout. No second
+            # response must be attempted after a partial write.
+            self.close_connection = True
         except (sqlite3.Error, OSError):
             self._fail(APIError(503, "SOURCE_UNAVAILABLE"), origin)
         except ValueError:
-            self._fail(APIError(422, "INVALID_INPUT"), origin)
+            self._fail(APIError(500, "INTERNAL_ERROR"), origin)
         except Exception:
             self._fail(APIError(500, "INTERNAL_ERROR"), origin)
 
