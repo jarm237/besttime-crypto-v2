@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor
 import http.client as http_client
 import json
 from pathlib import Path
@@ -329,3 +330,42 @@ def test_p4_04_post_as_of_capture_is_not_a_price(server, monkeypatch):
     report = json.loads(raw)
     assert report['market_brief']['snapshot_summary']['reference_price'] is None
     assert report['market_brief']['snapshot_summary']['freshness_status'] == 'STALE' or report['market_brief']['snapshot_summary']['freshness_status'] == 'MISSING'
+
+def test_p4_13_windows_overload_503_graceful_close_no_rst(server):
+    """Exercise unread GET/POST requests against a saturated accept loop.
+
+    On Windows, closing the socket immediately after the 503 can produce
+    WSAECONNABORTED/10053 rather than a readable HTTP response.
+    """
+    held = 0
+    try:
+        for _ in range(4):
+            assert server._slots.acquire(blocking=False)
+            held += 1
+
+        def rejected_request(index: int, method: str) -> tuple[int, dict[str, str]]:
+            if method == "POST":
+                status, _, headers = http(
+                    server, "POST", "/api/v1/position-review",
+                    data={"unread_payload": "z" * (2048 + index)},
+                )
+            else:
+                status, _, headers = http(server, "GET", market_path())
+            return status, headers
+
+        # Four worker slots are pre-occupied. Accept four further connections
+        # simultaneously, without overflowing the OS backlog intentionally.
+        for method in ("GET", "POST"):
+            for _ in range(3):
+                with ThreadPoolExecutor(max_workers=4) as pool:
+                    results = list(pool.map(
+                        lambda index: rejected_request(index, method), range(4)
+                    ))
+                assert all(status == 503 for status, _ in results)
+                assert all(headers.get("Retry-After") == "1" for _, headers in results)
+    finally:
+        for _ in range(held):
+            server._slots.release()
+
+    status, _, _ = http(server, "GET", market_path())
+    assert status == 200
