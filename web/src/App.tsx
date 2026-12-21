@@ -4,6 +4,8 @@ import { parseRiskWebBundle } from "./types/riskContract";
 import type { Horizon, RiskWebBundle } from "./types/riskContract";
 import { marketTypeLabel, safetyNotice } from "./lib/viText";
 import { ReportView } from "./components/ReportView";
+import { LocalApiPanel } from "./components/LocalApiPanel";
+import type { LocalResponse } from "./lib/localApi";
 
 type LoadedReport = { bundle: RiskWebBundle; rawText: string; source: string };
 type Choice = { symbol: string; instrumentType: string; horizon: Horizon };
@@ -117,6 +119,18 @@ export default function App() {
     setLoading(false);
   }
 
+  function onLocalReport(loaded: LocalResponse) {
+    // Do not splice GET/POST across different as_of_utc or snapshot digests.
+    setReports(prev => [loaded, ...prev.filter(report =>
+      report.bundle.snapshot_digest !== loaded.bundle.snapshot_digest ||
+      report.bundle.instrument.symbol !== loaded.bundle.instrument.symbol ||
+      report.bundle.instrument.instrument_type !== loaded.bundle.instrument.instrument_type ||
+      report.bundle.horizon !== loaded.bundle.horizon ||
+      (report.bundle.position_review !== null) !== (loaded.bundle.position_review !== null)
+    )].slice(0, 50));
+    setError("");
+  }
+
   function handleDrop(event: DragEvent<HTMLElement>) {
     event.preventDefault();
     setDragging(false);
@@ -176,13 +190,15 @@ export default function App() {
           </div>
         </section>
 
+        <LocalApiPanel selection={selection} onLoaded={onLocalReport} onError={setError} />
+
         <div className={`import-zone ${isDragging ? "is-dragging" : ""}`}
           onDragOver={event => { event.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}>
           {isLoading ? "Đang kiểm tra file…" : "Kéo và thả file báo cáo .json vào đây"}
         </div>
-        {error && <div role="alert" className="message-error"><strong>Không thể mở một số file:</strong> {error}</div>}
+        {error && <div role="alert" className="message-error"><strong>Không thể tải báo cáo:</strong> {error}</div>}
 
         {selected ? <ReportView bundle={selected.bundle} rawText={selected.rawText} source={selected.source} /> :
           <section className="empty card">
