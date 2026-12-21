@@ -255,3 +255,42 @@ describe("FT-02: chi phí và funding chỉ được đọc từ Python", () => 
     expect(html).toContain("Chưa có số liệu");
   });
 });
+
+describe("P4 giá tham chiếu và Entry là hai giá trị độc lập", () => {
+  it("hiển thị đúng Entry 45957.3 và giá Native-PIT 45101.1 thay vì dùng lẫn", () => {
+    const base = withPositionReview({ funding: "valid", costs: "complete", liq: "unknown" });
+    const review = base.position_review!;
+    const bundle = {
+      ...base,
+      market_brief: {
+        ...base.market_brief,
+        snapshot_summary: {
+          ...base.market_brief.snapshot_summary,
+          reference_price: 45101.1,
+          freshness_status: "FRESH",
+        },
+      },
+      position_review: {
+        ...review,
+        position_risk_review_block: {
+          ...review.position_risk_review_block,
+          data: {
+            ...review.position_risk_review_block.data,
+            position_summary: {
+              entry_price_quote: 45957.3,
+              quantity_base: 0.01,
+              side_for_calculation_only: "LONG",
+              entry_price_provenance: "USER_SUPPLIED_HYPOTHETICAL_NOT_OBSERVED_MARKET_PRICE",
+            },
+          },
+        },
+      },
+    } as RiskWebBundle;
+    const html = markup(bundle);
+    expect(html).toContain("Giá vào do bạn nhập (Entry)");
+    expect(html).toContain("Giá tham chiếu từ Native-PIT");
+    expect(html).toContain("45.957,3");
+    expect(html).toContain("45.101,10");
+    expect(html).toContain("Entry giả định khác giá tham chiếu");
+  });
+});
