@@ -6,6 +6,7 @@ import http.client as http_client
 import json
 from pathlib import Path
 import sqlite3
+import socket
 import threading
 from urllib.parse import urlencode
 
@@ -147,14 +148,16 @@ def test_p4_09_host_origin_and_transport(server):
 def test_p4_09_raw_http_framing(server):
     port = server.server_address[1]
     def raw_request(lines: bytes) -> tuple[int, dict[str, str]]:
-        conn = http_client.HTTPConnection("127.0.0.1", port, timeout=7)
-        conn.connect()
-        conn.sock.sendall(lines)
-        response = conn.getresponse()
-        response.read()
-        code = response.status
-        headers = dict(response.getheaders())
-        conn.close()
+        sock = socket.create_connection(("127.0.0.1", port), timeout=7)
+        try:
+            sock.sendall(lines)
+            response = http_client.HTTPResponse(sock)
+            response.begin()
+            response.read()
+            code = response.status
+            headers = dict(response.getheaders())
+        finally:
+            sock.close()
         return code, headers
 
     prefix = (
