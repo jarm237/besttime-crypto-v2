@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-import http.client
+import http.client as http_client
 import json
 from pathlib import Path
 import sqlite3
@@ -52,7 +52,7 @@ def server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 def http(server: api.LocalROHTTPServer, method: str, path: str,
          *, data: object = None, headers: dict[str, str] | None = None):
     port = server.server_address[1]
-    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=7)
+    conn = http_client.HTTPConnection("127.0.0.1", port, timeout=7)
     h = {"Host": f"127.0.0.1:{port}", "Origin": ORIGIN}
     if headers:
         h.update(headers)
@@ -147,7 +147,7 @@ def test_p4_09_host_origin_and_transport(server):
 def test_p4_09_raw_http_framing(server):
     port = server.server_address[1]
     def raw_request(lines: bytes) -> tuple[int, dict[str, str]]:
-        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=7)
+        conn = http_client.HTTPConnection("127.0.0.1", port, timeout=7)
         conn.connect()
         conn.sock.sendall(lines)
         response = conn.getresponse()
