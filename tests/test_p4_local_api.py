@@ -369,3 +369,41 @@ def test_p4_13_windows_overload_503_graceful_close_no_rst(server):
 
     status, _, _ = http(server, "GET", market_path())
     assert status == 200
+
+def test_p4_position_complete_execution_costs_and_liquidation_contract(server):
+    """P4 HTTP POST forwards every explicitly declared cost to existing P2."""
+    data = {
+        **POSITION,
+        "position": {
+            "side": "LONG", "entry_price": 60000,
+            "quantity_base": 0.01, "stop_loss_price": 57000,
+            "take_profit_price": 66000, "margin_model": "isolated",
+            "collateral_amount": 150, "collateral_currency": "USDT",
+            "maintenance_margin_rate": 0.004,
+            "mark_price_convention": "USER_SUPPLIED_MARK_PRICE",
+        },
+        "cost_assumptions": {
+            "entry_fee_rate": 0.0004,
+            "sl_exit_fee_rate": 0.0004,
+            "tp_exit_fee_rate": 0.0004,
+            "entry_slippage_rate": 0.0002,
+            "sl_exit_slippage_rate": 0.0003,
+            "tp_exit_slippage_rate": 0.0003,
+            "half_spread_rate": 0.0001,
+            "liquidation_fee_rate": 0.0004,
+        },
+    }
+    status, raw, _ = http(server, "POST", "/api/v1/position-review", data=data)
+    assert status == 200
+    bundle = json.loads(raw)
+    result = bundle["position_review"]["position_risk_review_block"]["data"]
+    burden = result["execution_cost_burden"]
+    assert burden["cost_completeness"] == "COMPLETE_EXPLICIT_COSTS"
+    assert burden["complete_cost_adjusted_status"] == "VALID"
+    assert burden["declared_rates_bps"]["entry_fee_bps"] == 4.0
+    assert burden["declared_rates_bps"]["sl_exit_slippage_bps"] == 3.0
+    assert burden["declared_rates_bps"]["half_spread_bps"] == 1.0
+    loss = result["modeled_loss_if_filled_at_sl"]
+    assert loss["net_loss_complete_cost_adjusted_ex_funding"]["status"] == "VALID"
+    assert result["liquidation_boundary"]["status"] == "VALID"
+    assert bundle["live_trading"] == "DISABLED"
