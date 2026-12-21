@@ -254,3 +254,75 @@ def test_p4_13_prethread_saturation_and_release(server, monkeypatch):
 def test_p4_14_no_forecast_root_cli_option():
     with pytest.raises(SystemExit):
         api.main(["--pit-root", "/tmp/unavailable", "--forecast-root", "/secrets"])
+
+def _synthetic_native_series(last_open_ms: int, *, received_lag_ms: int = 1):
+    from pit_research.risk_contract import InstrumentIdentity
+    from pit_research.risk_geometry import BarSeries, FIVE_MIN_MS, OhlcBar
+    instrument = InstrumentIdentity('binance_um', 'usd_m_perpetual', 'BTCUSDT')
+    bars = tuple(
+        OhlcBar(
+            open_time_ms=last_open_ms - (19 - index) * FIVE_MIN_MS,
+            close_time_ms=last_open_ms - (19 - index) * FIVE_MIN_MS + FIVE_MIN_MS - 1,
+            open=60000.0, high=60100.0, low=59900.0, close=60000.0,
+        )
+        for index in range(20)
+    )
+    available = tuple(bar.close_time_ms + received_lag_ms for bar in bars)
+    return BarSeries(
+        instrument=instrument, bar_interval_ms=FIVE_MIN_MS, bars=bars,
+        source_identity='native_pit_ro(synthetic/BTCUSDT)',
+        data_provenance='NATIVE_PIT_OBSERVED',
+        observed_at_utc=format_utc_ms(available[-1]),
+        bar_available_at_ms=available,
+    )
+
+
+def test_p4_02_fresh_native_bar_anchors_stress(server, monkeypatch):
+    from pit_research.risk_geometry import FIVE_MIN_MS
+    at_ms = int(FIXED.timestamp() * 1000)
+    last_open = (at_ms // FIVE_MIN_MS - 1) * FIVE_MIN_MS
+    bars = _synthetic_native_series(last_open)
+    monkeypatch.setattr(api, 'load_shared_market_snapshot',
+                        lambda req, *, evidence_root: build_shared_market_snapshot(req, bar_series=bars))
+    status, raw, _ = http(server, 'GET', market_path())
+    assert status == 200
+    report = json.loads(raw)
+    summary = report['market_brief']['snapshot_summary']
+    assert summary['freshness_status'] == 'FRESH'
+    assert summary['reference_price'] == 60000.0
+    assert summary['reference_price_provenance'] == 'NATIVE_PIT_LAST_CLOSED_BAR_CLOSE'
+    assert report['stress_grid']['snapshot_digest'] == report['market_brief']['snapshot_digest']
+    assert report['live_trading'] == 'DISABLED'
+
+
+def test_p4_03_exact_900s_fresh_then_one_millisecond_stale(server, monkeypatch):
+    from pit_research.risk_geometry import FIVE_MIN_MS
+    at0 = datetime(2026, 12, 20, 10, 59, 59, 999000, tzinfo=timezone.utc)
+    at0_ms = int(at0.timestamp() * 1000)
+    last_open = (at0_ms // FIVE_MIN_MS - 4) * FIVE_MIN_MS
+    series = _synthetic_native_series(last_open)
+    monkeypatch.setattr(api, 'load_shared_market_snapshot',
+                        lambda req, *, evidence_root: build_shared_market_snapshot(req, bar_series=series))
+    server.clock_fn = lambda: at0
+    fresh = json.loads(http(server, 'GET', market_path())[1])
+    assert fresh['market_brief']['snapshot_summary']['freshness_status'] == 'FRESH'
+    assert fresh['market_brief']['snapshot_summary']['reference_price'] == 60000.0
+    server.clock_fn = lambda: at0 + timedelta(milliseconds=1)
+    stale = json.loads(http(server, 'GET', market_path())[1])
+    assert stale['market_brief']['snapshot_summary']['freshness_status'] == 'STALE'
+    assert stale['market_brief']['snapshot_summary']['reference_price'] is None
+    assert stale['display_state'] == 'STALE'
+
+
+def test_p4_04_post_as_of_capture_is_not_a_price(server, monkeypatch):
+    from pit_research.risk_geometry import FIVE_MIN_MS
+    at_ms = int(FIXED.timestamp() * 1000)
+    last_open = (at_ms // FIVE_MIN_MS - 1) * FIVE_MIN_MS
+    series = _synthetic_native_series(last_open, received_lag_ms=2000)
+    monkeypatch.setattr(api, 'load_shared_market_snapshot',
+                        lambda req, *, evidence_root: build_shared_market_snapshot(req, bar_series=series))
+    status, raw, _ = http(server, 'GET', market_path())
+    assert status == 200
+    report = json.loads(raw)
+    assert report['market_brief']['snapshot_summary']['reference_price'] is None
+    assert report['market_brief']['snapshot_summary']['freshness_status'] == 'STALE' or report['market_brief']['snapshot_summary']['freshness_status'] == 'MISSING'
