@@ -191,9 +191,9 @@ export function ReportView({ bundle, rawText, source }: Props) {
       </section>
 
       <section className="section-block">
-        <SectionHeading index="04" title="Kiểm tra vị thế của bạn" subtitle="Chỉ dành cho vị thế hoặc kế hoạch đã được nhập vào Python để tính trước." />
+        <SectionHeading index="04" title="Kiểm tra vị thế của bạn" subtitle="Sử dụng vị thế do bạn cung cấp; các số liệu được Python P2 tính, không phải khuyến nghị giao dịch." />
         <div className="card position-card">
-          {!review ? <><strong>Chưa có thông tin vị thế</strong><p>Bạn vẫn xem được đầy đủ báo cáo thị trường mà không cần tạo giao dịch giả định. Để kiểm tra một vị thế, hãy tạo báo cáo bằng công cụ Python và mở lại file JSON.</p></> :
+          {!review ? <><strong>Chưa có thông tin vị thế</strong><p>Bạn vẫn xem được báo cáo thị trường mà không cần tạo vị thế. Để kiểm tra một kế hoạch giả định, dùng biểu mẫu P4 khi bật API cục bộ hoặc nhập JSON Position Review đã xuất.</p></> :
             <>
               <div className="position-head"><strong>Bản kiểm tra vị thế đã tính sẵn</strong>
                 <span className="scenario-chip">Tình huống giả định</span></div>
