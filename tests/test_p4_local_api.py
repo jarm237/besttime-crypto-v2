@@ -299,7 +299,7 @@ def test_p4_03_exact_900s_fresh_then_one_millisecond_stale(server, monkeypatch):
     from pit_research.risk_geometry import FIVE_MIN_MS
     at0 = datetime(2026, 12, 20, 10, 59, 59, 999000, tzinfo=timezone.utc)
     at0_ms = int(at0.timestamp() * 1000)
-    last_open = (at0_ms // FIVE_MIN_MS - 4) * FIVE_MIN_MS
+    last_open = (at0_ms // FIVE_MIN_MS - 3) * FIVE_MIN_MS
     series = _synthetic_native_series(last_open)
     monkeypatch.setattr(api, 'load_shared_market_snapshot',
                         lambda req, *, evidence_root: build_shared_market_snapshot(req, bar_series=series))
@@ -318,7 +318,7 @@ def test_p4_04_post_as_of_capture_is_not_a_price(server, monkeypatch):
     from pit_research.risk_geometry import FIVE_MIN_MS
     at_ms = int(FIXED.timestamp() * 1000)
     last_open = (at_ms // FIVE_MIN_MS - 1) * FIVE_MIN_MS
-    series = _synthetic_native_series(last_open, received_lag_ms=2000)
+    series = _synthetic_native_series(last_open, received_lag_ms=20 * FIVE_MIN_MS)
     monkeypatch.setattr(api, 'load_shared_market_snapshot',
                         lambda req, *, evidence_root: build_shared_market_snapshot(req, bar_series=series))
     status, raw, _ = http(server, 'GET', market_path())
