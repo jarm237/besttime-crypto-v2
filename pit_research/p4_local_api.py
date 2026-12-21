@@ -263,19 +263,49 @@ class LocalROHTTPServer(ThreadingHTTPServer):
         self._slots = threading.BoundedSemaphore(4)
         super().__init__(("127.0.0.1", port), LocalROHandler)
 
-    def process_request(self, request: socket.socket, client_address: Any) -> None:
-        if not self._slots.acquire(blocking=False):
+    @staticmethod
+    def _reject_over_capacity(request: socket.socket) -> None:
+        """Best-effort graceful 503 close without an unbounded accept-loop wait.
+
+        On Windows, closing while request bytes remain unread can cause Winsock
+        to send RST, losing the already-written 503. Half-close the send side
+        and drain *only the immediately pending* request bytes within strict
+        time and byte limits. This is not a promise to consume hostile/slow
+        uploads or to deliver a response after a TCP backlog overflow.
+        """
+        try:
+            request.settimeout(0.25)
+            request.sendall(
+                b"HTTP/1.1 503 Service Unavailable\r\n"
+                b"Content-Length: 0\r\nRetry-After: 1\r\n"
+                b"Cache-Control: no-store\r\nConnection: close\r\n\r\n"
+            )
             try:
-                request.settimeout(1.0)
-                request.sendall(
-                    b"HTTP/1.1 503 Service Unavailable\r\n"
-                    b"Content-Length: 0\r\nRetry-After: 1\r\n"
-                    b"Cache-Control: no-store\r\nConnection: close\r\n\r\n"
-                )
+                request.shutdown(socket.SHUT_WR)
             except OSError:
                 pass
-            finally:
-                self.shutdown_request(request)
+            # Keep rejected sockets off the worker pool. At most ~75ms
+            # blocking in the accept thread; no unbounded drain of request
+            # bodies or waiting for a peer's FIN (HTTP keep-alive clients).
+            request.settimeout(0.075)
+            remaining = 64 * 1024
+            while remaining > 0:
+                try:
+                    part = request.recv(min(4096, remaining))
+                except (socket.timeout, BlockingIOError):
+                    break
+                if not part:
+                    break
+                remaining -= len(part)
+        except OSError:
+            # Peers may close early. Rejection does not consume a worker slot.
+            pass
+        finally:
+            request.close()
+
+    def process_request(self, request: socket.socket, client_address: Any) -> None:
+        if not self._slots.acquire(blocking=False):
+            self._reject_over_capacity(request)
             return
         try:
             super().process_request(request, client_address)
