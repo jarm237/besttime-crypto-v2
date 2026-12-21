@@ -190,7 +190,15 @@ export default function App() {
           </div>
         </section>
 
-        <LocalApiPanel selection={selection} onLoaded={onLocalReport} onError={setError} />
+        <LocalApiPanel selection={selection}
+          reference={selected ? {
+            referencePrice: selected.bundle.market_brief.snapshot_summary.reference_price ?? null,
+            freshnessStatus: selected.bundle.market_brief.snapshot_summary.freshness_status,
+            asOfUtc: selected.bundle.as_of_utc,
+            snapshotDigest: selected.bundle.snapshot_digest,
+            source: selected.source,
+          } : null}
+          onLoaded={onLocalReport} onError={setError} />
 
         <div className={`import-zone ${isDragging ? "is-dragging" : ""}`}
           onDragOver={event => { event.preventDefault(); setDragging(true); }}
