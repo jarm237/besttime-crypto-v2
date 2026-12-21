@@ -114,3 +114,41 @@ def test_p5_a1_offgrid_and_bad_causal_availability_fail_closed():
     malformed = replace(snap, bars=(snap.bars[0], bad_bar))
     with pytest.raises(ValueError, match="off-grid"):
         inspect_history_coverage(malformed)
+
+
+def test_p5_a1_operator_cli_is_read_only_and_no_historical_replay(tmp_path, monkeypatch, capsys):
+    import json
+
+    from pit_research import p5_readiness_cli as cli
+
+    db = tmp_path / "manifest.db"
+    db.write_bytes(b"untouched-fixture")
+    recorded = {}
+
+    def fake_loader(req, *, evidence_root):
+        recorded["historical_replay_mode"] = req.historical_replay_mode
+        recorded["lookback_days"] = req.lookback_days
+        recorded["instrument"] = req.instrument.canonical_key
+        recorded["evidence_root"] = evidence_root
+        return snapshot_at((5, 6, 7, 8, 9))
+
+    monkeypatch.setattr(cli, "load_shared_market_snapshot", fake_loader)
+    assert cli.main(["--pit-root", str(tmp_path), "--horizon", "24H"]) == 0
+    output = json.loads(capsys.readouterr().out)
+    assert output["schema_version"] == "besttime-p5-history-coverage-diagnostic-v1"
+    assert output["closed_bars_loaded"] == 5
+    assert output["live_trading"] == "DISABLED"
+    assert recorded == {
+        "historical_replay_mode": False,
+        "lookback_days": 35,
+        "instrument": "binance_um/usd_m_perpetual/BTCUSDT",
+        "evidence_root": tmp_path.resolve(),
+    }
+    assert db.read_bytes() == b"untouched-fixture"
+
+
+def test_p5_a1_operator_cli_requires_manifest(tmp_path):
+    from pit_research import p5_readiness_cli as cli
+
+    with pytest.raises(SystemExit):
+        cli.main(["--pit-root", str(tmp_path)])
