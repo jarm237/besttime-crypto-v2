@@ -4,6 +4,8 @@ import { parseRiskWebBundle } from "./types/riskContract";
 import type { Horizon, RiskWebBundle } from "./types/riskContract";
 import { marketTypeLabel, safetyNotice } from "./lib/viText";
 import { ReportView } from "./components/ReportView";
+import { LocalApiPanel } from "./components/LocalApiPanel";
+import type { LocalResponse } from "./lib/localApi";
 
 type LoadedReport = { bundle: RiskWebBundle; rawText: string; source: string };
 type Choice = { symbol: string; instrumentType: string; horizon: Horizon };
@@ -102,19 +104,31 @@ export default function App() {
     }
     if (accepted.length) {
       setReports(prev => {
-        const next = [...prev];
-        for (const item of accepted) {
-          const index = next.findIndex(p => reportKey(p.bundle) === reportKey(item.bundle));
-          if (index >= 0) next[index] = item;
-          else next.push(item);
-        }
-        return next;
+        // A manual import is an explicit user choice and must take precedence
+        // over older API snapshots of the same instrument and horizon.
+        const keys = new Set(accepted.map(item => reportKey(item.bundle)));
+        const uniqueAccepted = accepted.filter((item, index) =>
+          accepted.findIndex(other => reportKey(other.bundle) === reportKey(item.bundle)) === index
+        );
+        return [...uniqueAccepted, ...prev.filter(item => !keys.has(reportKey(item.bundle)))].slice(0, 50);
       });
       const first = accepted[0].bundle;
       setSelection({ symbol: first.instrument.symbol, instrumentType: first.instrument.instrument_type, horizon: first.horizon });
     }
     if (errors.length) setError(errors.join(" • "));
     setLoading(false);
+  }
+
+  function onLocalReport(loaded: LocalResponse) {
+    // Do not splice GET/POST across different as_of_utc or snapshot digests.
+    setReports(prev => [loaded, ...prev.filter(report =>
+      report.bundle.snapshot_digest !== loaded.bundle.snapshot_digest ||
+      report.bundle.instrument.symbol !== loaded.bundle.instrument.symbol ||
+      report.bundle.instrument.instrument_type !== loaded.bundle.instrument.instrument_type ||
+      report.bundle.horizon !== loaded.bundle.horizon ||
+      (report.bundle.position_review !== null) !== (loaded.bundle.position_review !== null)
+    )].slice(0, 50));
+    setError("");
   }
 
   function handleDrop(event: DragEvent<HTMLElement>) {
@@ -176,13 +190,23 @@ export default function App() {
           </div>
         </section>
 
+        <LocalApiPanel selection={selection}
+          reference={selected ? {
+            referencePrice: selected.bundle.market_brief.snapshot_summary.reference_price ?? null,
+            freshnessStatus: selected.bundle.market_brief.snapshot_summary.freshness_status,
+            asOfUtc: selected.bundle.as_of_utc,
+            snapshotDigest: selected.bundle.snapshot_digest,
+            source: selected.source,
+          } : null}
+          onLoaded={onLocalReport} onError={setError} />
+
         <div className={`import-zone ${isDragging ? "is-dragging" : ""}`}
           onDragOver={event => { event.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}>
           {isLoading ? "Đang kiểm tra file…" : "Kéo và thả file báo cáo .json vào đây"}
         </div>
-        {error && <div role="alert" className="message-error"><strong>Không thể mở một số file:</strong> {error}</div>}
+        {error && <div role="alert" className="message-error"><strong>Không thể tải báo cáo:</strong> {error}</div>}
 
         {selected ? <ReportView bundle={selected.bundle} rawText={selected.rawText} source={selected.source} /> :
           <section className="empty card">

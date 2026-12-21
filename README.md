@@ -72,3 +72,21 @@ python -m pit_collector.worker backup --root ./pit_evidence --backup-to ./pit_ev
 
 See [`RESEARCH_DOCUMENT_INDEX.md`](RESEARCH_DOCUMENT_INDEX.md) for the canonical
 research, evidence, protocol and collector documents retained after consolidation.
+
+## P4 — Local Read-Only API (optional)
+
+P4 reuses the audited Python P2 risk assessments and P3 JSON serializer. It does **not** initiate trades, read HAR-RV forward outcomes, connect to exchanges, or write Native-PIT evidence.
+
+Point the API to the already-running collector's Native-PIT evidence root with `manifest.db`. Start only the read-only server:
+
+```bash
+python -m pit_research.p4_local_api --pit-root ./pit_evidence --port 8765
+```
+
+The service binds **IPv4 127.0.0.1 only**. In `web/`, run `npm install` then `npm run dev`; select **Bật API** and **Làm mới thủ công**. Allowed browser origins default to `http://127.0.0.1:5173` and `http://localhost:5173`. There is no polling.
+
+Offline tests: `python -m pytest -q tests/test_p4_local_api.py` and `cd web && npm test`.
+
+Each report endpoint returns the complete P3 JSON bundle. The reference price is only fresh from an exact-instrument, causally received, closed native 5-minute bar. STALE/MISSING is never filled by historical archive or BTC proxy. Position review is hypothetical, with partial cost/funding blocks marked insufficient when assumptions are missing. Original JSON is preserved through download and P3 manual-file import.
+
+**Governance:** `LIVE_TRADING=DISABLED`, `NO_VALIDATED_OPPORTUNITY`. There is no forecast-root option, client historical `as_of_utc`, exchange credential or order endpoint. Contract: [P4_LOCAL_RO_API_SPEC.md](P4_LOCAL_RO_API_SPEC.md). The offline fixture tests do **not** replace the Windows WAL sidecar probe with a concurrently running collector; full operational acceptance remains pending that field check.

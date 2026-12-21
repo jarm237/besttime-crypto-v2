@@ -214,6 +214,13 @@ export interface FundingSensitivity {
 }
 export interface PositionReviewData extends Record<string, unknown> {
   readonly decision_origin?: string;
+  readonly position_summary?: {
+    readonly entry_price_quote?: number;
+    readonly quantity_base?: number;
+    readonly entry_price_provenance?: string;
+    readonly side_for_calculation_only?: string;
+    readonly initial_margin_quote?: number | null;
+  };
   readonly modeled_loss_if_filled_at_sl?: ModeledLossAtStop;
   readonly risk_budget_utilization?: Readonly<Record<string, unknown>>;
   readonly execution_cost_burden?: ExecutionCostBurden;
