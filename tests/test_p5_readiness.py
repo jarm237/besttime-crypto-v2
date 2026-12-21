@@ -11,7 +11,7 @@ from pit_research.risk_contract import InstrumentIdentity, format_utc_ms
 from pit_research.risk_geometry import BarSeries, OhlcBar
 
 BTC = InstrumentIdentity("binance_um", "usd_m_perpetual", "BTCUSDT")
-AT = datetime(2026, 12, 21, 11, 0, 1, tzinfo=timezone.utc)
+AT = datetime(2026, 12, 21, 11, 22, 0, tzinfo=timezone.utc)
 STEP = 300_000
 
 
@@ -57,7 +57,7 @@ def test_p5_a1_empty_is_not_fabricated():
 
 
 def test_p5_a1_contiguous_bars():
-    result = inspect_history_coverage(snapshot_at((0, 1, 2, 3, 4)))
+    result = inspect_history_coverage(snapshot_at((5, 6, 7, 8, 9)))
     assert result["closed_bars_loaded"] == 5
     assert result["expected_bars_within_observed_span"] == 5
     assert result["trailing_contiguous_bars"] == 5
