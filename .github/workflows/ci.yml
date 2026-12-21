@@ -57,3 +57,21 @@ jobs:
 
       - name: Build static web app
         run: npm run build
+
+  p4-windows-protocol:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install offline test dependencies
+        run: python -m pip install -e ".[test]"
+
+      - name: Test P4 loopback transport and Windows Winsock saturation
+        run: python -m pytest -q tests/test_p4_local_api.py
