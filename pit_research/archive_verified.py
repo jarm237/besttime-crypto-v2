@@ -226,3 +226,115 @@ def load_verified_monthly_klines(
         duplicate_exact_count=exact_duplicates, header_present=header_present,
         expected_bar_count=n_expected, missing_bar_count=n_expected - len(first_by_time),
     )
+
+
+
+@dataclass(frozen=True)
+class VerifiedArchiveSequenceAudit:
+    """Archive-only cross-month QA, not a Native-PIT or overlap attestation."""
+
+    venue: str
+    instrument_type: str
+    symbol: str
+    interval: str
+    archive_months: tuple[str, ...]
+    archive_sha256: tuple[str, ...]
+    as_of_ms: int
+    unique_bar_count: int
+    expected_bars_within_observed_span: int
+    missing_bars_within_observed_span: int
+    cross_month_boundary_gap_pairs: int
+    missing_bars_across_month_boundaries: int
+    first_open_time_ms: int | None
+    last_close_time_ms: int | None
+    provenance: str = "VERIFIED_LOCAL_ARCHIVE_SEQUENCE_NOT_NATIVE_PIT"
+
+
+def audit_verified_monthly_sequence(
+    monthly_archives: tuple[VerifiedMonthlyKlines, ...],
+    *, as_of_ms: int,
+) -> VerifiedArchiveSequenceAudit:
+    """Audit UTC ordering, exact feed, duplicate keys, gaps and causal cutoff.
+
+    This routine does NOT merge Native-PIT observations, rewrite any ZIP, or
+    authorize P2 history. Out-of-month bars must already be rejected upstream.
+    Fail on a future/unclosed bar even if it lies inside a correct month.
+    """
+    if type(as_of_ms) is not int or not MIN_VALID_EPOCH_MS <= as_of_ms <= MAX_VALID_EPOCH_MS:
+        raise ValueError("Invalid archive inspection as_of_ms")
+    if not monthly_archives:
+        raise ValueError("At least one checksum-verified monthly archive is required")
+    first_archive = monthly_archives[0]
+    first_key = (first_archive.venue, first_archive.instrument_type, first_archive.symbol)
+    if first_key != (first_archive.venue, ALLOWED_VENUES.get(first_archive.venue), "BTCUSDT"):
+        raise ValueError("Unsupported archive instrument for sequence")
+    prev_month: tuple[int, int] | None = None
+    prev_bar: VerifiedKline | None = None
+    prev_last_bar: VerifiedKline | None = None
+    first_open: int | None = None
+    last_close: int | None = None
+    cross_boundary_missing = 0
+    cross_boundary_pairs = 0
+    total_bars = 0
+    months: list[str] = []
+    hashes: list[str] = []
+
+    for archive in monthly_archives:
+        key = (archive.venue, archive.instrument_type, archive.symbol)
+        if key != first_key or archive.provenance != "RECONSTRUCTED_HISTORICAL_NOT_VERIFIED_FIRST_SEEN":
+            raise ValueError("Mixed feed or unverified archive provenance")
+        ym = (archive.year, archive.month)
+        if prev_month is not None and ym <= prev_month:
+            raise ValueError("Monthly archives not strictly ordered, or month duplicated")
+        if len(archive.zip_sha256) != 64 or any(c not in "0123456789abcdef" for c in archive.zip_sha256):
+            raise ValueError("Missing verified ZIP SHA256 fingerprint")
+        if not archive.bars:
+            raise ValueError("Archive contains no valid bars to audit")
+        month_start, month_end, _ = month_bounds_utc_ms(*ym)
+        for bar in archive.bars:
+            if (
+                (bar.venue, bar.instrument_type, bar.symbol, bar.interval) != (*first_key, "5m")
+                or bar.source_zip_sha256 != archive.zip_sha256
+            ):
+                raise ValueError("Per-bar source mismatch inside verified archive")
+            if (
+                bar.open_time_ms < month_start or bar.open_time_ms >= month_end
+                or bar.open_time_ms % BAR_MS or bar.close_time_ms != bar.open_time_ms + BAR_MS - 1
+            ):
+                raise ValueError("Off-month or invalid closed bar in archive sequence")
+            if bar.close_time_ms >= as_of_ms:
+                raise ValueError("Archive contains future or unclosed bar relative to as_of_ms")
+            if prev_bar is not None and bar.open_time_ms <= prev_bar.open_time_ms:
+                raise ValueError("Cross-file duplicate/out-of-order archive bar")
+            if prev_bar is not None:
+                delta = bar.open_time_ms - prev_bar.open_time_ms
+                if delta % BAR_MS:
+                    raise ValueError("Cross-file 5-minute interval misalignment")
+            if first_open is None:
+                first_open = bar.open_time_ms
+            prev_bar = bar
+            last_close = bar.close_time_ms
+            total_bars += 1
+
+        if prev_last_bar is not None:
+            gap = (archive.bars[0].open_time_ms - prev_last_bar.open_time_ms) // BAR_MS - 1
+            if gap > 0:
+                cross_boundary_pairs += 1
+                cross_boundary_missing += gap
+        prev_last_bar = archive.bars[-1]
+        prev_month = ym
+        months.append(f"{archive.year:04d}-{archive.month:02d}")
+        hashes.append(archive.zip_sha256)
+
+    expected = ((prev_bar.open_time_ms - first_open) // BAR_MS + 1) if prev_bar is not None and first_open is not None else 0
+    return VerifiedArchiveSequenceAudit(
+        venue=first_key[0], instrument_type=first_key[1], symbol=first_key[2],
+        interval="5m", archive_months=tuple(months),
+        archive_sha256=tuple(hashes), as_of_ms=as_of_ms,
+        unique_bar_count=total_bars,
+        expected_bars_within_observed_span=expected,
+        missing_bars_within_observed_span=expected - total_bars,
+        cross_month_boundary_gap_pairs=cross_boundary_pairs,
+        missing_bars_across_month_boundaries=cross_boundary_missing,
+        first_open_time_ms=first_open, last_close_time_ms=last_close,
+    )
