@@ -19,7 +19,20 @@ from .historical import (
 )
 
 BAR_MS = 300_000
+MAX_UNCOMPRESSED_CSV_BYTES = 32 * 1024 * 1024
+MAX_COMPRESSED_ZIP_BYTES = 32 * 1024 * 1024
+MAX_EXPANSION_RATIO = 1_000
 ALLOWED_VENUES = {"binance_um": "usd_m_perpetual", "binance_spot": "spot"}
+# Binance trade-klines: official archives contain 12 fields, even when no
+# human-readable CSV header is supplied. Only known header layouts are allowed.
+HEADER_PREFIX = ("open_time", "open", "high", "low", "close", "volume", "close_time")
+HEADER_TAILS = {
+    ("quote_volume", "count", "taker_buy_volume", "taker_buy_quote_volume", "ignore"),
+    ("quote_volume", "number_of_trades", "taker_buy_base_asset_volume",
+     "taker_buy_quote_asset_volume", "ignore"),
+    ("quote_asset_volume", "number_of_trades", "taker_buy_base_asset_volume",
+     "taker_buy_quote_asset_volume", "ignore"),
+}
 
 
 @dataclass(frozen=True)
@@ -67,6 +80,10 @@ class VerifiedKline:
     low: float
     close: float
     volume: float
+    quote_volume: float
+    trade_count: int
+    taker_buy_base_volume: float
+    taker_buy_quote_volume: float
     raw_open_time: int
     raw_close_time: int
     raw_unit: str
@@ -85,6 +102,7 @@ class VerifiedMonthlyKlines:
     zip_sha256: str
     bars: tuple[VerifiedKline, ...]
     duplicate_exact_count: int
+    header_present: bool
     expected_bar_count: int
     missing_bar_count: int
     provenance: str = "RECONSTRUCTED_HISTORICAL_NOT_VERIFIED_FIRST_SEEN"
@@ -125,21 +143,36 @@ def load_verified_monthly_klines(
     first_by_time: dict[int, VerifiedKline] = {}
     exact_duplicates = 0
     prev_open: int | None = None
+    header_present = False
+    if zip_path.stat().st_size > MAX_COMPRESSED_ZIP_BYTES:
+        raise ValueError("Archive ZIP exceeds compressed size limit")
     with zipfile.ZipFile(zip_path, "r") as zf:
-        csv_entries = [entry for entry in zf.infolist() if entry.filename.lower().endswith(".csv")]
-        if len(csv_entries) != 1 or csv_entries[0].filename != expected_name.removesuffix(".zip") + ".csv":
-            raise ValueError("Archive must contain the exact expected CSV and no other CSV")
-        if csv_entries[0].file_size > 25 * 1024 * 1024:
+        all_entries = zf.infolist()
+        expected_csv = expected_name.removesuffix(".zip") + ".csv"
+        if len(all_entries) != 1 or all_entries[0].filename != expected_csv:
+            raise ValueError("Archive must contain exactly one expected CSV entry")
+        info = all_entries[0]
+        if info.is_dir() or (info.flag_bits & 0x1):
+            raise ValueError("Archive has a directory or encrypted CSV entry")
+        if info.file_size > MAX_UNCOMPRESSED_CSV_BYTES:
             raise ValueError("Archive CSV exceeds the allowed uncompressed size")
-        with zf.open(csv_entries[0], "r") as raw:
+        if info.file_size > MAX_EXPANSION_RATIO * max(info.compress_size, 1):
+            raise ValueError("Archive CSV expansion ratio exceeds safety bound")
+        with zf.open(info, "r") as raw:
             reader = csv.reader(io.TextIOWrapper(raw, encoding="utf-8", newline=""))
             for row_i, cols in enumerate(reader):
                 if not cols:
                     continue
                 if row_i == 0 and cols[0].strip().lower() == "open_time":
+                    header = tuple(x.strip().lower() for x in cols)
+                    if venue != "binance_um" or len(header) != 12 or header[:7] != HEADER_PREFIX or header[7:] not in HEADER_TAILS:
+                        raise ValueError("Unrecognized or unauthorized kline CSV header")
+                    header_present = True
                     continue
-                if len(cols) < 7:
-                    raise ValueError("Archive kline row missing OHLCV/close_time")
+                if len(first_by_time) + exact_duplicates > n_expected * 4:
+                    raise ValueError("Archive has unreasonable number of rows")
+                if len(cols) != 12 or any(len(x) > 128 for x in cols):
+                    raise ValueError("Archive kline row must have exactly 12 bounded fields")
                 o_stamp = parse_epoch_integer(cols[0], expected_unit=expected_unit)
                 c_stamp = parse_epoch_integer(cols[6], expected_unit=expected_unit)
                 ot, ct = o_stamp.milliseconds, c_stamp.milliseconds
@@ -159,13 +192,23 @@ def load_verified_monthly_klines(
                     _finite_nonnegative(cols[j], strictly_positive=True) for j in (1, 2, 3, 4)
                 )
                 vol = _finite_nonnegative(cols[5], strictly_positive=False)
+                quote_vol = _finite_nonnegative(cols[7], strictly_positive=False)
+                if not cols[8].isascii() or not cols[8].isdecimal():
+                    raise ValueError("Invalid nonnegative trade count")
+                trade_count = int(cols[8])
+                taker_base = _finite_nonnegative(cols[9], strictly_positive=False)
+                taker_quote = _finite_nonnegative(cols[10], strictly_positive=False)
+                if cols[11] and not math.isfinite(float(cols[11])):
+                    raise ValueError("Invalid ignore field")
                 if not (lo <= min(o, cl) <= max(o, cl) <= hi):
                     raise ValueError("Archive OHLC has inconsistent low/open/close/high bounds")
 
                 bar = VerifiedKline(
                     venue=venue, instrument_type=instrument_type, symbol=symbol, interval="5m",
                     open_time_ms=ot, close_time_ms=ct, open=o, high=hi, low=lo,
-                    close=cl, volume=vol, raw_open_time=o_stamp.raw,
+                    close=cl, volume=vol, quote_volume=quote_vol,
+                    trade_count=trade_count, taker_buy_base_volume=taker_base,
+                    taker_buy_quote_volume=taker_quote, raw_open_time=o_stamp.raw,
                     raw_close_time=c_stamp.raw, raw_unit=expected_unit,
                     source_zip_sha256=sha,
                 )
@@ -180,6 +223,6 @@ def load_verified_monthly_klines(
         venue=venue, instrument_type=instrument_type, symbol=symbol,
         year=year, month=month, timestamp_unit=expected_unit, zip_sha256=sha,
         bars=tuple(first_by_time[key] for key in sorted(first_by_time)),
-        duplicate_exact_count=exact_duplicates,
+        duplicate_exact_count=exact_duplicates, header_present=header_present,
         expected_bar_count=n_expected, missing_bar_count=n_expected - len(first_by_time),
     )
