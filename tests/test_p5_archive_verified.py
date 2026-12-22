@@ -465,3 +465,53 @@ def test_p5_b1_daily_archive_reject_wrong_date_and_mixed_feed(tmp_path):
             zp, chk, venue="binance_spot", symbol="BTCUSDT",
             year=2026, month=12, day=2, as_of_ms=start + 300_000,
         )
+
+
+
+def test_p5_b1_operator_archive_pilot_is_read_only_and_never_labels_native(tmp_path, capsys):
+    import json
+
+    from pit_research import p5_archive_pilot_cli as cli
+
+    native = tmp_path / "protected_native"
+    native.mkdir()
+    manifest = native / "manifest.db"
+    manifest.write_bytes(b"locked-and-untouched")
+    archive = tmp_path / "external_archives"
+    (archive / "monthly").mkdir(parents=True)
+    (archive / "daily").mkdir(parents=True)
+
+    feb = _ms(2025, 2)
+    zp, chk = _archive(archive / "monthly", 2025, 1, [_record(feb - 300_000, "ms")])
+    daily_zip, daily_chk = _archive(
+        archive / "daily", 2025, 2, [_record(feb, "ms")],
+        name="BTCUSDT-5m-2025-02-01.zip",
+    )
+    before_zip = (zp.read_bytes(), daily_zip.read_bytes())
+    assert cli.main([
+        "--archive-root", str(archive),
+        "--native-pit-root", str(native),
+        "--venue", "binance_um",
+        "--monthly", "2025-01",
+        "--daily", "2025-02-01",
+    ]) == 0
+    receipt = json.loads(capsys.readouterr().out)
+    assert receipt["native_pit_access"] == "NONE"
+    assert receipt["har_rv_outcomes_access"] == "NONE"
+    assert receipt["source_verification"] == "LOCAL_CHECKSUM_ONLY_UPSTREAM_RECEIPT_PENDING"
+    assert receipt["p2_statistical_integration"] == "NOT_AUTHORIZED"
+    assert receipt["sequence_audit"]["source_periods"] == [
+        "2025-01", "2025-02-01",
+    ]
+    assert receipt["sequence_audit"]["missing_bars_within_observed_span"] == 0
+    assert all(f["checksum_matched"] is True for f in receipt["files"])
+    assert all(f["source_url_receipt_verified"] is False for f in receipt["files"])
+    assert manifest.read_bytes() == b"locked-and-untouched"
+    assert (zp.read_bytes(), daily_zip.read_bytes()) == before_zip
+    with pytest.raises(SystemExit, match="2"):
+        cli.main([
+            "--archive-root", str(native),
+            "--native-pit-root", str(native),
+            "--monthly", "2025-01",
+            "--daily", "2025-02-01",
+        ])
