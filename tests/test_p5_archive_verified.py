@@ -515,3 +515,51 @@ def test_p5_b1_operator_archive_pilot_is_read_only_and_never_labels_native(tmp_p
             "--monthly", "2025-01",
             "--daily", "2025-02-01",
         ])
+
+
+
+def test_p5_b1_daily_only_fallback_for_unavailable_monthly_archive(tmp_path, capsys):
+    import json
+
+    from pit_research import p5_archive_pilot_cli as cli
+
+    archive = tmp_path / "archives"
+    (archive / "daily").mkdir(parents=True)
+    native = tmp_path / "native"
+    native.mkdir()
+    dec = _ms(2026, 12)
+    _archive(
+        archive / "daily", 2026, 11, [_record(dec - 300_000)],
+        name="BTCUSDT-5m-2026-11-30.zip",
+    )
+    _archive(
+        archive / "daily", 2026, 12, [_record(dec)],
+        name="BTCUSDT-5m-2026-12-01.zip",
+    )
+    assert cli.main([
+        "--archive-root", str(archive),
+        "--native-pit-root", str(native),
+        "--daily", "2026-11-30",
+        "--daily", "2026-12-01",
+    ]) == 0
+    receipt = json.loads(capsys.readouterr().out)
+    assert receipt["sequence_audit"]["source_periods"] == [
+        "2026-11-30", "2026-12-01",
+    ]
+    assert receipt["sequence_audit"]["missing_bars_within_observed_span"] == 0
+
+
+def test_p5_b1_cli_rejects_out_of_order_daily_files(tmp_path):
+    from pit_research import p5_archive_pilot_cli as cli
+
+    archive = tmp_path / "archives"
+    archive.mkdir()
+    native = tmp_path / "native"
+    native.mkdir()
+    with pytest.raises(SystemExit):
+        cli.main([
+            "--archive-root", str(archive),
+            "--native-pit-root", str(native),
+            "--daily", "2026-12-01",
+            "--daily", "2026-11-30",
+        ])
