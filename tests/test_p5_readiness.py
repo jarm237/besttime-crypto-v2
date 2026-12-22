@@ -211,3 +211,12 @@ def test_p5_a2_unknown_archive_origin_never_attests_native_bars():
 def test_p5_a1_reject_unknown_horizon():
     with pytest.raises(ValueError, match="horizon"):
         inspect_history_coverage(snapshot_at((5, 6)), horizon="1D")
+
+
+def test_p5_a1_rejects_preclose_availability_even_if_snapshot_was_constructed():
+    original = snapshot_at((5, 6))
+    invalid = replace(original, bar_availability_utc=(
+        "2026-12-21T10:59:59.998Z", original.bar_availability_utc[1],
+    ))
+    with pytest.raises(ValueError, match="before its close time"):
+        inspect_history_coverage(invalid)
