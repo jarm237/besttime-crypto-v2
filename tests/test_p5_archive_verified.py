@@ -1,6 +1,7 @@
 """P5-B0 staging parser: no P2/P4 consumer switch or evidence writes."""
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timezone
 import hashlib
 from pathlib import Path
@@ -9,7 +10,7 @@ import zipfile
 import pytest
 
 from pit_research.archive_verified import (
-    load_verified_monthly_klines, parse_epoch_integer,
+    audit_verified_monthly_sequence, load_verified_monthly_klines, parse_epoch_integer,
 )
 
 
@@ -177,3 +178,124 @@ def test_p5_b0_reject_archive_pretending_to_be_another_month(tmp_path):
     zp, chk = _archive(tmp_path, 2025, 1, [_record(start)])
     with pytest.raises(ValueError, match="out-of-month"):
         load_verified_monthly_klines(zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1)
+
+
+
+def _resign(zip_path: Path, checksum_path: Path) -> None:
+    checksum_path.write_text(hashlib.sha256(zip_path.read_bytes()).hexdigest()
+                             + "  " + zip_path.name + "\n")
+
+
+def test_p5_b0_futures_known_header_allowed_and_spot_header_blocked(tmp_path):
+    header = (
+        "open_time,open,high,low,close,volume,close_time,"
+        "quote_volume,count,taker_buy_volume,taker_buy_quote_volume,ignore"
+    )
+    start = _ms(2025, 1)
+    zp, chk = _archive(tmp_path, 2025, 1, [header, _record(start)])
+    result = load_verified_monthly_klines(
+        zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+    )
+    assert result.header_present is True
+    zp, chk = _archive(tmp_path, 2025, 1, [header, _record(start, "us")])
+    with pytest.raises(ValueError, match="unauthorized"):
+        load_verified_monthly_klines(
+            zp, chk, venue="binance_spot", symbol="BTCUSDT", year=2025, month=1,
+        )
+
+
+def test_p5_b0_unknown_header_is_not_silently_skipped(tmp_path):
+    start = _ms(2025, 1)
+    bad = (
+        "open_time,open,high,low,close,volume,close_time,"
+        "quote_volume,unrecognized,taker_buy_volume,taker_buy_quote_volume,ignore"
+    )
+    zp, chk = _archive(tmp_path, 2025, 1, [bad, _record(start)])
+    with pytest.raises(ValueError, match="header"):
+        load_verified_monthly_klines(
+            zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+        )
+
+
+def test_p5_b0_zip_extras_and_high_expansion_ratio_rejected(tmp_path):
+    start = _ms(2025, 1)
+    zp, chk = _archive(tmp_path, 2025, 1, [_record(start)])
+    with zipfile.ZipFile(zp, "a") as zf:
+        zf.writestr("unexpected.txt", "hidden")
+    _resign(zp, chk)
+    with pytest.raises(ValueError, match="exactly one expected CSV"):
+        load_verified_monthly_klines(
+            zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+        )
+    zp, chk = _archive(tmp_path, 2025, 1, ["0" * (2 * 1024 * 1024)])
+    with pytest.raises(ValueError, match="expansion ratio"):
+        load_verified_monthly_klines(
+            zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+        )
+
+
+def test_p5_b0_reject_7_field_rows_and_bad_quote_volume(tmp_path):
+    start = _ms(2025, 1)
+    zp, chk = _archive(tmp_path, 2025, 1, [_record(start).split(",")[0] + ",1,2,1,2,3,4"])
+    with pytest.raises(ValueError, match="exactly 12"):
+        load_verified_monthly_klines(
+            zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+        )
+    bad = _record(start).split(",")
+    bad[7] = "-10"
+    zp, chk = _archive(tmp_path, 2025, 1, [",".join(bad)])
+    with pytest.raises(ValueError, match="OHLCV"):
+        load_verified_monthly_klines(
+            zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+        )
+
+
+def test_p5_b0_malformed_us_close_instead_of_exact_999999(tmp_path):
+    start = _ms(2025, 1)
+    row = _record(start, "us").split(",")
+    row[6] = str(int(row[6]) - 500)  # still 16 digits, but not the inclusive end.
+    zp, chk = _archive(tmp_path, 2025, 1, [",".join(row)])
+    with pytest.raises(ValueError, match="nonclosed"):
+        load_verified_monthly_klines(
+            zp, chk, venue="binance_spot", symbol="BTCUSDT", year=2025, month=1,
+        )
+
+
+def test_p5_b0_verified_monthly_sequence_detects_month_boundary_gap(tmp_path):
+    jan_last = _ms(2025, 2) - 300_000
+    feb_first = _ms(2025, 2) + 600_000
+    zp, chk = _archive(tmp_path, 2025, 1, [_record(jan_last)])
+    jan = load_verified_monthly_klines(
+        zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+    )
+    zp, chk = _archive(tmp_path, 2025, 2, [_record(feb_first)])
+    feb = load_verified_monthly_klines(
+        zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=2,
+    )
+    audit = audit_verified_monthly_sequence(
+        (jan, feb), as_of_ms=_ms(2025, 3),
+    )
+    assert audit.archive_months == ("2025-01", "2025-02")
+    assert audit.unique_bar_count == 2
+    assert audit.expected_bars_within_observed_span == 4
+    assert audit.missing_bars_within_observed_span == 2
+    assert audit.cross_month_boundary_gap_pairs == 1
+    assert audit.missing_bars_across_month_boundaries == 2
+    assert audit.provenance == "VERIFIED_LOCAL_ARCHIVE_SEQUENCE_NOT_NATIVE_PIT"
+    with pytest.raises(ValueError, match="ordered"):
+        audit_verified_monthly_sequence((feb, jan), as_of_ms=_ms(2025, 3))
+    with pytest.raises(ValueError, match="unclosed"):
+        audit_verified_monthly_sequence((jan, feb), as_of_ms=feb.bars[0].close_time_ms)
+
+
+def test_p5_b0_multi_month_sequence_checks_source_and_duplicate_month(tmp_path):
+    start = _ms(2025, 1)
+    zp, chk = _archive(tmp_path, 2025, 1, [_record(start)])
+    jan = load_verified_monthly_klines(
+        zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+    )
+    with pytest.raises(ValueError, match="duplicated"):
+        audit_verified_monthly_sequence((jan, jan), as_of_ms=_ms(2025, 3))
+    corrupted = replace(jan, bars=(replace(jan.bars[0], source_zip_sha256="0" * 64),))
+    with pytest.raises(ValueError, match="source mismatch"):
+        audit_verified_monthly_sequence((corrupted,), as_of_ms=_ms(2025, 3))
