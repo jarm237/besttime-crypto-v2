@@ -132,7 +132,10 @@ def test_p5_a1_operator_cli_is_read_only_and_no_historical_replay(tmp_path, monk
         recorded["lookback_days"] = req.lookback_days
         recorded["instrument"] = req.instrument.canonical_key
         recorded["evidence_root"] = evidence_root
-        return snapshot_at((5, 6, 7, 8, 9))
+        return snapshot_at(
+            (5, 6, 7, 8, 9),
+            as_of=datetime.fromisoformat(req.as_of_utc.replace("Z", "+00:00")),
+        )
 
     monkeypatch.setattr(cli, "load_shared_market_snapshot", fake_loader)
     assert cli.main(["--pit-root", str(tmp_path), "--horizon", "24H"]) == 0
@@ -140,6 +143,9 @@ def test_p5_a1_operator_cli_is_read_only_and_no_historical_replay(tmp_path, monk
     assert output["schema_version"] == "besttime-p5-history-coverage-diagnostic-v1"
     assert output["closed_bars_loaded"] == 5
     assert output["live_trading"] == "DISABLED"
+    # The P2 statuses are authoritative, derived from the same immutable snapshot.
+    assert output["p2_actual_block_statuses"]["realized_volatility"] == "INSUFFICIENT_DATA"
+    assert output["rv_contiguity_diagnostic"]["required_bars"] == 289
     assert recorded == {
         "historical_replay_mode": False,
         "lookback_days": 35,
