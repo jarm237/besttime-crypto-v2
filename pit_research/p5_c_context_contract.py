@@ -35,6 +35,7 @@ class VerificationStatus(str, Enum):
 class ArchiveIntegrity(str, Enum):
     NOT_APPLICABLE = "NOT_APPLICABLE"
     CHECKSUM_VERIFIED = "CHECKSUM_VERIFIED"
+    NOT_VERIFIED = "NOT_VERIFIED"
 
 
 class AuditScope(str, Enum):
@@ -157,8 +158,8 @@ class ArchiveWindowReadiness:
     bar_count: int
     missing_bars: int
     trailing_contiguous_bar_count: int
-    source_presence_counts: dict[str, int]
-    verification_status_counts: dict[str, int]
+    source_presence_counts: tuple[tuple[str, int], ...]
+    verification_status_counts: tuple[tuple[str, int], ...]
     status: str
     reason_code: str
     native_bar_count: int = 0
@@ -199,7 +200,7 @@ def inspect_archive_only_window(
     elif trailing != required_bars:
         status, reason = "INSUFFICIENT_DATA", "INSUFFICIENT_CONTIGUOUS_BARS"
     else:
-        status, reason = "AVAILABLE", "NONE"
+        status, reason = "STRUCTURALLY_READY", "NONE"
     return ArchiveWindowReadiness(
         requested_as_of_ms=requested_as_of_ms,
         window_start_ms=window_start,
@@ -208,10 +209,10 @@ def inspect_archive_only_window(
         required_bars=required_bars, bar_count=count,
         missing_bars=required_bars - count,
         trailing_contiguous_bar_count=trailing,
-        source_presence_counts=dict(sorted(Counter(
+        source_presence_counts=tuple(sorted(Counter(
             b.source_presence.value for b in eligible.values()
         ).items())),
-        verification_status_counts=dict(sorted(Counter(
+        verification_status_counts=tuple(sorted(Counter(
             b.verification_status.value for b in eligible.values()
         ).items())),
         status=status, reason_code=reason,
