@@ -71,3 +71,18 @@ P5-A PR #7 (Windows field + independent merge) → P5-B0 PR #8 (staged parser/QA
 P5-A currently computes one immutable snapshot once and passes it to both \`inspect_history_coverage\` and \`build_market_risk_brief\`; it does not reload for each. Its \`UNKNOWN_UNVERIFIED\` is a **snapshot-level** label, not a per-bar count. Source-capture rejection counters need a separate Native-PIT evidence read/reader-rejection audit if requested, rather than inventing \`UNKNOWN_UNVERIFIED=0\`.
 
 PR #7 stays **Draft** until actual Windows JSON/collector receipt; P5-B work cannot change that gate.
+
+
+## P5-B1 daily/monthly real-source pilot — scope and output
+
+P5-B1 extends the **same checksum-first trade-kline parser** with a day-qualified period; no duplicated permissive daily parser. The new \`load_verified_daily_klines\` requires a real UTC \`YYYY-MM-DD\` and an explicit \`as_of_ms\`; any row with \`close_time_ms >= as_of_ms\` fails closed. Spot from 2025 remains µs; USD-M trade klines remain ms. **Zero base/quote volume and zero trades are permitted**, subject to otherwise valid OHLCV and exact 12-column source schema.
+
+The archive-only \`audit_verified_period_sequence\` supports one completed monthly period followed by later daily periods, or a daily-only sequence when the prior monthly archive is legitimately absent. It requires strict UTC period order, exact feed/symbol/interval, source ZIP fingerprints and no duplicate source keys; combining monthly and daily from the *same calendar month* is blocked until explicitly reviewed. The output separates missing bars within the observed span from gaps at source-file boundaries.
+
+The operator CLI \`python -B -m pit_research.p5_archive_pilot_cli\` **never reads Native-PIT** (the Native-PIT path is a safety-only exclusion), and emits JSON to stdout. Detailed download and local inspection instructions are in \`P5_B1_REAL_ARCHIVE_FIELD_RUNBOOK.md\`.
+
+**Evidence boundary:** As of this draft, the environment authoring this PR could verify Binance's official public-data documentation, but was **unable to download actual 2026-11/12 archives or .CHECKSUM bytes** from \`data.binance.vision\`. This is not a Binance availability finding; it is an execution-environment network limitation. Accordingly \`B1_REAL_ARCHIVE=NOT_VERIFIED\`, and synthetic fixture tests must not be reported as real-source passes. An actual source URL/hash/download receipt is required before B1 field approval.
+
+**Expected test cases:** \`2026-11-30T23:55Z\` → \`2026-12-01T00:00Z\` monthly→daily and daily→daily, with no inferred bar when there is a gap; 1ms inclusive close boundary, legitimate zero volume/trade count, checksum double-space/tab/CRLF formats, wrong feed/unit/ZIP name rejection. Do not derive source authenticity from a locally generated .CHECKSUM fixture.
+
+**Merge policy:** Keep Draft PR #8 unmerged until at least the first real-source pilot identifies whether the strict header/schema/ZIP rules match the official files. PR #7 P5-A must independently complete its Windows field gate before being merged; these workstreams must not be conflated.
