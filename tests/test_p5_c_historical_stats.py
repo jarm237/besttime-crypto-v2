@@ -140,7 +140,7 @@ def test_c1b_archive_short_tail_never_pretends_requested_asof():
 
 def test_c1b_wrong_feed_and_cutoff_fail_closed():
     periods = _periods()
-    with pytest.raises(ValueError, match="exact USD-M"):
+    with pytest.raises(ValueError, match="feed/instrument mismatch|exact USD-M"):
         calculate_archive_only_statistics(
             (replace(periods[0], venue="binance_spot", instrument_type="spot"),),
             archive_cutoff_ms=AS_OF, horizon=Horizon.H24,
