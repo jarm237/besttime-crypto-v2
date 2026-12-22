@@ -349,8 +349,14 @@ def test_b2_native_feed_stream_prefix_uses_literal_underscores(tmp_path: Path) -
     # the exact um_kline_5m or um_kline_5m_* stream identity.
     _add_native_capture(
         native_root, [_row(0)], received=DAY_START + BAR + 1_000,
-        stream_id="umXklineX5m_lookalike",
+        stream_id="um_kline_5m",
     )
+    # Mutate only the *test fixture* metadata after a known-valid capture.
+    with sqlite3.connect(native_root / "manifest.db") as conn:
+        conn.execute(
+            "UPDATE captures SET stream_id=? WHERE stream_id=?",
+            ("umXklineX5m_lookalike", "um_kline_5m"),
+        )
     scanned = load_native_first_seen_um_klines(
         native_root, window_start_ms=DAY_START,
         window_end_ms=DAY_START, as_of_ms=AS_OF_MS,
