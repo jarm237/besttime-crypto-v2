@@ -73,7 +73,10 @@ def test_c1b_full_50d_24h_reuses_p2_ewma_baseline_without_new_seeding():
     assert report["metric_window_start_ms"] == int(datetime(
         2026, 11, 20, 23, 55, tzinfo=timezone.utc,
     ).timestamp() * 1000)
-    assert report["warmup_bar_count"] == 14_400 - 8_641
+    assert report["pre_window_loaded_bar_count"] == 14_400 - 8_641
+    assert report["ewma_actual_contiguous_4h_blocks"] == 299
+    assert report["ewma_effective_used_bar_count"] == 299 * 48 + 1
+    assert report["warmup_bar_count"] == (299 - 180) * 48
     assert report["source_archive_gap_count"] == 0
     assert report["source_boundary_missing_bars"] == 0
     assert report["source_periods"][0] == "2026-11"
