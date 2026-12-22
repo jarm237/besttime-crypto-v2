@@ -135,6 +135,8 @@ def load_verified_monthly_klines(
     checksum_path = Path(checksum_path)
     if zip_path.name != expected_name or checksum_path.name != expected_name + ".CHECKSUM":
         raise ValueError("Archive/checksum filename does not match instrument, interval or month")
+    if not checksum_path.is_file():
+        raise FileNotFoundError(f"Missing official checksum file: {checksum_path}")
     month_start, month_end, n_expected = month_bounds_utc_ms(year, month)
     expected_unit = "us" if venue == "binance_spot" and (year, month) >= (2025, 1) else "ms"
     if zip_path.stat().st_size > MAX_COMPRESSED_ZIP_BYTES:
