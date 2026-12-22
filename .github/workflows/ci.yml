@@ -87,3 +87,6 @@ jobs:
 
       - name: Test P5-C1 two-axis provenance and archive-window readiness on Windows
         run: python -m pytest -q tests/test_p5_c_context_contract.py
+
+      - name: Test P5-C1-B archive-only P2 statistics and source-boundary gates on Windows
+        run: python -m pytest -q tests/test_p5_c_historical_stats.py
