@@ -1,0 +1,174 @@
+"""P5-B0 staging parser: no P2/P4 consumer switch or evidence writes."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import hashlib
+from pathlib import Path
+import zipfile
+
+import pytest
+
+from pit_research.archive_verified import (
+    load_verified_monthly_klines, parse_epoch_integer,
+)
+
+
+def _ms(year: int, month: int) -> int:
+    return int(datetime(year, month, 1, tzinfo=timezone.utc).timestamp() * 1000)
+
+
+def _record(start_ms: int, unit: str = "ms", *,
+            o: str = "45100", h: str = "45200", l: str = "45000",
+            c: str = "45150", v: str = "7") -> str:
+    scale = 1_000 if unit == "us" else 1
+    open_raw = start_ms * scale
+    close_raw = (start_ms + 300_000) * scale - 1
+    return ",".join(map(str, (open_raw, o, h, l, c, v, close_raw)))
+
+
+def _archive(tmp_path: Path, year: int, month: int, lines: list[str],
+             *, name: str | None = None) -> tuple[Path, Path]:
+    filename = name or f"BTCUSDT-5m-{year:04d}-{month:02d}.zip"
+    zp = tmp_path / filename
+    with zipfile.ZipFile(zp, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(filename.removesuffix(".zip") + ".csv", "\n".join(lines) + "\n")
+    chk = tmp_path / (filename + ".CHECKSUM")
+    chk.write_text(hashlib.sha256(zp.read_bytes()).hexdigest() + "  " + filename + "\n")
+    return zp, chk
+
+
+@pytest.mark.parametrize("unit", ["ms", "us"])
+def test_p5_b0_timestamp_exact_integer_floor(unit):
+    original_ms = _ms(2025, 1)
+    raw = original_ms * (1000 if unit == "us" else 1)
+    parsed = parse_epoch_integer(str(raw), expected_unit=unit)
+    assert parsed.milliseconds == original_ms
+    assert parsed.raw == raw
+    assert parsed.raw_unit == unit
+    if unit == "us":
+        assert parse_epoch_integer(str(raw + 999)).milliseconds == original_ms
+        assert parse_epoch_integer(str(raw + 999)).raw == raw + 999
+
+
+@pytest.mark.parametrize("raw", ["", "1", "-1740000000000", "1740000000",
+                                   "1740000000000000000", "NaN", " 1740000000000",
+                                   "1740000000000.5", "１７４００００００００００"])
+def test_p5_b0_timestamp_unit_and_syntax_fail_closed(raw):
+    with pytest.raises(ValueError):
+        parse_epoch_integer(raw)
+
+
+def test_p5_b0_mixed_unit_without_source_policy_is_rejected():
+    with pytest.raises(ValueError, match="unit mismatch"):
+        parse_epoch_integer(str(_ms(2025, 1)), expected_unit="us")
+
+
+def test_p5_b0_valid_spot_micros_after_2025_and_usdm_milliseconds(tmp_path):
+    start = _ms(2025, 1)
+    zp, chk = _archive(tmp_path, 2025, 1, [_record(start, "us")])
+    original_zip = zp.read_bytes()
+    spot = load_verified_monthly_klines(
+        zp, chk, venue="binance_spot", symbol="BTCUSDT", year=2025, month=1,
+    )
+    assert spot.timestamp_unit == "us"
+    assert spot.bars[0].open_time_ms == start
+    assert spot.bars[0].close_time_ms == start + 299_999
+    assert spot.bars[0].raw_close_time == (start + 300_000) * 1000 - 1
+    assert spot.bars[0].volume == 7
+    assert spot.bars[0].provenance == "ARCHIVE_CHECKSUM_MATCHED_NOT_NATIVE_PIT"
+    assert spot.missing_bar_count == spot.expected_bar_count - 1
+    assert zp.read_bytes() == original_zip
+
+    um_zip, um_chk = _archive(tmp_path, 2025, 1, [_record(start, "ms")])
+    um = load_verified_monthly_klines(
+        um_zip, um_chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+    )
+    assert um.timestamp_unit == "ms"
+    assert um.instrument_type == "usd_m_perpetual"
+    assert um.bars[0].open_time_ms == start
+
+
+def test_p5_b0_spot_pre2025_requires_milliseconds(tmp_path):
+    start = _ms(2024, 12)
+    zp, chk = _archive(tmp_path, 2024, 12, [_record(start, "ms")])
+    out = load_verified_monthly_klines(
+        zp, chk, venue="binance_spot", symbol="BTCUSDT", year=2024, month=12,
+    )
+    assert out.timestamp_unit == "ms"
+    assert out.bars[0].close_time_ms == start + 299_999
+
+
+@pytest.mark.parametrize("venue,unit", [
+    ("binance_spot", "ms"), ("binance_um", "us"),
+])
+def test_p5_b0_wrong_feed_unit_fails(tmp_path, venue, unit):
+    start = _ms(2025, 1)
+    zp, chk = _archive(tmp_path, 2025, 1, [_record(start, unit)])
+    with pytest.raises(ValueError, match="unit mismatch"):
+        load_verified_monthly_klines(
+            zp, chk, venue=venue, symbol="BTCUSDT", year=2025, month=1,
+        )
+
+
+def test_p5_b0_checksum_required_and_wrong_sha_fails_before_parsing(tmp_path):
+    start = _ms(2025, 1)
+    zp, chk = _archive(tmp_path, 2025, 1, ["a,broken,csv"])
+    chk.unlink()
+    with pytest.raises(FileNotFoundError, match="checksum"):
+        load_verified_monthly_klines(zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1)
+    chk.write_text("0" * 64 + "  " + zp.name + "\n")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        load_verified_monthly_klines(zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1)
+
+
+def test_p5_b0_reject_wrong_feed_filename(tmp_path):
+    start = _ms(2025, 1)
+    zp, chk = _archive(tmp_path, 2025, 1, [_record(start)], name="ETHUSDT-5m-2025-01.zip")
+    with pytest.raises(ValueError, match="filename"):
+        load_verified_monthly_klines(zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1)
+
+
+@pytest.mark.parametrize("badline", [
+    lambda start: _record(start, o="0"),
+    lambda start: _record(start, h="44999"),
+    lambda start: _record(start, l="45201"),
+    lambda start: _record(start, c="NaN"),
+    lambda start: _record(start, v="-0.1"),
+    lambda start: _record(start, v="Infinity"),
+])
+def test_p5_b0_ohlcv_validation(tmp_path, badline):
+    start = _ms(2025, 1)
+    zp, chk = _archive(tmp_path, 2025, 1, [badline(start)])
+    with pytest.raises(ValueError):
+        load_verified_monthly_klines(zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1)
+
+
+def test_p5_b0_exact_duplicate_count_but_conflict_is_fatal(tmp_path):
+    start = _ms(2025, 1)
+    one = _record(start)
+    zp, chk = _archive(tmp_path, 2025, 1, [one, one])
+    result = load_verified_monthly_klines(
+        zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+    )
+    assert len(result.bars) == 1
+    assert result.duplicate_exact_count == 1
+    zp, chk = _archive(tmp_path, 2025, 1, [one, _record(start, c="45151")])
+    with pytest.raises(ValueError, match="Conflicting duplicate"):
+        load_verified_monthly_klines(zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1)
+
+
+def test_p5_b0_nonmonotonic_and_offgrid_are_fatal(tmp_path):
+    start = _ms(2025, 1)
+    zp, chk = _archive(tmp_path, 2025, 1, [_record(start + 300_000), _record(start)])
+    with pytest.raises(ValueError, match="monotonically"):
+        load_verified_monthly_klines(zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1)
+    zp, chk = _archive(tmp_path, 2025, 1, [_record(start + 1)])
+    with pytest.raises(ValueError, match="Off-grid"):
+        load_verified_monthly_klines(zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1)
+
+
+def test_p5_b0_reject_archive_pretending_to_be_another_month(tmp_path):
+    start = _ms(2025, 2)
+    zp, chk = _archive(tmp_path, 2025, 1, [_record(start)])
+    with pytest.raises(ValueError, match="out-of-month"):
+        load_verified_monthly_klines(zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1)
