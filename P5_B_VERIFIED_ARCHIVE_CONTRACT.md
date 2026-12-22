@@ -41,7 +41,32 @@
 
 **Never** read HAR-RV outcomes, change locked forward protocol, enable exchange orders or modify Native-PIT writer evidence. \`LIVE_TRADING=DISABLED\`, \`NO_VALIDATED_OPPORTUNITY\`.
 
-## 4. P5-A Windows acceptance remains separate
+## 4. P5-B0 hardening added before real archive pilot
+
+- \`archive_verified.py\` requires one exact CSV ZIP member (no extra files), a bounded compressed/uncompressed file size and expansion ratio, and a 12-column kline CSV contract. Spot header is rejected; USD-M header is accepted only for explicitly recognized layouts. Unknown layouts fail closed instead of being silently skipped. This is an **initial staging policy**, subject to real-source fixture validation; a genuine Binance file that diverges should trigger an explicit contract review, not an automatic permissive fallback.
+- The companion \`.CHECKSUM\` must explicitly list the **expected archive filename** and match its SHA-256; a digest-only checksum is insufficient for P5-B0. This does **not** cryptographically prove the archive originated from Binance if both ZIP and checksum were forged or renamed together. B1 must record trusted acquisition URL, path family (\`spot\` or \`futures/um\`), retrieval time, endpoint provenance and immutable source receipt.
+- Full OHLCV parses \`base_volume\`, \`quote_volume\`, \`trade_count\` and taker volume fields. All numerical fields have domain/finite guards. Staging records retain UTC open/close, original integer timestamp unit and source ZIP SHA256. No \`price * volume\` proxy is allowed in place of observed quote volume.
+- \`audit_verified_monthly_sequence\` is an **archive-only read-only** cross-file gate: requires identical exact instrument/interval, strict month order, no duplicated month, unique UTC 5m keys, closed bar before explicit \`as_of_ms\`, per-bar ZIP fingerprint agreement; reports missing bars *within observed span* and between monthly boundary bars. It does **not** fill missing intervals, certify source authenticity or authorize a P2/P4 history swap.
+- **Consumer migration remains blocked**: \`historical.validate_epoch_ms()\` and \`risk_geometry._norm_ms()\` are unchanged, including legacy funding fixture without checksum. Funding needs its own settlement/jitter-aware verification adapter rather than trade-kline 5m validation.
+
+## 5. B2 quantitative overlap audit output contract (design only)
+
+Before any P2 historical stitch, the B2 adapter must consume \`VerifiedMonthlyKlines\` and **independently verified Native-PIT raw OHLCV receipts** (with \`response_received_ms\`, request params and blob SHA256). The following output is **not implemented nor measured** by B0:
+
+| Group | Mandatory fields and semantics |
+|---|---|
+| Exact partition | \`venue\`, \`instrument_type\`, \`symbol\`, \`interval\`, \`native_only\`, \`archive_only\`, \`overlap_total\`, first/last overlapping UTC open. Rejected/out-of-window rows reported separately. |
+| OHLC+volume divergence | \`open/high/low/close\`: exact-match fraction and median/p99/max absolute + bps differences (denominator = native price with nonzero guard). \`base_volume\` and \`quote_volume\`: exact fraction plus absolute/relative error distribution. Per-field mismatch counts and source fingerprints must accompany all metrics. No hidden numeric tolerance promotes mismatched OHLC into equivalence. |
+| Join-boundary return | Last archive close vs first native close, \`log(native_first_close / archive_last_close)\`, compared with median/p99 and robust quantile band from adjacent **archive-only verified** 5m returns. Keep this boundary return separate from historical RV if feed equivalence, continuity or source policy is not proven. No automatic price adjustment or blending. |
+| Window lineage | Each requested statistical window: \`native_pit_only\`, \`archive_verified_only\`, \`hybrid_stitched\`, number of cross-source close-to-close returns, eligible/blocked reason. Native wins timestamps common to both; 5m gaps are never silently filled. |
+
+**Verdict rule:** No source-equivalence \`PASS\` without a separately approved minimum overlap N, tolerances, and a provenance receipt proving source identity. Until B2 approves those contracts, output \`INSUFFICIENT_OVERLAP_EVIDENCE\` or \`SOURCE_MISMATCH\`; do not report P2 statistical readiness based merely on ZIP count.
+
+### Explicit staged rollout
+
+P5-A PR #7 (Windows field + independent merge) → P5-B0 PR #8 (staged parser/QA with green CI; merge decision independent) → B1 real Binance ZIP+checksum acquisition/source receipt → B2 Windows raw Native-PIT OHLCV overlap and boundary tests → C1 P2/P4 source-aware historical opt-in → C2 React labels. No release or PR merge is implied by any staging test.
+
+## 6. P5-A Windows acceptance remains separate
 
 P5-A currently computes one immutable snapshot once and passes it to both \`inspect_history_coverage\` and \`build_market_risk_brief\`; it does not reload for each. Its \`UNKNOWN_UNVERIFIED\` is a **snapshot-level** label, not a per-bar count. Source-capture rejection counters need a separate Native-PIT evidence read/reader-rejection audit if requested, rather than inventing \`UNKNOWN_UNVERIFIED=0\`.
 
