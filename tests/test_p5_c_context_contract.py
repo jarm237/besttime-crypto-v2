@@ -226,3 +226,52 @@ def test_c1_count_snapshots_are_immutable_tuples_and_not_metric_validity():
     with pytest.raises((AttributeError, TypeError)):
         result.source_presence_counts[0] = ("ARCHIVE_ONLY", 999)
     assert result.assessment_kind == "RETROSPECTIVE_DESCRIPTIVE_NOT_PIT"
+
+
+
+def test_c1_complete_30d_utc_bridge_includes_dec1_and_nov20_anchor():
+    """Exact 8,641 opens for a trailing 30D ending at 2026-12-20 23:55Z."""
+    from datetime import timedelta
+
+    cutoff = datetime(2026, 12, 21, tzinfo=timezone.utc)
+    earliest = cutoff - timedelta(minutes=5 * EWMA_30D_REQUIRED_BARS)
+    assert earliest == datetime(2026, 11, 20, 23, 55, tzinfo=timezone.utc)
+    assert (cutoff - timedelta(minutes=5)) == datetime(
+        2026, 12, 20, 23, 55, tzinfo=timezone.utc,
+    )
+
+    # This fixture asserts structural chronology only. It does not invent
+    # Native-PIT overlap receipts or imply Dec 2–7 was already downloaded.
+    bars = tuple(archive_bar(i) for i in range(EWMA_30D_REQUIRED_BARS))
+    result = inspect_archive_only_window(bars, requested_as_of_ms=END)
+    assert result.status == "STRUCTURALLY_READY"
+    assert result.window_start_ms == int(earliest.timestamp() * 1000)
+    assert result.bar_count == 8641
+    assert result.archive_as_of_ms == END
+
+    day1_start = int(datetime(2026, 12, 1, tzinfo=timezone.utc).timestamp() * 1000)
+    day2_start = day1_start + 288 * BAR_MS
+    assert sum(day1_start <= b.open_time_ms < day2_start for b in bars) == 288
+
+    # Missing just the bridge day keeps even verified November and Dec 2–20
+    # from forming a valid trailing 30-day series.
+    absent_bridge = tuple(
+        b for b in bars if not day1_start <= b.open_time_ms < day2_start
+    )
+    broken = inspect_archive_only_window(absent_bridge, requested_as_of_ms=END)
+    assert broken.bar_count == 8641 - 288
+    assert broken.missing_bars == 288
+    assert broken.trailing_contiguous_bar_count == 19 * 288
+    assert broken.status == "INSUFFICIENT_DATA"
+
+
+def test_c1_50d_archive_input_does_not_change_selected_30d_readiness():
+    """More pre-window bars are separate EWMA warmup input, not 30D bars."""
+    full50 = tuple(archive_bar(i) for i in range(50 * 288))
+    result = inspect_archive_only_window(full50, requested_as_of_ms=END)
+    assert len(full50) == 14_400
+    assert result.bar_count == EWMA_30D_REQUIRED_BARS
+    assert result.window_start_ms == int(datetime(
+        2026, 11, 20, 23, 55, tzinfo=timezone.utc,
+    ).timestamp() * 1000)
+    assert result.status == "STRUCTURALLY_READY"
