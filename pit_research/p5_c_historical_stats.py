@@ -112,11 +112,17 @@ def calculate_archive_only_statistics(
     # Historical provenance is archive-only as a *data-input* property.
     # A B2 overlap receipt is NOT loaded here: do not assign per-bar Native-PIT
     # presence, exact overlap status or first-seen timestamps from calendar dates.
+    # P2 starts at the earliest complete 4H RV block in the provided
+    # trailing segment. The extra *loaded* bars before 30D are not all used
+    # when that extra history is not a whole multiple of 48 5m steps.
+    pre_window_loaded = max(0, len(bars) - EWMA_30D_BARS)
     if ewma_eligible:
         n_4h_blocks = (trailing - 1) // 48
-        seed_open = bars[-(n_4h_blocks * 48 + 1)].open_time_ms
+        ewma_used_bars = n_4h_blocks * 48 + 1
+        seed_open = bars[-ewma_used_bars].open_time_ms
+        effective_warmup_bars = max(0, ewma_used_bars - EWMA_30D_BARS)
     else:
-        n_4h_blocks, seed_open = 0, None
+        n_4h_blocks, seed_open, ewma_used_bars, effective_warmup_bars = 0, None, 0, 0
 
     return {
         "schema_version": "besttime-p5-c1b-archive-statistics-v1",
@@ -140,7 +146,9 @@ def calculate_archive_only_statistics(
         "metric_window_end_ms": archive_cutoff_ms - 1,
         "metric_window_missing_bars": EWMA_30D_BARS - observed_30d,
         "trailing_contiguous_bars": trailing,
-        "warmup_bar_count": max(0, trailing - EWMA_30D_BARS) if ewma_eligible else 0,
+        "pre_window_loaded_bar_count": pre_window_loaded,
+        "warmup_bar_count": effective_warmup_bars,
+        "ewma_effective_used_bar_count": ewma_used_bars,
         "ewma_seed_policy": "P2_EARLIEST_COMPLETE_4H_RV_BLOCK_IN_CONTIGUOUS_TAIL",
         "ewma_actual_contiguous_4h_blocks": n_4h_blocks,
         "ewma_seed_anchor_open_ms": seed_open,
