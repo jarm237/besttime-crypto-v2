@@ -23,7 +23,10 @@ def _record(start_ms: int, unit: str = "ms", *,
     scale = 1_000 if unit == "us" else 1
     open_raw = start_ms * scale
     close_raw = (start_ms + 300_000) * scale - 1
-    return ",".join(map(str, (open_raw, o, h, l, c, v, close_raw)))
+    # Binance trade-kline CSV has 12 columns; preserve volume and quote-volume.
+    return ",".join(map(str, (
+        open_raw, o, h, l, c, v, close_raw, "320000", "23", "3", "150000", "0",
+    )))
 
 
 def _archive(tmp_path: Path, year: int, month: int, lines: list[str],
@@ -75,6 +78,8 @@ def test_p5_b0_valid_spot_micros_after_2025_and_usdm_milliseconds(tmp_path):
     assert spot.bars[0].close_time_ms == start + 299_999
     assert spot.bars[0].raw_close_time == (start + 300_000) * 1000 - 1
     assert spot.bars[0].volume == 7
+    assert spot.bars[0].quote_volume == 320000
+    assert spot.bars[0].trade_count == 23
     assert spot.bars[0].provenance == "ARCHIVE_CHECKSUM_MATCHED_NOT_NATIVE_PIT"
     assert spot.missing_bar_count == spot.expected_bar_count - 1
     assert zp.read_bytes() == original_zip
