@@ -1,6 +1,6 @@
 # P5-C0 — Source-Aware Historical Risk Context Contract
 
-**Status: PROPOSED / DESIGN ONLY. No implementation, P2/P4/React integration or trading.**
+**Status: C0 CONTRACT REVISED / READY FOR REVIEW — DESIGN ONLY. No implementation, P2/P4/React integration or trading.**
 
 Base: main@18a4c6e83d7c67d2da028b79a65e085a1a7c0e97 (P5-B PR #8 merged). P5-A CLOSED/PASS. B2_REPRODUCIBLE_RELEASE_GATE=PASS_TESTED_WINDOW applies **only** to BTCUSDT Binance USD-M Futures **trade-price** 5m klines for 2026-12-08..2026-12-20. No other markets, instruments or historical periods are implicitly approved.
 
@@ -100,14 +100,18 @@ C1 must finalize JSON names, null/omitted semantics and independently versioned 
 **C2 (separate UI/API PR):** Optional archive path configured only at local startup. P4 return format/backward compatibility preserved. React Vietnamese labels beside existing native risk: “Giá quan sát Native-PIT (FRESH/STALE/MISSING)”, “Thống kê lịch sử tái dựng (không phải first-seen PIT)”, “N nến khớp trực tiếp; M nến chỉ có archive”, “Ngoài vùng đã đối chiếu”. Never use one green status to mask a native-only INSUFFICIENT_DATA.
 
 **Required tests and Windows field gates:**
-1. Archive opt-in off: exactly existing native P4 behavior and P3 JSON.
-2. 8,640 vs 8,641 **contiguous** bars: EWMA insufficient vs eligible-to-calculate; 8,641 total with one gap still abstains.
-3. 19 vs 20 independently matured excursion windows; no fabricated maturation or assumed historical first-seen.
-4. Direct B2 overlap vs 908 archive-only inside tested dates vs checksum-only outside: separate correct per-bar/window labels.
-5. Native-only 908 gaps and existing native P2 status persist, even if archive-only history provides a descriptive metric.
-6. Last archive → native-only tail with adjacency, missing-day boundary, return spike and stale-native variants; fail closed for hybrid, never affect current-price state.
-7. Wrong Spot/mark/index feed, mismatched checksum, absent archive and filename spoof: context unavailable with visible warning; original P4 endpoint still works.
-8. Per-window shares/counts correct; source audit scope, reference receipts and metric as-of are visibly rendered in Vietnamese.
-9. Reader concurrency and bounded latency with Windows WAL writer, read-only native and archive roots; health quick_check=ok, HAR-RV blinded, no live orders.
+
+1. Opt-in off: exact existing native P4/P3 response behavior with native FRESH/STALE/MISSING, 900-second default max-age and unchanged position review.
+2. **EWMA:** 8,640 vs 8,641 contiguous candles => insufficient vs eligible to evaluate; 8,641 total *with one internal gap* still insufficient. Dec 02..07 plus B2 gives 5,472, still short 3,169; no silent 19-day substitute. November monthly + Dec 01 daily and all later daily files must pass each source-boundary adjacency test.
+3. **Excursion:** 19 vs 20 independent matured windows => insufficient vs eligible; no synthetic maturation or claim of archive first-seen PIT.
+4. Test the full `source_presence` × `verification_status` consistency matrix: BOTH matched/mismatched/unverified, ARCHIVE_ONLY within/outside B2, NATIVE_ONLY inside/outside B2 (including unpublished archive tail), MISSING. Exact bar-level B2 audit receipt required before `OVERLAP_MATCH_VERIFIED`. All 908 archive-only tested bars remain `AUDITED_WINDOW_NO_NATIVE`.
+5. `OVERLAP_MISMATCH` must block equivalence/hybrid with explicit reason; native P2 remains independent. A November bar with valid checksum is still `CHECKSUM_ONLY_OUTSIDE_AUDITED`. File identity and source lineage cannot be inferred from timestamp alone.
+6. Each metric has explicit `window_start_ms`, `window_end_ms`, `archive_as_of_ms`, gap counts and reason code. Validate both `lag_minutes_vs_native` and `lag_minutes_vs_request`, including no native reference and negative native-relative lag; no archive-derived current-price fallback.
+7. The original 908 Native-PIT gaps and P2 native-only `INSUFFICIENT_DATA` statuses persist alongside separate eligible archive-only retrospective metrics. No internal Native-PIT backfill.
+8. Trailing native-only and missing current daily ZIP: archive-only historical metric can end earlier with visible lag; hybrid across nonadjacent/mismatched boundary must abstain and never synthesize a 5m return.
+9. No archive path configured vs missing published daily vs checksum corruption vs wrong feed vs bad ZIP/schema => distinct availability `status` + `reason_code`; baseline P4 still serves. No silent bypass to unchecked legacy reader.
+10. Cache: verify full SHA256 at startup/controlled reload, reuse sealed immutable generation across concurrent HTTP requests without re-hashing all ZIPs, invalidate on archive metadata change, preserve source fingerprints, reject input path escape, enforce bounds; stat-only checks do not claim cryptographic integrity.
+11. React Vietnamese labels show Native-PIT vs historical metric as-of and both lag meanings, measured source counts for **this exact window**, B2 direct-match vs archive-only inside vs checksum-only outside. No hardcoded B2 24.25% for unrelated metric windows.
+12. Windows field: active WAL writer alongside read-only Native-PIT; no lock/deadlock, normal collector progress, quick_check=ok, all archive/report files outside Native-PIT/HAR-RV and live trading remains disabled.
 
 **Release boundaries:** B2_PASS_TESTED_WINDOW is a narrow historical source equality result; it is neither an authorization for 908 inner-gap backfill nor a general PIT proof. C1/C2 must be individually accepted; no P5-C implementation is part of this design-only PR.
