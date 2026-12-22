@@ -304,3 +304,23 @@ def test_b2_rejects_overlapping_archive_and_native_roots_and_invalid_daily_range
     assert expand_daily_range("2026-12-08", "2026-12-10") == ("2026-12-08", "2026-12-09", "2026-12-10")
     with pytest.raises(ValueError, match="after end"):
         expand_daily_range("2026-12-10", "2026-12-08")
+
+
+
+def test_b2_cli_never_writes_report_inside_archive_source_or_native_pit(tmp_path: Path) -> None:
+    archive_root = tmp_path / "verified_archives"
+    native_root = tmp_path / "native_pit"
+    archive_root.mkdir()
+    native_root.mkdir()
+    archive_output = archive_root / "daily" / "BTCUSDT-5m-2026-12-08.zip"
+    native_output = native_root / "p5-b2-report.json"
+    for forbidden in (archive_output, native_output):
+        with pytest.raises(SystemExit) as exc:
+            main([
+                "--archive-root", str(archive_root),
+                "--native-pit-root", str(native_root),
+                "--daily", DAY_STR,
+                "--out", str(forbidden),
+            ])
+        assert exc.value.code == 2
+        assert not forbidden.exists()
