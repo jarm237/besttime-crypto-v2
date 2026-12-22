@@ -227,7 +227,10 @@ def _load_verified_period_klines(
                 ):
                     raise ValueError("Off-grid, ambiguous or nonclosed 5m bar timestamp")
                 if ot < period_start or ot >= period_end:
-                    raise ValueError("Archive contains an out-of-period bar")
+                    raise ValueError(
+                        "Archive contains an out-of-month bar" if day is None
+                        else "Archive contains an out-of-day bar"
+                    )
                 if as_of_ms is not None and ct >= as_of_ms:
                     raise ValueError("Archive contains future or unclosed bar relative to as_of_ms")
                 if prev_open is not None and ot < prev_open:
