@@ -85,6 +85,10 @@ def test_c1b_full_50d_24h_reuses_p2_ewma_baseline_without_new_seeding():
     assert report["historical_excursion"]["status"] == "VALID"
     assert report["historical_excursion"]["effective_non_overlapping_count"] == 49
     assert report["direct_overlap_match_count"] is None
+    assert report["provenance_rollup"] == "ARCHIVE_CHECKSUM_ONLY_DIRECT_NATIVE_OVERLAP_UNASSESSED"
+    assert report["archive_input_provenance_counts"] == {
+        "CHECKSUM_VERIFIED_RECONSTRUCTED": 14_400
+    }
     assert report["source_presence_audit_status"] == "NOT_EVALUATED_NO_NATIVE_RECEIPT_INPUT"
     assert report["native_first_seen_claim_for_archive"] == "NOT_ESTABLISHED"
     assert report["live_trading"] == "DISABLED"
@@ -165,6 +169,38 @@ def test_c1b_loader_must_start_dec1_after_nov_month(tmp_path):
             archive_cutoff_ms=AS_OF,
         )
     with pytest.raises((FileNotFoundError, OSError)):
+        load_historical_archive_periods(
+            root, monthly_year=2026, monthly_month=11,
+            daily_start=(2026, 12, 1), daily_end=(2026, 12, 20),
+            archive_cutoff_ms=AS_OF,
+        )
+
+
+
+def test_c1b_rejects_source_zip_or_checksum_symlink_escaping_root(tmp_path):
+    root = tmp_path / "approved_archives"
+    (root / "monthly").mkdir(parents=True)
+    (root / "daily").mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    name = "BTCUSDT-5m-2026-11.zip"
+    link = root / "monthly" / name
+    try:
+        link.symlink_to(outside / "untrusted.zip")
+    except (OSError, NotImplementedError):
+        pytest.skip("OS does not permit creating symlinks for this fixture")
+    with pytest.raises(ValueError, match="escapes verified archive root"):
+        load_historical_archive_periods(
+            root, monthly_year=2026, monthly_month=11,
+            daily_start=(2026, 12, 1), daily_end=(2026, 12, 20),
+            archive_cutoff_ms=AS_OF,
+        )
+
+    link.unlink()
+    link.write_bytes(b"placeholder ZIP not parsed")
+    checksum_link = link.with_name(name + ".CHECKSUM")
+    checksum_link.symlink_to(outside / "untrusted.CHECKSUM")
+    with pytest.raises(ValueError, match="escapes verified archive root"):
         load_historical_archive_periods(
             root, monthly_year=2026, monthly_month=11,
             daily_start=(2026, 12, 1), daily_end=(2026, 12, 20),
