@@ -51,30 +51,45 @@ An independent retrospective descriptive historical statistical series from stri
 **HYBRID_STITCHED_CONTEXT (restricted, additional gate).**
 P5-B approved v1 allows verified archival bars only *strictly before the first Native-PIT bar*, subject to compatible feed, exact 5m adjacency, provenance and source-boundary return rules. Inner Native-PIT gaps, including 908 historical archive-only bars in B2, must **not** be silently backfilled. Interior hybrid construction is BLOCKED_PENDING_SEPARATE_POLICY. A hypothetical return-equivalence test never authorizes Native-PIT reconstruction. If a hybrid boundary is nonadjacent/ambiguous, block that metric instead of synthesizing a 5m return.
 
-## 4. Proposed additive versioned API contract
+## 4. Additive P4 contract: separately dated historical metrics and reason-coded availability
 
-P4 existing GET market-risk and POST position-review routes must remain backward-compatible. C1 may append an **optional sibling** historical_context object to the serialized P3/P4 bundle, but must not change native reference_price, freshness_status, native P2 RV/EWMA/excursion statuses or position P4 outputs.
+Existing operational endpoints are **GET `/api/v1/market-risk`** and **POST `/api/v1/position-review`** (confirmed in `pit_research/p4_local_api.py`). With archive opt-in off, preserve current P4/P3 response. With it on, add an **optional sibling** `historical_context` in the versioned output; never overwrite native `reference_price`, `freshness_status`, `snapshot_digest`, P2 RV/EWMA/excursion statuses or position-review output.
 
-Proposed fields (final names to be accepted through C1 golden tests):
+Context **availability** and each metric's own `INSUFFICIENT_DATA` gate are separate:
 
-| Object | Required fields |
-|---|---|
-| historical_context | schema_version, analysis_as_of_utc, mode, status AVAILABLE/PARTIAL/INSUFFICIENT_DATA/UNAVAILABLE, assessment_kind=RETROSPECTIVE_DESCRIPTIVE_NOT_PIT, instrument, feed, warnings |
-| window | first/last closed UTC, expected_bars, closed_bars, trailing_contiguous_bars, missing_bars, native_bar_count, archive_bar_count, source_share_denominator |
-| provenance | provenance_tier native_pit_only/archive_verified_only/hybrid_stitched, archive_integrity, direct_overlap_match_count, archive_only_within_audited_window_count, outside_tested_overlap_window_count, outside_tested_overlap_window boolean |
-| boundary | stitch_points, cross_source_return_count, source_boundary_gaps, boundary_return_status |
-| historical metrics | RV, EWMA_30d, excursion each with own status, required_n, observed_n, value/null, reason, metric_as_of_utc |
-| audit | verified archive ZIP/receipt references, audit scope dates, native_first_seen_claim_for_archive=NOT_ESTABLISHED |
+| `historical_context.status` | Trigger | Mandatory `reason_code` examples |
+|---|---|---|
+| `AVAILABLE` | All requested historical metrics available from valid continuous archive-only windows | `NONE` |
+| `PARTIAL` | Valid verified archive exists but some requested data/window/maturity is missing | `MISSING_ARCHIVE_PERIOD`, `INSUFFICIENT_CONTIGUOUS_BARS`, `INSUFFICIENT_MATURED_WINDOWS` |
+| `UNAVAILABLE` | No archive configured, no valid source present or publication not yet available | `ARCHIVE_NOT_CONFIGURED`, `ARCHIVE_ROOT_MISSING`, `ARCHIVE_NOT_PUBLISHED` |
+| `INVALID_ARCHIVE` | Wrong checksum, corrupt ZIP/CSV, wrong instrument/feed, conflicting audit source | `CHECKSUM_MISMATCH`, `FEED_MISMATCH`, `ARCHIVE_SCHEMA_INVALID`, `OVERLAP_MISMATCH` |
 
-Counts and percentages are **computed for the displayed analysis window**, not hardcoded from B2. A UI example saying “24% archive, 76% native” is correct only for a window with those actual source counts; B2's 908/3744 share does not describe arbitrary 30D historical metrics.
+An archive error affects **only** the requested historical context. It cannot break native P4 current price or override a native assessment. Per-metric status remains independently `AVAILABLE | INSUFFICIENT_DATA | INVALID_DATA`, with `value=null` and reason when abstaining.
 
-## 5. Archive tail, fallback and non-contiguous boundaries
+**Every** archive RV/EWMA/excursion block carries the following explicit UTC-millisecond timestamps and counts:
 
-- Daily archive absence on the ongoing UTC day is expected; do not make P4 health or Native-PIT price unavailable merely because today's archive ZIP does not exist.
-- The native-only tail after the latest archived close is allowed for *current price*, but any hybrid statistical return across archive→native must verify exact contiguous 5m opening/closing timestamps and source contract. Gaps cause explicit INSUFFICIENT_DATA, never a fake step return.
-- Strict startup-only, bounded, local archive-root opt-in. Reject archive-root inside Native-PIT/HAR-RV trees. HTTP requests must not supply arbitrary filesystem paths. No exchange network fetch inside a GET/POST.
-- Corrupt/missing checksum, wrong ZIP, wrong feed or unreadable archive -> historical_context UNAVAILABLE or PARTIAL with explicit warning and native P4 response **unchanged**. No silent fallback to legacy unchecked historical reader or _norm_ms helper.
-- No writes to Native-PIT, no HAR-RV outcome read, no trading; LIVE_TRADING=DISABLED.
+- `window_start_ms`, `window_end_ms` (**last inclusive close**), `bar_count`, `expected_bar_count`, `missing_bars`, bounded `gap_ranges`, `trailing_contiguous_bar_count`, `required_contiguous_bars`, and `actual_returns_n`/`required_returns_n` where relevant.
+- `archive_as_of_ms = window_end_ms + 1` = **exclusive end of the last included archive candle**; `archive_metric_as_of_utc` refers to that time, not to the operational request clock. No “RV hiện tại” label for archive-only history.
+- `native_snapshot_as_of_ms` = the operational request cutoff; `native_last_closed_end_exclusive_ms` = most recent *valid* native candle's inclusive close + 1 if one exists. `lag_minutes_vs_native = (native_last_closed_end_exclusive_ms - archive_as_of_ms) / 60_000`; positive means archive older. Negative may indicate native stream older than archive, **not** eligibility to substitute archive for the current reference price. Missing native last-close => null lag.
+- `lag_minutes_vs_request = (native_snapshot_as_of_ms - archive_as_of_ms) / 60_000`, which remains meaningful when native capture is missing. The two lag fields must be labeled with their different comparison clocks.
+- Per-metric `source_presence_counts`, `verification_status_counts`, `native_bar_count`, `archive_bar_count`, `direct_overlap_match_count`, `archive_only_within_audited_window_count`, `outside_tested_overlap_window_count`, `stitch_points`, `cross_source_return_count`, `provenance_tier` and source audit receipt IDs.
+- `assessment_kind=RETROSPECTIVE_DESCRIPTIVE_NOT_PIT` for any reconstructed historical calculation. All percentages use the **actual metric window denominator**, not constants from B2. In a strictly archive-only metric, **100% of input bars come from archive** regardless of how many have matching native equivalents in the overlap-audit metadata.
+
+For example, a metric calculated through **2026-12-20** alongside a native operational price read on **2026-12-23** must say “Thống kê lịch sử tái dựng, tính đến 20/12/2026” plus its lag. Do not reuse the 908/3744 B2 proportion for a new 30-day window.
+
+C1 must finalize JSON names, null/omitted semantics and independently versioned contract tests before C2's React implementation.
+
+## 5. Archive tail, explicit fallback, bounded in-memory read-only cache
+
+- Exchange daily ZIP lag is normal, particularly for the current UTC day. P4 current price/freshness remains **Native-PIT-only** even when no same-day archive exists. Archive context ends at its verified last closed candle; don't pretend a Dec 20 historical metric is as-of Dec 23.
+- A later native-only tail is allowed for current price. To compute any *hybrid* return across archive→native, require adjacent 5m timestamps, exact source/feed, a provenance audit and a deterministic boundary-return tolerance. Missing days/gaps => `INSUFFICIENT_DATA`, no synthetic steps. The 908 inner Native-PIT gaps remain unfilled.
+- Configure archive roots only via local startup settings; reject roots overlapping Native-PIT/HAR-RV evidence or outside explicitly approved directories. No arbitrary HTTP-supplied paths, exchange fetches, archive extraction or monthly+daily SHA256 scanning **on each request**.
+- **Cache design:** create an immutable, SHA-pinned verified in-memory source generation at startup or controlled operator reload. Load with strict B1 checksum-first parser. The cache identity includes `(resolved_file_path, size, mtime_ns, expected_zip_sha256, checksum_file_sha256/declared_name, feed, interval, period, source_receipt_id)`, **not merely** filename or mtime. Bound period range, file count, decompressed bytes, memory and load duration.
+- Concurrent P4 request handlers consume a shared **sealed generation ID** (immutable bars + source audit metadata). Publish only a **fully validated new generation atomically**; no partial overwrite. Repeated GET/POST requests use cached bars and **do not rehash/reparse ZIPs**. Cheap bounded file metadata checks before reuse can detect ordinary changes; if a file has changed, invalidate the affected archived context, report `INVALID_ARCHIVE/ARCHIVE_CHANGED`, and require explicit re-verification (or a controlled reload), never serve it as a still-verified cached version.
+- **Security caveat:** `(path,size,mtime_ns)` is an invalid cryptographic integrity guarantee against same-size/same-timestamp replacement. Require operator-managed immutable archive storage, retain actual SHA256/source receipts and rehash on initial load and explicit re-validation; do not claim a stat-based cache eliminates malicious tampering. Check file identity and pre/post-verification stats to reduce time-of-check/time-of-use risk.
+- Missing archive root => `UNAVAILABLE/ARCHIVE_NOT_CONFIGURED` or `ARCHIVE_ROOT_MISSING`. Some verified days missing => `PARTIAL/MISSING_ARCHIVE_PERIOD` (or `UNAVAILABLE` if none usable). Corrupt checksum/ZIP/source identity => `INVALID_ARCHIVE`. Every failure leaves baseline native P4 output unchanged with an **explicit optional context warning**, not an invisible fallback to unchecked `risk_geometry._norm_ms`.
+- If an operator chooses to persist a verified source manifest, write it only under a **separate archive/workspace store**, never `manifest.db` in Native-PIT or any HAR-RV tree. The first C1 implementation may use memory-only caching; no request-time evidence writes.
+- `HAR_RV_OUTCOMES_ACCESS=NONE`; `LIVE_TRADING=DISABLED`. No archive-derived historical first-seen claims or live order side effects.
 
 ## 6. Implementation/acceptance phases
 
