@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import sqlite3
 import zipfile
 
 import pytest
@@ -324,3 +325,35 @@ def test_b2_cli_never_writes_report_inside_archive_source_or_native_pit(tmp_path
             ])
         assert exc.value.code == 2
         assert not forbidden.exists()
+
+
+
+def test_b2_rejects_native_raw_blob_path_outside_evidence_root(tmp_path: Path) -> None:
+    native_root = tmp_path / "native_pit"
+    _add_native_capture(native_root, [_row(0)], received=DAY_START + BAR + 1_000)
+    with sqlite3.connect(native_root / "manifest.db") as conn:
+        conn.execute(
+            "UPDATE captures SET raw_blob_path=? WHERE stream_id=?",
+            ("../outside-raw-blob.zst", "um_kline_5m"),
+        )
+    with pytest.raises(ValueError, match="escapes evidence root"):
+        load_native_first_seen_um_klines(
+            native_root, window_start_ms=DAY_START,
+            window_end_ms=DAY_START, as_of_ms=AS_OF_MS,
+        )
+
+
+def test_b2_native_feed_stream_prefix_uses_literal_underscores(tmp_path: Path) -> None:
+    native_root = tmp_path / "native_pit"
+    # This ID matched SQLite LIKE's unescaped underscores but must not match
+    # the exact um_kline_5m or um_kline_5m_* stream identity.
+    _add_native_capture(
+        native_root, [_row(0)], received=DAY_START + BAR + 1_000,
+        stream_id="umXklineX5m_lookalike",
+    )
+    scanned = load_native_first_seen_um_klines(
+        native_root, window_start_ms=DAY_START,
+        window_end_ms=DAY_START, as_of_ms=AS_OF_MS,
+    )
+    assert scanned["verified_um_kline_captures_scanned"] == 0
+    assert scanned["unique_first_seen_closed_bars_in_window"] == 0
