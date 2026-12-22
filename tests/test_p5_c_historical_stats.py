@@ -199,7 +199,10 @@ def test_c1b_rejects_source_zip_or_checksum_symlink_escaping_root(tmp_path):
     link.unlink()
     link.write_bytes(b"placeholder ZIP not parsed")
     checksum_link = link.with_name(name + ".CHECKSUM")
-    checksum_link.symlink_to(outside / "untrusted.CHECKSUM")
+    try:
+        checksum_link.symlink_to(outside / "untrusted.CHECKSUM")
+    except (OSError, NotImplementedError):
+        pytest.skip("OS does not permit checksum symlink fixture")
     with pytest.raises(ValueError, match="escapes verified archive root"):
         load_historical_archive_periods(
             root, monthly_year=2026, monthly_month=11,
