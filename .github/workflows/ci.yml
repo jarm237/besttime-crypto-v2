@@ -78,3 +78,9 @@ jobs:
 
       - name: Test P5-A immutable history coverage on Windows
         run: python -m pytest -q tests/test_p5_readiness.py
+
+      - name: Test P5-B strict local archive parser on Windows
+        run: python -m pytest -q tests/test_p5_archive_verified.py
+
+      - name: Test P5-B2 pure overlap source contracts on Windows
+        run: python -m pytest -q tests/test_p5_b2_overlap_contract.py tests/test_p5_b2_overlap_audit.py
