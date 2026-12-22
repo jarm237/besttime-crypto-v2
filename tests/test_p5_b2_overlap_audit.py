@@ -328,14 +328,43 @@ def test_b2_cli_never_writes_report_inside_archive_source_or_native_pit(tmp_path
 
 
 
+def _create_untrusted_manifest_fixture(
+    root: Path, *, stream_id: str, raw_blob_path: str,
+) -> None:
+    """Minimal read-only reader fixture; never bypass real append-only triggers.
+
+    Production captures are immutable. These negative tests construct separate
+    disposable metadata from scratch instead of UPDATE-ing actual Storage rows.
+    """
+    root.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(root / "manifest.db") as conn:
+        conn.execute("""
+            CREATE TABLE captures (
+                capture_id TEXT, stream_id TEXT, source TEXT, endpoint TEXT,
+                request_params_json TEXT, capture_origin TEXT,
+                capture_status TEXT, response_received_ms INTEGER,
+                request_started_ms INTEGER, raw_blob_path TEXT,
+                raw_payload_sha256 TEXT, schema_drift_detected INTEGER
+            )
+        """)
+        received = DAY_START + BAR + 1_000
+        conn.execute(
+            "INSERT INTO captures VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                "capture-fixture-1", stream_id, "binance_um", "/fapi/v1/klines",
+                '{"symbol":"BTCUSDT","interval":"5m"}',
+                "NATIVE_REALTIME", "SUCCESS", received, received - 100,
+                raw_blob_path, "a" * 64, 0,
+            ),
+        )
+
+
 def test_b2_rejects_native_raw_blob_path_outside_evidence_root(tmp_path: Path) -> None:
     native_root = tmp_path / "native_pit"
-    _add_native_capture(native_root, [_row(0)], received=DAY_START + BAR + 1_000)
-    with sqlite3.connect(native_root / "manifest.db") as conn:
-        conn.execute(
-            "UPDATE captures SET raw_blob_path=? WHERE stream_id=?",
-            ("../outside-raw-blob.zst", "um_kline_5m"),
-        )
+    _create_untrusted_manifest_fixture(
+        native_root, stream_id="um_kline_5m",
+        raw_blob_path="../outside-raw-blob.zst",
+    )
     with pytest.raises(ValueError, match="escapes evidence root"):
         load_native_first_seen_um_klines(
             native_root, window_start_ms=DAY_START,
@@ -345,18 +374,13 @@ def test_b2_rejects_native_raw_blob_path_outside_evidence_root(tmp_path: Path) -
 
 def test_b2_native_feed_stream_prefix_uses_literal_underscores(tmp_path: Path) -> None:
     native_root = tmp_path / "native_pit"
-    # This ID matched SQLite LIKE's unescaped underscores but must not match
-    # the exact um_kline_5m or um_kline_5m_* stream identity.
-    _add_native_capture(
-        native_root, [_row(0)], received=DAY_START + BAR + 1_000,
-        stream_id="um_kline_5m",
+    # SQLite LIKE's unescaped underscores could match this lookalike ID.
+    # A literal GLOB stream match must skip it *before* opening a nonexistent
+    # raw blob: if old LIKE behavior returns the row, the test fails.
+    _create_untrusted_manifest_fixture(
+        native_root, stream_id="umXklineX5m_lookalike",
+        raw_blob_path="raw/should-not-be-read.zst",
     )
-    # Mutate only the *test fixture* metadata after a known-valid capture.
-    with sqlite3.connect(native_root / "manifest.db") as conn:
-        conn.execute(
-            "UPDATE captures SET stream_id=? WHERE stream_id=?",
-            ("umXklineX5m_lookalike", "um_kline_5m"),
-        )
     scanned = load_native_first_seen_um_klines(
         native_root, window_start_ms=DAY_START,
         window_end_ms=DAY_START, as_of_ms=AS_OF_MS,
