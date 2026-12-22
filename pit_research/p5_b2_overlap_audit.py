@@ -165,7 +165,7 @@ def load_native_first_seen_um_klines(
             FROM captures
             WHERE source = ?
               AND endpoint = ?
-              AND (stream_id = ? OR stream_id LIKE ?)
+              AND (stream_id = ? OR stream_id GLOB ?)
               AND capture_origin IN ('NATIVE_REALTIME', 'NATIVE_LATE')
               AND capture_status = 'SUCCESS'
               AND response_received_ms IS NOT NULL
@@ -178,7 +178,7 @@ def load_native_first_seen_um_klines(
                 _EXPECTED_VENUE,
                 _EXPECTED_ENDPOINT,
                 _EXPECTED_STREAM_STEM,
-                _EXPECTED_STREAM_STEM + "_%",
+                _EXPECTED_STREAM_STEM + "_*",
                 as_of_ms,
             ),
         ).fetchall()
@@ -220,8 +220,12 @@ def load_native_first_seen_um_klines(
             skipped_incoherent_clock += 1
             continue
 
+        raw_rel = Path(str(row["raw_blob_path"]))
+        raw_target = (root / raw_rel).resolve()
+        if raw_rel.is_absolute() or not raw_target.is_relative_to(root):
+            raise ValueError("Native-PIT raw blob path escapes evidence root")
         raw_sha = str(row["raw_payload_sha256"]).lower()
-        raw_bytes = _read_verified_blob(root, str(row["raw_blob_path"]), raw_sha)
+        raw_bytes = _read_verified_blob(root, str(raw_rel), raw_sha)
         payload = json.loads(raw_bytes)
         if not isinstance(payload, list):
             skipped_malformed_or_off_grid += 1
