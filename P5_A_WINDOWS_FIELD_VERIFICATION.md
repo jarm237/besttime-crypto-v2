@@ -39,6 +39,7 @@ $result | Select-Object as_of_utc, snapshot_digest, data_provenance, freshness_s
   closed_bars_loaded, missing_bars_within_observed_span, trailing_contiguous_bars
 $result.rv_contiguity_diagnostic
 $result.ewma_warmup_diagnostic
+$result.p2_actual_block_statuses
 $result.last_contiguous_run
 $result.per_bar_archive_vs_native_origin
 $afterSidecars = Get-ChildItem -LiteralPath $root -Filter "manifest.db*" |
