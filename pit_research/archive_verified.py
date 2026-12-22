@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import io
 import math
 from pathlib import Path
@@ -106,6 +107,7 @@ class VerifiedMonthlyKlines:
     expected_bar_count: int
     missing_bar_count: int
     provenance: str = "RECONSTRUCTED_HISTORICAL_NOT_VERIFIED_FIRST_SEEN"
+    day: int | None = None  # None = monthly, 1..31 = daily source period
 
 
 def _finite_nonnegative(value: str, *, strictly_positive: bool) -> float:
@@ -122,22 +124,54 @@ def load_verified_monthly_klines(
     zip_path: Path, checksum_path: Path, *,
     venue: str, symbol: str, year: int, month: int,
 ) -> VerifiedMonthlyKlines:
-    """Parse exact-source 5m trade klines; checksum first, fail on any bad row.
+    """Staging-only checksum-first monthly trade-price klines."""
+    return _load_verified_period_klines(
+        zip_path, checksum_path, venue=venue, symbol=symbol,
+        year=year, month=month, day=None, as_of_ms=None,
+    )
 
-    This is a P5-B **staging** loader. Existing consumers intentionally remain
-    on their legacy functions until B1/B2 integration and overlap gates pass.
-    """
+
+def load_verified_daily_klines(
+    zip_path: Path, checksum_path: Path, *,
+    venue: str, symbol: str, year: int, month: int, day: int, as_of_ms: int,
+) -> VerifiedMonthlyKlines:
+    """Staging-only verified daily klines; reject any not-yet-closed bar."""
+    return _load_verified_period_klines(
+        zip_path, checksum_path, venue=venue, symbol=symbol,
+        year=year, month=month, day=day, as_of_ms=as_of_ms,
+    )
+
+
+def _load_verified_period_klines(
+    zip_path: Path, checksum_path: Path, *,
+    venue: str, symbol: str, year: int, month: int, day: int | None,
+    as_of_ms: int | None,
+) -> VerifiedMonthlyKlines:
+    """Verify a single exact source and period; never write or access Native-PIT."""
+    if day is not None and (type(day) is not int or not 1 <= day <= 31):
+        raise ValueError("Invalid daily archive day")
+    if as_of_ms is not None and (
+        type(as_of_ms) is not int or not MIN_VALID_EPOCH_MS <= as_of_ms <= MAX_VALID_EPOCH_MS
+    ):
+        raise ValueError("Invalid as_of_ms cutoff")
     if venue not in ALLOWED_VENUES or symbol != "BTCUSDT":
         raise ValueError("Only exact BTCUSDT Spot/USD-M trade-kline feeds are authorized for P5-B0")
     instrument_type = ALLOWED_VENUES[venue]
-    expected_name = f"{symbol}-5m-{year:04d}-{month:02d}.zip"
+    suffix = (f"{year:04d}-{month:02d}" if day is None
+              else f"{year:04d}-{month:02d}-{day:02d}")
+    expected_name = f"{symbol}-5m-{suffix}.zip"
     zip_path = Path(zip_path)
     checksum_path = Path(checksum_path)
     if zip_path.name != expected_name or checksum_path.name != expected_name + ".CHECKSUM":
         raise ValueError("Archive/checksum filename does not match instrument, interval or month")
     if not checksum_path.is_file():
         raise FileNotFoundError(f"Missing official checksum file: {checksum_path}")
-    month_start, month_end, n_expected = month_bounds_utc_ms(year, month)
+    if day is None:
+        period_start, period_end, n_expected = month_bounds_utc_ms(year, month)
+    else:
+        day_start = datetime(year, month, day, tzinfo=timezone.utc)
+        period_start = int(day_start.timestamp() * 1000)
+        period_end, n_expected = period_start + 86_400_000, 288
     expected_unit = "us" if venue == "binance_spot" and (year, month) >= (2025, 1) else "ms"
     if zip_path.stat().st_size > MAX_COMPRESSED_ZIP_BYTES:
         raise ValueError("Archive ZIP exceeds compressed size limit")
@@ -192,8 +226,10 @@ def load_verified_monthly_klines(
                     or ct != ot + BAR_MS - 1
                 ):
                     raise ValueError("Off-grid, ambiguous or nonclosed 5m bar timestamp")
-                if ot < month_start or ot >= month_end:
-                    raise ValueError("Archive contains an out-of-month bar")
+                if ot < period_start or ot >= period_end:
+                    raise ValueError("Archive contains an out-of-period bar")
+                if as_of_ms is not None and ct >= as_of_ms:
+                    raise ValueError("Archive contains future or unclosed bar relative to as_of_ms")
                 if prev_open is not None and ot < prev_open:
                     raise ValueError("Archive timestamps not monotonically ordered")
                 prev_open = ot
@@ -234,6 +270,7 @@ def load_verified_monthly_klines(
         bars=tuple(first_by_time[key] for key in sorted(first_by_time)),
         duplicate_exact_count=exact_duplicates, header_present=header_present,
         expected_bar_count=n_expected, missing_bar_count=n_expected - len(first_by_time),
+        day=day,
     )
 
 
@@ -289,6 +326,8 @@ def audit_verified_monthly_sequence(
     hashes: list[str] = []
 
     for archive in monthly_archives:
+        if archive.day is not None:
+            raise ValueError("Monthly audit cannot silently consume daily archive periods")
         key = (archive.venue, archive.instrument_type, archive.symbol)
         if key != first_key or archive.provenance != "RECONSTRUCTED_HISTORICAL_NOT_VERIFIED_FIRST_SEEN":
             raise ValueError("Mixed feed or unverified archive provenance")
