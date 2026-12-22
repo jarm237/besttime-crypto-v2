@@ -57,3 +57,32 @@ P5-C — Optional local API / React presentation:
 **Phase A's first deliverable** is a pure, bounded source-aware diagnostic (`pit_research/p5_readiness.py`) plus offline regression tests. This is implementation work, not just a roadmap. It is not yet end-to-end P5 product acceptance.
 
 A useful P5 outcome is historical descriptive blocks with explicitly valid coverage and provenance, not paper or live orders. If archive supply/lineage fails B1/B2, retain honest native-only INSUFFICIENT_DATA and stop the unsafe integration; continue feasible historical QA work without waiting for future collector months.
+
+
+## 6. P5-B contract to freeze before writing a historical stitcher
+
+**Do not put P5-B parser/bridge changes in the P5-A PR.** P5-B is a separate implementation PR after the A1/A2 actual Windows WAL field receipt; both old loaders require independent audits:
+
+1. **Exchange feed identity and timestamp units (B1).**
+   - Exact \`binance_spot\` vs \`binance_um\`, \`BTCUSDT\`, **trade-price 5m klines**, not mark/index/spot-to-perp proxy. Manifest: source URL, year-month, checksum file, ZIP SHA256, symbol, venue, interval, original unit, normalized unit.
+   - Binance public-data documentation says **Spot from 2025-01-01 uses µs**; preserve original integer timestamps and normalize explicitly, without an unbounded \`//1000\` heuristic. An open time must land on a 5m UTC boundary. A close time must exactly match its inclusive 5m end after conversion; rejected ambiguous/off-grid units are *not* rounded into place.
+   - Current \`historical.validate_epoch_ms\` (ms-only) rejects Spot µs. Current \`risk_geometry._norm_ms\` converts by magnitude but \`load_local_historical_bars\` does **not** verify accompanying \`.CHECKSUM\`. Neither existing loader can be selected as an unrestricted P5-B verified ingest path without remediation.
+
+2. **Source integrity and bar sanitation (B1).**
+   - Always verify official \`.CHECKSUM\` SHA256 before reading any CSV rows. Reject wrong venue/prefix/symbol/interval, out-of-month bars, duplicates with conflicting values, non-monotonic UTC timestamps, NaN/Inf/zero/negative prices or negative volume.
+   - Enforce \`low <= min(open, close) <= max(open, close) <= high\`, \`low > 0\`, \`volume >= 0\`; maintain a unique composite key (\`venue\`, \`instrument_type\`, \`symbol\`, \`interval\`, \`open_time_ms\`). Duplicate exact rows may be explicitly deduplicated with an audit count; conflicting duplicates fail closed.
+   - \`historical.load_binance_5m_archive\` currently has checksum validation but lacks full OHLC ordering checks; add regression fixtures before enabling P5-B, not a permissive fallback.
+
+3. **Immutable independent store and overlap audit (B2).**
+   - Archive-derived records remain in their own immutable, checksum-verified store/manifest, **never** \`manifest.db\`, Native-PIT \`raw/\`, or HAR-RV data. At any duplicate timestamp, Native-PIT is authoritative for the *native observed* bar; archive can be reported separately for comparison only.
+   - Before joining, compare overlapping same-instrument open timestamps and **open/high/low/close/volume** (exact and tolerance-labeled deviations, abs/relative errors, mismatch counts, missing-on-each-side). P2 \`OhlcBar\` does **not carry volume**; overlap audit must use the verified native raw capture and verified archive CSV, not infer volume from a P2 snapshot.
+   - Report UTC overlap interval, compared N, agreement rates and checksum IDs. A weak overlap sample should be \`INSUFFICIENT_OVERLAP_EVIDENCE\`, not an equivalence assertion.
+
+4. **Join and statistical provenance (B2 → C1).**
+   - Current first version may append archive only strictly before the first native opening time. Inner Native-PIT gaps remain **unfilled** until their own review, avoiding silent synthetic continuous windows.
+   - Source evidence at *per-bar granularity* must be introduced before claim of per-window lineage: \`native_pit_only\`, \`archive_verified_only\`, or \`hybrid_stitched\`, explicitly recording how many returns cross the source boundary.
+   - **Do not calculate a cross-boundary return** as though homogeneous observations if OHLC agreement/source-unit/price-feed checks fail. A tiny price difference is not permission to auto-adjust or stitch without an explicit audited deterministic tolerance policy; if this gate fails, keep native-only P2 stats \`INSUFFICIENT_DATA\`.
+   - Archive timestamps (including synthetic publication lags) establish reconstructed historical chronology **only**, never verified archival first-seen PIT or prospective prediction eligibility.
+   - The P4 operational reference price and its <900s FRESH rule must remain exclusively Native-PIT. Historical percentiles/RV/EWMA may be labelled \`historical\` only when P2 actually evaluates valid windows and preserves mixed-source provenance; do not simply flip \`INSUFFICIENT_DATA\` to \`VALID\` in an adapter.
+
+**Acceptance split:** P5-A PR #7 is pure diagnostic + Windows field receipt. P5-B gets its own PR and independently failing tests for µs normalization, OHLC hygiene, verified checksums, overlap and boundary-return semantics. P5-C is a third UI/API integration step after B's provenance gates.
