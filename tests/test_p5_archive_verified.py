@@ -10,7 +10,8 @@ import zipfile
 import pytest
 
 from pit_research.archive_verified import (
-    audit_verified_monthly_sequence, load_verified_monthly_klines, parse_epoch_integer,
+    audit_verified_monthly_sequence, audit_verified_period_sequence,
+    load_verified_monthly_klines, load_verified_daily_klines, parse_epoch_integer,
 )
 
 
@@ -315,4 +316,152 @@ def test_p5_b0_checksum_filename_mandatory_not_just_a_valid_sha(tmp_path):
     with pytest.raises(ValueError, match="CHECKSUM must declare"):
         load_verified_monthly_klines(
             zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+        )
+
+
+
+def test_p5_b1_valid_daily_klines_accept_closed_bar_at_exact_asof_plus_1ms(tmp_path):
+    start = _ms(2026, 12)
+    name = "BTCUSDT-5m-2026-12-01.zip"
+    zp, chk = _archive(tmp_path, 2026, 12, [_record(start)], name=name)
+    cutoff = start + 300_000
+    day = load_verified_daily_klines(
+        zp, chk, venue="binance_um", symbol="BTCUSDT",
+        year=2026, month=12, day=1, as_of_ms=cutoff,
+    )
+    assert day.day == 1
+    assert day.expected_bar_count == 288
+    assert day.missing_bar_count == 287
+    assert day.bars[0].close_time_ms == cutoff - 1
+    assert day.bars[0].source_zip_sha256 == day.zip_sha256
+
+    with pytest.raises(ValueError, match="unclosed"):
+        load_verified_daily_klines(
+            zp, chk, venue="binance_um", symbol="BTCUSDT",
+            year=2026, month=12, day=1, as_of_ms=cutoff - 1,
+        )
+
+
+def test_p5_b1_monthly_to_daily_2026_nov30_dec1_boundary(tmp_path):
+    dec1 = _ms(2026, 12)
+    nov_last_open = dec1 - 300_000
+    november_zip, november_checksum = _archive(
+        tmp_path, 2026, 11, [_record(nov_last_open)],
+    )
+    november = load_verified_monthly_klines(
+        november_zip, november_checksum, venue="binance_um",
+        symbol="BTCUSDT", year=2026, month=11,
+    )
+
+    daily_name = "BTCUSDT-5m-2026-12-01.zip"
+    daily_zip, daily_checksum = _archive(
+        tmp_path, 2026, 12, [_record(dec1)], name=daily_name,
+    )
+    december = load_verified_daily_klines(
+        daily_zip, daily_checksum, venue="binance_um", symbol="BTCUSDT",
+        year=2026, month=12, day=1, as_of_ms=dec1 + 300_000,
+    )
+    audit = audit_verified_period_sequence(
+        (november, december), as_of_ms=dec1 + 300_000,
+    )
+    assert audit.source_periods == ("2026-11", "2026-12-01")
+    assert audit.unique_bar_count == 2
+    assert audit.expected_bars_within_observed_span == 2
+    assert audit.missing_bars_within_observed_span == 0
+    assert audit.cross_file_gap_pairs == 0
+    assert audit.missing_bars_across_file_boundaries == 0
+
+    with pytest.raises(ValueError, match="unclosed"):
+        audit_verified_period_sequence((november, december),
+                                       as_of_ms=dec1 + 299_999)
+
+    # Add one missing December boundary bar: explicit gap rather than fill.
+    late_zip, late_checksum = _archive(
+        tmp_path, 2026, 12, [_record(dec1 + 300_000)], name=daily_name,
+    )
+    late_day = load_verified_daily_klines(
+        late_zip, late_checksum, venue="binance_um", symbol="BTCUSDT",
+        year=2026, month=12, day=1, as_of_ms=dec1 + 600_000,
+    )
+    gap_audit = audit_verified_period_sequence(
+        (november, late_day), as_of_ms=dec1 + 600_000,
+    )
+    assert gap_audit.missing_bars_within_observed_span == 1
+    assert gap_audit.cross_file_gap_pairs == 1
+    assert gap_audit.missing_bars_across_file_boundaries == 1
+
+
+def test_p5_b1_daily_and_monthly_same_month_must_not_be_mixed(tmp_path):
+    start = _ms(2026, 12)
+    zp, chk = _archive(tmp_path, 2026, 12, [_record(start)])
+    monthly = load_verified_monthly_klines(
+        zp, chk, venue="binance_um", symbol="BTCUSDT", year=2026, month=12,
+    )
+    zp, chk = _archive(
+        tmp_path, 2026, 12, [_record(start)],
+        name="BTCUSDT-5m-2026-12-01.zip",
+    )
+    daily = load_verified_daily_klines(
+        zp, chk, venue="binance_um", symbol="BTCUSDT",
+        year=2026, month=12, day=1, as_of_ms=start + 300_000,
+    )
+    with pytest.raises(ValueError, match="mix monthly and daily"):
+        audit_verified_period_sequence((monthly, daily),
+                                       as_of_ms=start + 300_000)
+    with pytest.raises(ValueError, match="Monthly audit"):
+        audit_verified_monthly_sequence((daily,), as_of_ms=start + 300_000)
+
+
+def test_p5_b1_zero_volume_zero_trade_candle_is_not_invalid(tmp_path):
+    start = _ms(2026, 12)
+    row = _record(start, o="45100", h="45100", l="45100",
+                  c="45100", v="0").split(",")
+    for i in (7, 8, 9, 10):
+        row[i] = "0"
+    zp, chk = _archive(
+        tmp_path, 2026, 12, [",".join(row)],
+        name="BTCUSDT-5m-2026-12-01.zip",
+    )
+    result = load_verified_daily_klines(
+        zp, chk, venue="binance_um", symbol="BTCUSDT",
+        year=2026, month=12, day=1, as_of_ms=start + 300_000,
+    )
+    candle = result.bars[0]
+    assert candle.volume == 0
+    assert candle.quote_volume == 0
+    assert candle.trade_count == 0
+    assert candle.taker_buy_base_volume == 0
+    assert candle.taker_buy_quote_volume == 0
+
+
+def test_p5_b1_official_checksum_whitespace_crlf_and_tab_are_supported(tmp_path):
+    start = _ms(2026, 12)
+    zp, chk = _archive(
+        tmp_path, 2026, 12, [_record(start)],
+        name="BTCUSDT-5m-2026-12-01.zip",
+    )
+    digest = hashlib.sha256(zp.read_bytes()).hexdigest()
+    chk.write_bytes((digest + "\t  " + zp.name + "\r\n").encode("ascii"))
+    result = load_verified_daily_klines(
+        zp, chk, venue="binance_um", symbol="BTCUSDT",
+        year=2026, month=12, day=1, as_of_ms=start + 300_000,
+    )
+    assert result.zip_sha256 == digest
+
+
+def test_p5_b1_daily_archive_reject_wrong_date_and_mixed_feed(tmp_path):
+    start = _ms(2026, 12)
+    zp, chk = _archive(
+        tmp_path, 2026, 12, [_record(start)],
+        name="BTCUSDT-5m-2026-12-02.zip",
+    )
+    with pytest.raises(ValueError, match="out-of-day"):
+        load_verified_daily_klines(
+            zp, chk, venue="binance_um", symbol="BTCUSDT",
+            year=2026, month=12, day=2, as_of_ms=start + 300_000,
+        )
+    with pytest.raises(ValueError, match="unit mismatch"):
+        load_verified_daily_klines(
+            zp, chk, venue="binance_spot", symbol="BTCUSDT",
+            year=2026, month=12, day=2, as_of_ms=start + 300_000,
         )
