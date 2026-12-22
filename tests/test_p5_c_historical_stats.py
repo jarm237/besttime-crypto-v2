@@ -1,0 +1,172 @@
+"""P5-C1-B offline stats regression against the actual P2 math (synthetic sources).
+
+These dataclass fixtures model trusted-loader output, not exchange-signed or
+first-seen PIT records. Real-source Windows replay is a separate field gate.
+"""
+from __future__ import annotations
+
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from pit_research.archive_verified import BAR_MS, VerifiedKline, VerifiedMonthlyKlines
+from pit_research.p5_c_historical_stats import (
+    calculate_archive_only_statistics, load_historical_archive_periods,
+)
+from pit_research.risk_contract import Horizon
+from pit_research.risk_geometry import OhlcBar, compute_ewma_reference
+from pit_research.p5_c_historical_stats import EXACT_INSTRUMENT
+
+AS_OF = int(datetime(2026, 12, 21, tzinfo=timezone.utc).timestamp() * 1000)
+NOV_START = int(datetime(2026, 11, 1, tzinfo=timezone.utc).timestamp() * 1000)
+SHA = "a" * 64
+
+
+def _bar(i: int, sha: str = SHA) -> VerifiedKline:
+    stamp = NOV_START + i * BAR_MS
+    # Deterministic changing returns, no fabricated NaN/zero prices.
+    price = 45000.0 + (i % 120) * .75 + i * .001
+    opening = price - .15
+    return VerifiedKline(
+        venue="binance_um", instrument_type="usd_m_perpetual", symbol="BTCUSDT",
+        interval="5m", open_time_ms=stamp, close_time_ms=stamp + BAR_MS - 1,
+        open=opening, high=price + .4, low=opening - .4, close=price,
+        volume=0, quote_volume=0, trade_count=0,
+        taker_buy_base_volume=0, taker_buy_quote_volume=0,
+        raw_open_time=stamp, raw_close_time=stamp + BAR_MS - 1,
+        raw_unit="ms", source_zip_sha256=sha,
+    )
+
+
+def _periods(*, missing_days: tuple[int, ...] = ()) -> tuple[VerifiedMonthlyKlines, ...]:
+    periods = [
+        VerifiedMonthlyKlines(
+            venue="binance_um", instrument_type="usd_m_perpetual",
+            symbol="BTCUSDT", year=2026, month=11, timestamp_unit="ms",
+            zip_sha256=SHA, bars=tuple(_bar(i) for i in range(30 * 288)),
+            duplicate_exact_count=0, header_present=True,
+            expected_bar_count=30 * 288, missing_bar_count=0,
+        )
+    ]
+    for day in range(1, 21):
+        if day in missing_days:
+            continue
+        sha = f"{day:064x}"
+        start = 30 * 288 + (day - 1) * 288
+        periods.append(VerifiedMonthlyKlines(
+            venue="binance_um", instrument_type="usd_m_perpetual", symbol="BTCUSDT",
+            year=2026, month=12, day=day, timestamp_unit="ms",
+            zip_sha256=sha, bars=tuple(_bar(i, sha) for i in range(start, start + 288)),
+            duplicate_exact_count=0, header_present=True,
+            expected_bar_count=288, missing_bar_count=0,
+        ))
+    return tuple(periods)
+
+
+def test_c1b_full_50d_24h_reuses_p2_ewma_baseline_without_new_seeding():
+    periods = _periods()
+    report = calculate_archive_only_statistics(periods, archive_cutoff_ms=AS_OF, horizon=Horizon.H24)
+    assert report["archive_input_bar_count"] == 14_400
+    assert report["metric_window_bar_count"] == 8_641
+    assert report["metric_window_missing_bars"] == 0
+    assert report["metric_window_start_ms"] == int(datetime(
+        2026, 11, 20, 23, 55, tzinfo=timezone.utc,
+    ).timestamp() * 1000)
+    assert report["warmup_bar_count"] == 14_400 - 8_641
+    assert report["source_archive_gap_count"] == 0
+    assert report["source_boundary_missing_bars"] == 0
+    assert report["source_periods"][0] == "2026-11"
+    assert report["source_periods"][1] == "2026-12-01"
+    assert report["source_periods"][-1] == "2026-12-20"
+    assert report["archive_as_of_ms"] == AS_OF
+    assert report["rv"]["status"] == "VALID"
+    assert report["ewma"]["status"] == "BASELINE_ONLY"
+    assert report["historical_excursion"]["status"] == "VALID"
+    assert report["historical_excursion"]["effective_non_overlapping_count"] == 49
+    assert report["direct_overlap_match_count"] is None
+    assert report["source_presence_audit_status"] == "NOT_EVALUATED_NO_NATIVE_RECEIPT_INPUT"
+    assert report["native_first_seen_claim_for_archive"] == "NOT_ESTABLISHED"
+    assert report["live_trading"] == "DISABLED"
+
+    # Compare to P2's very same function on exactly the same 50D bars.
+    original = tuple(
+        OhlcBar(
+            open_time_ms=b.open_time_ms, close_time_ms=b.close_time_ms,
+            open=b.open, high=b.high, low=b.low, close=b.close,
+        ) for period in periods for b in period.bars
+    )
+    p2 = compute_ewma_reference(EXACT_INSTRUMENT, Horizon.H24, original, BAR_MS)
+    assert report["ewma"] == p2
+    # Additional historical warmup changes the seed/input horizon, not formula.
+    shorter = compute_ewma_reference(EXACT_INSTRUMENT, Horizon.H24, original[-8641:], BAR_MS)
+    assert shorter["status"] == "BASELINE_ONLY"
+    assert report["ewma_actual_contiguous_4h_blocks"] > 180
+
+
+def test_c1b_72h_excursion_remains_insufficient_with_50d_archive():
+    result = calculate_archive_only_statistics(
+        _periods(), archive_cutoff_ms=AS_OF, horizon=Horizon.H72,
+    )
+    assert result["rv"]["status"] == "VALID"
+    assert result["ewma"]["status"] == "BASELINE_ONLY"
+    assert result["historical_excursion"]["status"] == "INSUFFICIENT_DATA"
+    assert result["historical_excursion"]["effective_non_overlapping_count"] == 16
+
+
+def test_c1b_missing_dec01_bridge_blocks_30d_ewma_not_native_metrics():
+    report = calculate_archive_only_statistics(
+        _periods(missing_days=(1,)), archive_cutoff_ms=AS_OF,
+        horizon=Horizon.H24,
+    )
+    assert report["source_boundary_missing_bars"] == 288
+    assert report["source_archive_gap_count"] == 288
+    assert report["metric_window_missing_bars"] == 288
+    assert report["ewma"]["status"] == "INSUFFICIENT_DATA"
+    assert report["ewma"]["reason_code"] == "INSUFFICIENT_CONTIGUOUS_BARS"
+    assert report["p2_p4_integration"] == "NOT_AUTHORIZED"
+
+
+def test_c1b_archive_short_tail_never_pretends_requested_asof():
+    no_last_day = calculate_archive_only_statistics(
+        _periods(missing_days=(20,)), archive_cutoff_ms=AS_OF,
+        horizon=Horizon.H24,
+    )
+    assert no_last_day["archive_as_of_ms"] == AS_OF - 288 * BAR_MS
+    assert no_last_day["requested_archive_cutoff_ms"] == AS_OF
+    assert no_last_day["ewma"]["status"] == "INSUFFICIENT_DATA"
+    assert no_last_day["ewma"]["reason_code"] == "ARCHIVE_TAIL_BEHIND_REQUESTED_CUTOFF"
+
+
+def test_c1b_wrong_feed_and_cutoff_fail_closed():
+    periods = _periods()
+    with pytest.raises(ValueError, match="exact USD-M"):
+        calculate_archive_only_statistics(
+            (replace(periods[0], venue="binance_spot", instrument_type="spot"),),
+            archive_cutoff_ms=AS_OF, horizon=Horizon.H24,
+        )
+    with pytest.raises(ValueError, match="align"):
+        calculate_archive_only_statistics(
+            periods, archive_cutoff_ms=AS_OF + 1, horizon=Horizon.H24,
+        )
+    with pytest.raises(ValueError, match="Only"):
+        calculate_archive_only_statistics(
+            periods, archive_cutoff_ms=AS_OF, horizon=Horizon.H4,
+        )
+
+
+def test_c1b_loader_must_start_dec1_after_nov_month(tmp_path):
+    root = tmp_path / "archive"
+    root.mkdir()
+    with pytest.raises(ValueError, match="immediately after"):
+        load_historical_archive_periods(
+            root, monthly_year=2026, monthly_month=11,
+            daily_start=(2026, 12, 2), daily_end=(2026, 12, 20),
+            archive_cutoff_ms=AS_OF,
+        )
+    with pytest.raises((FileNotFoundError, OSError)):
+        load_historical_archive_periods(
+            root, monthly_year=2026, monthly_month=11,
+            daily_start=(2026, 12, 1), daily_end=(2026, 12, 20),
+            archive_cutoff_ms=AS_OF,
+        )
