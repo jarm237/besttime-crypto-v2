@@ -1,0 +1,48 @@
+# P5-B — Verified Historical Archive Input Contract and Migration Audit
+
+> State: \`B0_STAGING_PARSER / NOT_CONNECTED_TO_P2_P4 / DRAFT\`.
+> Base: \`main@51f6d469e137a67b71e121bd77cbde865118ed8b\`.
+> This is a separate P5-B PR; **P5-A PR #7 remains unchanged** while Windows field evidence is pending.
+> Historical reconstruction is **NOT** native point-in-time first observation.
+
+## 1. Existing consumer/callsite inventory (source review)
+
+| Path | Source / parser | Observed deficiency and migration gate |
+|---|---|---|
+| \`pit_research.historical.load_binance_5m_archive\` | \`validate_epoch_ms\` strictly 13-digit ms; official \`.CHECKSUM\` validated | BTC Spot from 2025 µs rejected; OHLC geometric constraint \`low <= open,close <= high\` missing. Existing research DEV time cutoff/holdout protections must not be relaxed implicitly. |
+| \`pit_research.historical_derivatives.load_funding_rate_archives\` | Imports strict \`validate_epoch_ms\` | Funding format/calc_time may have settlement jitter; do not apply Spot trade-kline µs rule or trade-kline 5m alignment. |
+| \`pit_research.historical_derivatives.load_aux_5m_archive\` (verified mark/index/premium feeds) | Imports strict \`validate_epoch_ms\` | Mark/index and premium may differ from trade-price klines; preserve dataset-type authorization and separate QA rules. |
+| \`pit_research.risk_geometry.load_local_historical_bars\` | \`_norm_ms\` magnitude-based; direct ZIP \`csv.reader\` | No official \`.CHECKSUM\` requirement; permissive ZIP and timestamp parsing; called by P1 \`build_risk_profile\` and P2 \`load_shared_market_snapshot\` including optional pre-native archive bridge. **Production input must not continue through this unchecked path when P5-B is enabled.** |
+| \`pit_research.risk_geometry.load_local_historical_funding\` | \`_norm_ms\` reused on \`calc_time\` | Reads ZIP without mandatory checksum; **legacy regression fixture** in \`tests/test_risk_profile_p1.py\` writes a funding ZIP without \`.CHECKSUM\` and expects +60s settlement availability semantics. Do not break this test silently or treat its fixture as source-verified. |
+| \`pit_research.p2_engine.load_shared_market_snapshot\` | Optional \`exports_root\` + \`evidence_root\` mixed bridge | Only joins archive \`bar.close_time_ms < first_native.open_time_ms\`. Keep inner gaps unfilled; preserve native-only current price, stale/missing fail-closed and P4 default without archive. |
+
+**Search caveat:** inventory covers concrete Python callsites confirmed from repository file reads. No sweeping automated code-index confirmation was available for every obscure test/archive path; before switching consumers, run a repo-wide \`rg\` or GitNexus reference check on the local checkout.
+
+## 2. P5-B0 staged parser (this PR)
+
+\`pit_research/archive_verified.py\` introduces a **single new strict integer timestamp normalizer** for staged **BTCUSDT 5m trade-price** CSV and a checksum-first local ZIP reader. It is intentionally not yet used by existing P1/P2/P3/P4 or research consumers.
+
+- \`parse_epoch_integer\`: exactly 13-digit ms or 16-digit µs; raw preserved, normalized via \`raw // 1000\` for µs; no float or \`round()\`. Expected units are **feed/time dependent**: Spot before 2025-01 ms; Spot from 2025-01 µs; USD-M trade-price kline ms. Reject seconds, nanoseconds, mixed/unauthorized units, off-grid or invalid inclusive close time.
+- Filename/CSV identity must match \`BTCUSDT-5m-YYYY-MM\`; metadata binds venue/market, instrument, symbol, interval, month, original unit, ZIP checksum and historical-only source label.
+- Verify local companion \`.CHECKSUM\` against SHA256 **before opening ZIP/CSV**. This proves consistency with that local checksum file; independent authenticity of downloaded upstream content still requires verified acquisition/source URL evidence.
+- Fail closed on missing/wrong checksum, out-of-month bars, malformed/descending time, conflicting duplicate OHLCV, nonfinite/zero/negative prices, negative volumes and inconsistent OHLC bounds. Exact duplicates are counted, not silently treated as independent observations.
+- Returns frozen source-qualified records and immutable tuple of bars, with no SQLite access, no FS writes, no backfilling and no HAR-RV calls. Retains raw integer open/close stamps plus ZIP SHA256 to support later audits.
+- **Unfilled gaps remain unfilled.** Monthly total expected vs present bars is diagnostic only. No claim of valid RV/EWMA/percentiles is made from a larger total.
+
+## 3. Planned migration sequence / fail-closed gates
+
+1. **B0 — Current Draft**: inspect all consumers and legacy fixtures; validate staged strict normalization/checksum/OHLCV in offline Linux/Windows CI. Leave legacy consumer behavior unchanged.
+2. **B1 — Acquisition / provenance manifest**: establish trusted Binance Vision URL + companion checksum acquisition, immutable storage outside Native-PIT roots, exact market/feed/interval + archive hashes and checksum verification, multi-month collision and quality gates. Do not equate a local checksum match with source authentication.
+3. **B1-MIGRATION — Consumer compatibility**: explicitly migrate **trade-kline** paths in \`historical\` and \`risk_geometry\` onto the shared verified loader with tests before enabling P2 archive opt-in. Refactor/replace independent parsing rather than leaving a hidden bypass. Apply a separate settled-funding/aux-feed contract, or keep their legacy mode disabled from production archive context while research compatibility remains isolated. Update the legacy funding test with verified companion checksum **only when that consumer is actually migrated**, preserving +60s causality. Never silently redefine P0 research evidence or old OOS.
+4. **B2 — Overlap audit**: read Native-PIT **verified raw capture blobs** (not only \`OhlcBar\`, which omits volume), compare common timestamp OHLCV vs verified ZIP bars. Emit overlap N, mismatched N, per-field abs/relative deviations, missing-on-each-side, source fingerprints and insufficient-evidence classification. No equivalence claim below the separately reviewed minimum overlap.
+5. **B2 — Controlled join**: first version may append archive **strictly before native inception**; Native-PIT wins any duplicate timestamp. No native inner-gap fill. Per-bar lineage is required for downstream per-window \`native_pit_only\`, \`archive_verified_only\`, \`hybrid_stitched\` labels and cross-source return counts. Explicitly block boundary-spanning return when source/price mismatches exceed the reviewed deterministic threshold; no auto price adjustment.
+6. **C1/C2 — P2/P4/React**: optional startup local archives only after B1/B2, canonical JSON snapshot and timestamp preserved; current reference price exclusively FRESH native bars. Archive may enhance descriptive statistics but never establish prospective first-seen or alpha validity.
+7. **Field acceptance**: Windows writer active, read-only \`mode=ro\`, no \`immutable=1\`; check read transaction lifetime, normal collector progress and no unexpected WAL lock/write side effects.
+
+**Never** read HAR-RV outcomes, change locked forward protocol, enable exchange orders or modify Native-PIT writer evidence. \`LIVE_TRADING=DISABLED\`, \`NO_VALIDATED_OPPORTUNITY\`.
+
+## 4. P5-A Windows acceptance remains separate
+
+P5-A currently computes one immutable snapshot once and passes it to both \`inspect_history_coverage\` and \`build_market_risk_brief\`; it does not reload for each. Its \`UNKNOWN_UNVERIFIED\` is a **snapshot-level** label, not a per-bar count. Source-capture rejection counters need a separate Native-PIT evidence read/reader-rejection audit if requested, rather than inventing \`UNKNOWN_UNVERIFIED=0\`.
+
+PR #7 stays **Draft** until actual Windows JSON/collector receipt; P5-B work cannot change that gate.
