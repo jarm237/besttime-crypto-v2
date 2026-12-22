@@ -42,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="Safety-only forbidden evidence tree; is NEVER opened")
     parser.add_argument("--venue", choices=("binance_um", "binance_spot"),
                         default="binance_um")
-    parser.add_argument("--monthly", required=True, help="YYYY-MM, e.g. 2026-11")
+    parser.add_argument("--monthly", help="Optional completed YYYY-MM, e.g. 2026-11")
     parser.add_argument("--daily", action="append", required=True,
                         help="YYYY-MM-DD; repeat for several daily archives")
     args = parser.parse_args(argv)
@@ -55,20 +55,23 @@ def main(argv: list[str] | None = None) -> int:
     if (root / "manifest.db").exists():
         parser.error("Archive root must not be a Native-PIT manifest directory")
     try:
-        monthly = _period(args.monthly, kind="monthly")
+        monthly = _period(args.monthly, kind="monthly") if args.monthly else None
         daily_dates = [_period(s, kind="daily") for s in args.daily]
     except ValueError as exc:
         parser.error(str(exc))
     if daily_dates != sorted(set(daily_dates)):
         parser.error("Daily source periods must be unique and strictly increasing")
-    if daily_dates[0][:2] <= monthly:
+    if monthly is not None and daily_dates[0][:2] <= monthly:
         parser.error("Daily periods must be after the completed monthly period")
 
     now = datetime.now(timezone.utc)
     as_of_ms = int(now.timestamp() * 1000)
     files: list[dict[str, object]] = []
     archives = []
-    all_periods = [(monthly, "monthly"), *[(day, "daily") for day in daily_dates]]
+    all_periods = (
+        ([(monthly, "monthly")] if monthly is not None else [])
+        + [(day, "daily") for day in daily_dates]
+    )
     for date_parts, kind in all_periods:
         label = "-".join(
             [f"{date_parts[0]:04d}", f"{date_parts[1]:02d}"]
