@@ -299,3 +299,20 @@ def test_p5_b0_multi_month_sequence_checks_source_and_duplicate_month(tmp_path):
     corrupted = replace(jan, bars=(replace(jan.bars[0], source_zip_sha256="0" * 64),))
     with pytest.raises(ValueError, match="source mismatch"):
         audit_verified_monthly_sequence((corrupted,), as_of_ms=_ms(2025, 3))
+
+
+
+def test_p5_b0_checksum_filename_mandatory_not_just_a_valid_sha(tmp_path):
+    start = _ms(2025, 1)
+    zp, chk = _archive(tmp_path, 2025, 1, [_record(start)])
+    sha = hashlib.sha256(zp.read_bytes()).hexdigest()
+    chk.write_text(sha + "\n")
+    with pytest.raises(ValueError, match="CHECKSUM must declare"):
+        load_verified_monthly_klines(
+            zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+        )
+    chk.write_text(sha + "  OTHER-5m-2025-01.zip\n")
+    with pytest.raises(ValueError, match="CHECKSUM must declare"):
+        load_verified_monthly_klines(
+            zp, chk, venue="binance_um", symbol="BTCUSDT", year=2025, month=1,
+        )
