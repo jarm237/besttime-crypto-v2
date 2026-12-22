@@ -15,7 +15,7 @@ import zipfile
 
 from .historical import (
     MAX_VALID_EPOCH_MS, MIN_VALID_EPOCH_MS, month_bounds_utc_ms,
-    verify_archive_checksum,
+    parse_official_checksum, verify_archive_checksum,
 )
 
 BAR_MS = 300_000
@@ -137,15 +137,22 @@ def load_verified_monthly_klines(
         raise ValueError("Archive/checksum filename does not match instrument, interval or month")
     month_start, month_end, n_expected = month_bounds_utc_ms(year, month)
     expected_unit = "us" if venue == "binance_spot" and (year, month) >= (2025, 1) else "ms"
+    if zip_path.stat().st_size > MAX_COMPRESSED_ZIP_BYTES:
+        raise ValueError("Archive ZIP exceeds compressed size limit")
+    # Unlike the general legacy checker, P5-B requires an explicitly named
+    # checksum target, not merely a digest or a plausible renamed ZIP.
+    listed_digest, listed_name = parse_official_checksum(checksum_path.read_text(encoding="utf-8"))
+    if listed_name != expected_name:
+        raise ValueError("CHECKSUM must declare the exact expected archive filename")
     verified = verify_archive_checksum(zip_path, checksum_path)  # BEFORE opening ZIP/CSV
+    if verified["computed_zip_sha256"] != listed_digest:
+        raise ValueError("Archive digest does not match declared checksum")
     sha = verified["computed_zip_sha256"]
 
     first_by_time: dict[int, VerifiedKline] = {}
     exact_duplicates = 0
     prev_open: int | None = None
     header_present = False
-    if zip_path.stat().st_size > MAX_COMPRESSED_ZIP_BYTES:
-        raise ValueError("Archive ZIP exceeds compressed size limit")
     with zipfile.ZipFile(zip_path, "r") as zf:
         all_entries = zf.infolist()
         expected_csv = expected_name.removesuffix(".zip") + ".csv"
