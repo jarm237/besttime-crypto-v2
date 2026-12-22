@@ -389,3 +389,119 @@ def audit_verified_monthly_sequence(
         missing_bars_across_month_boundaries=cross_boundary_missing,
         first_open_time_ms=first_open, last_close_time_ms=last_close,
     )
+
+
+
+@dataclass(frozen=True)
+class VerifiedPeriodSequenceAudit:
+    """Read-only temporal QA for a non-overlapping monthly→daily archive chain."""
+
+    venue: str
+    instrument_type: str
+    symbol: str
+    interval: str
+    source_periods: tuple[str, ...]
+    zip_sha256: tuple[str, ...]
+    as_of_ms: int
+    unique_bar_count: int
+    expected_bars_within_observed_span: int
+    missing_bars_within_observed_span: int
+    cross_file_gap_pairs: int
+    missing_bars_across_file_boundaries: int
+    first_open_time_ms: int
+    last_close_time_ms: int
+    provenance: str = "VERIFIED_ARCHIVE_TEMPORAL_AUDIT_NOT_NATIVE_PIT"
+
+
+def audit_verified_period_sequence(
+    archives: tuple[VerifiedMonthlyKlines, ...], *, as_of_ms: int,
+) -> VerifiedPeriodSequenceAudit:
+    """Check one exact feed across monthly & daily periods (without stitching it to PIT).
+
+    A monthly period and daily files from the same calendar month may NOT be
+    mixed: that is an ambiguous duplicate source that needs explicit policy.
+    Strictly ordered UTC rows, no gaps filled, no future/incomplete 5m bar.
+    """
+    if type(as_of_ms) is not int or not MIN_VALID_EPOCH_MS <= as_of_ms <= MAX_VALID_EPOCH_MS:
+        raise ValueError("Invalid as_of_ms cutoff")
+    if not archives:
+        raise ValueError("Cannot audit an empty archive sequence")
+    initial = archives[0]
+    feed = (initial.venue, initial.instrument_type, initial.symbol)
+    if feed != (initial.venue, ALLOWED_VENUES.get(initial.venue), "BTCUSDT"):
+        raise ValueError("Unsupported archive feed")
+    prev_period_key: tuple[int, int, int] | None = None
+    prev_kind: str | None = None
+    prev_bar: VerifiedKline | None = None
+    last_period_last_bar: VerifiedKline | None = None
+    first_open: int | None = None
+    total = boundary_gap_pairs = boundary_missing = 0
+    periods: list[str] = []
+    checksums: list[str] = []
+    for arc in archives:
+        if (arc.venue, arc.instrument_type, arc.symbol) != feed:
+            raise ValueError("Archive sequence contains mixed feed or instrument")
+        if arc.provenance != "RECONSTRUCTED_HISTORICAL_NOT_VERIFIED_FIRST_SEEN":
+            raise ValueError("Archive sequence contains unverified source label")
+        if len(arc.zip_sha256) != 64 or any(c not in "0123456789abcdef" for c in arc.zip_sha256):
+            raise ValueError("Archive checksum fingerprint is invalid")
+        kind = "monthly" if arc.day is None else "daily"
+        current_key = (arc.year, arc.month, arc.day or 0)
+        if prev_period_key is not None and current_key <= prev_period_key:
+            raise ValueError("Archive periods duplicated or not strictly ordered")
+        if prev_period_key is not None and current_key[:2] == prev_period_key[:2] and kind != prev_kind:
+            raise ValueError("Cannot mix monthly and daily archives for the same month")
+        if arc.day is None:
+            period_start, period_end, _ = month_bounds_utc_ms(arc.year, arc.month)
+            period_label = f"{arc.year:04d}-{arc.month:02d}"
+        else:
+            day_start = datetime(arc.year, arc.month, arc.day, tzinfo=timezone.utc)
+            period_start = int(day_start.timestamp() * 1_000)
+            period_end = period_start + 86_400_000
+            period_label = f"{arc.year:04d}-{arc.month:02d}-{arc.day:02d}"
+        if not arc.bars:
+            raise ValueError("Archive period has no valid bars")
+        for bar in arc.bars:
+            if (bar.venue, bar.instrument_type, bar.symbol, bar.interval) != (*feed, "5m"):
+                raise ValueError("Per-bar archive feed/instrument mismatch")
+            if bar.source_zip_sha256 != arc.zip_sha256:
+                raise ValueError("Per-bar archive checksum identity mismatch")
+            if (bar.open_time_ms < period_start or bar.open_time_ms >= period_end
+                or bar.open_time_ms % BAR_MS != 0
+                or bar.close_time_ms != bar.open_time_ms + BAR_MS - 1):
+                raise ValueError("Archive contains invalid period or bar close timestamp")
+            if bar.close_time_ms >= as_of_ms:
+                raise ValueError("Archive sequence contains future or unclosed bar")
+            if prev_bar is not None:
+                delta = bar.open_time_ms - prev_bar.open_time_ms
+                if delta <= 0 or delta % BAR_MS:
+                    raise ValueError("Archive sequence has duplicate or off-grid timestamp")
+            if first_open is None:
+                first_open = bar.open_time_ms
+            prev_bar = bar
+            total += 1
+
+        if last_period_last_bar is not None:
+            diff = arc.bars[0].open_time_ms - last_period_last_bar.open_time_ms
+            missing = diff // BAR_MS - 1
+            if missing > 0:
+                boundary_gap_pairs += 1
+                boundary_missing += missing
+        last_period_last_bar = arc.bars[-1]
+        prev_period_key = current_key
+        prev_kind = kind
+        periods.append(period_label)
+        checksums.append(arc.zip_sha256)
+
+    assert first_open is not None and prev_bar is not None
+    expected = (prev_bar.open_time_ms - first_open) // BAR_MS + 1
+    return VerifiedPeriodSequenceAudit(
+        venue=feed[0], instrument_type=feed[1], symbol=feed[2], interval="5m",
+        source_periods=tuple(periods), zip_sha256=tuple(checksums),
+        as_of_ms=as_of_ms, unique_bar_count=total,
+        expected_bars_within_observed_span=expected,
+        missing_bars_within_observed_span=expected - total,
+        cross_file_gap_pairs=boundary_gap_pairs,
+        missing_bars_across_file_boundaries=boundary_missing,
+        first_open_time_ms=first_open, last_close_time_ms=prev_bar.close_time_ms,
+    )
