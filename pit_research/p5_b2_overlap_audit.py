@@ -583,11 +583,13 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as exc:
             parser.error(str(exc))
 
+    out_path: Path | None = None
     if args.out is not None:
         out_path = args.out.expanduser().resolve()
         nroot = args.native_pit_root.expanduser().resolve()
-        if _is_overlapping_path(out_path, nroot):
-            parser.error("--out must be strictly outside native-pit-root")
+        aroot = args.archive_root.expanduser().resolve()
+        if _is_overlapping_path(out_path, nroot) or _is_overlapping_path(out_path, aroot):
+            parser.error("--out must be strictly outside both native-pit-root and archive-root")
 
     try:
         report = run_b2_overlap_audit(
@@ -606,9 +608,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(str(exc))
 
     serialized = json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n"
-    if args.out is not None:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(serialized, encoding="utf-8")
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(serialized, encoding="utf-8")
     else:
         print(serialized, end="")
     return 0 if report["audit_verdict"] == "B2_REPRODUCIBLE_OVERLAP_PASS_OBSERVED_WINDOW_ONLY" else 2
