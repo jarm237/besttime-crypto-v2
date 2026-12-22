@@ -4,29 +4,41 @@
 
 Base: main@18a4c6e83d7c67d2da028b79a65e085a1a7c0e97 (P5-B PR #8 merged). P5-A CLOSED/PASS. B2_REPRODUCIBLE_RELEASE_GATE=PASS_TESTED_WINDOW applies **only** to BTCUSDT Binance USD-M Futures **trade-price** 5m klines for 2026-12-08..2026-12-20. No other markets, instruments or historical periods are implicitly approved.
 
-## 1. Data readiness: the 13-day sample is not 30-day current risk context
+## 1. Data readiness — 30D must be a contiguous trailing archive window
 
-- B2: 3,744 unique archive bars (13*288), 2,836 exact Native-PIT overlaps and 908 archive-only (908/3744 = **24.25%**). Those 908 are **missing in native evidence**, not repaired native observations.
-- Existing BTC USD-M EWMA 30D minimum: **8,641 consecutive closed 5m bars**. This 13-day sample is short by **4,897 bars** (about 17 days + one bar).
-- Arithmetic deficit alone is insufficient: an eligible **trailing** window must have all adjacent candles at its exact requested as-of, with valid source and freshness/causal labels. Adding 4,897 bars at arbitrary dates does not pass this check.
-- Existing tested files include November 2026 monthly, Dec 1 daily and Dec 8–20 daily. The *reported* downloads do **not** cover Dec 2–7 or Dec 21–22. Additional official daily files can be fetched/verifiably cached, but cannot be presumed available or counted until verified. The late exchange daily archive tail is normal.
-- A complete archive-only retrospective 30D series is **not** a 30D Native-PIT observed series. P2 native-only RV/EWMA/excursion remain untouched.
+- B2 tested **3,744 = 13 × 288** 5m candles from **2026-12-08..2026-12-20**. They partition as 2,836 exact Native-PIT/Archive overlaps and 908 archive-only (24.25%); these 908 **were not captured by Native-PIT**.
+- The 30D BTC USD-M EWMA readiness rule requires **8,641 consecutive 5m bars** (8,640 returns). The B2 13D set is short by **4,897**. Adding the six days **2026-12-02..2026-12-07** yields 1,728 more candles, or **5,472 = 19 days**; even with no gaps, another **3,169** consecutive candles (11 days + one bar) are required. Neither a count from nonadjacent dates nor a shorter 19D proxy qualifies as 30D EWMA.
+- **Explicit C1 source selection: YES, include the already B1-tested Binance USD-M BTCUSDT 5m trade-kline monthly ZIP for 2026-11** and verified 2026-12-01 daily ZIP as inputs to the *archive-only retrospective context*, together with separately fetched/checksummed daily **Dec 02..Dec 20**. November monthly is checksum-verified historical source **outside the B2 tested-overlap scope**, never elevated to `OVERLAP_MATCH_VERIFIED` by proximity. Inspect **2026-11-30 23:55 UTC → 2026-12-01 00:00 UTC**, and all subsequent daily boundaries; no synthetic 5m bars.
+- The November monthly+December daily data can satisfy a **30D historical window ending at a suitable archived 2026-12-20 cutoff**, *if* every intervening bar is actually valid and contiguous. It does **not** establish a 30D window ending on the operational date **2026-12-23**; missing/unpublished 2026-12-21..23 tails are reported honestly with a distinct `archive_as_of`.
+- The November B1 checksum receipt is not independent November-versus-Native overlap (Native inception was Dec 08). Dec 02..07 are **not yet in the reported downloaded archive set**, and Dec 21+ are subject to actual publication. Download and verify missing sources under a separate read-only archive store during C1 **before** claiming any 30D metric; no wait for prospective Native-PIT collection is required to test historical feasibility.
+- Historical 30D completeness is checked against its own exact trailing cutoff using **contiguous 5m keys**, not the global count. Native-only RV/EWMA/excursion and operational freshness remain unchanged if the independent historical track qualifies.
 
-## 2. Source provenance needs TWO independent dimensions
+## 2. Independent per-bar source presence and verification — schema contract
 
-Do not collapse integrity and observed overlap into a single tested_window_verified Boolean.
+The old four `overlap_evidence` display labels combined *what exists* with *what was audited*. They are now **derived UI labels only**, not the canonical source-of-truth field. Store separately:
 
-- source_kind: NATIVE_PIT_OBSERVED | ARCHIVE_VERIFIED_RECONSTRUCTED.
-- archive_integrity: NOT_APPLICABLE | CHECKSUM_VERIFIED | NOT_VERIFIED.
-- overlap_evidence:
-  - DIRECT_NATIVE_ARCHIVE_MATCH: exact same canonical instrument / interval / bar opening time occurs in both qualified datasets and passes OHLCV audit.
-  - ARCHIVE_ONLY_WITHIN_AUDITED_WINDOW: archive bar is inside the B2 tested dates but has **no native receipt** (the 908 B2-only bars).
-  - OUTSIDE_TESTED_OVERLAP_WINDOW: checksum-verified archive bar outside the tested 2026-12-08..20 window.
-  - NATIVE_ONLY: native receipt exists but no archive key covers the bar.
-- Native first_seen_utc is sourced from a verified capture and response_received_ms. Archive first_seen_utc MUST BE null; do not derive it from close timestamp, ZIP name or assumed publication lag.
-- Preserve exact: venue=binance_um, instrument_type=usd_m_perpetual, symbol=BTCUSDT, interval=5m, feed_type=TRADE_PRICE_KLINES. Never substitute Spot, mark/index/premium or another instrument.
-- Include archive source URL/receipt ID, ZIP/checksum hash, B2 audit ID and optional native capture/raw blob IDs. No user-facing claims about source authentication based on a bare checksum alone.
-- A B2 window audit proves agreement **at the 2,836 paired timestamps**, NOT first-seen or price correctness at 908 archive-only timestamps.
+1. **`source_presence`**: `BOTH | ARCHIVE_ONLY | NATIVE_ONLY | MISSING`, evaluated on exactly (venue, instrument_type, symbol, feed, interval, open_time_ms); never infer a matching native capture from a checksum alone.
+2. **`verification_status`**: `OVERLAP_MATCH_VERIFIED | OVERLAP_MISMATCH | AUDITED_WINDOW_NO_NATIVE | CHECKSUM_ONLY_OUTSIDE_AUDITED | NATIVE_RECEIPT_ONLY | UNVERIFIED`. It describes **this specific bar**, not the whole audited date range.
+3. **`archive_integrity`**: `NOT_APPLICABLE | CHECKSUM_VERIFIED | NOT_VERIFIED`, distinct from source presence or overlap comparison. ZIP checksum verification is not a historical first-seen receipt.
+4. **`audit_scope_status`**: `IN_B2_TESTED_WINDOW | OUTSIDE_B2_TESTED_WINDOW | NO_MATCHING_AUDIT_RECEIPT`, with exact B2 audit ID, tested UTC dates and the *actually compared bar keys*. Calendar membership alone cannot give a match.
+5. **`archive_period_availability`**: `PUBLISHED_VERIFIED | NOT_PUBLISHED_YET | NOT_DOWNLOADED | INVALID | OUT_OF_SCOPE`. This distinguishes a recent native-only tail from native-only bars inside B2 with missing ZIP source.
+
+| `source_presence` | `verification_status` | Meaning and gate |
+|---|---|---|
+| `BOTH` | `OVERLAP_MATCH_VERIFIED` | Exact feed/key and 9-field values matched in qualifying audit. Native for native track; archive for independent archive track. |
+| `BOTH` | `OVERLAP_MISMATCH` | Explicit source conflict. Block source equivalence and hybrid at this bar; baseline native P2 unaffected. |
+| `BOTH` | `UNVERIFIED` | Both sources present, but no valid same-bar comparison receipt. Cannot claim match from date alone. |
+| `ARCHIVE_ONLY` | `AUDITED_WINDOW_NO_NATIVE` | Inside B2 audited period but no native capture (the 908). Not a native observation. |
+| `ARCHIVE_ONLY` | `CHECKSUM_ONLY_OUTSIDE_AUDITED` | Checksum-verified file without B2 overlap proof (e.g., Nov or Dec 02..07). |
+| `NATIVE_ONLY` | `NATIVE_RECEIPT_ONLY` | Authentic native capture, with separate audit_scope_status and archive_period_availability to distinguish inside-window absence from unpublished tail. |
+| `MISSING` | `UNVERIFIED` | No verified bar in either source; a gap, not a synthetic return. |
+
+`OVERLAP_MATCH_VERIFIED` **requires** `source_presence=BOTH`, exact audit receipt and all nine fields equal under pinned policy. Mismatch or unverified archive bars are excluded from eligible historical statistics, with explicit reason. The original four labels (`DIRECT_NATIVE_ARCHIVE_MATCH`, `ARCHIVE_ONLY_WITHIN_AUDITED_WINDOW`, `OUTSIDE_TESTED_OVERLAP_WINDOW`, `NATIVE_ONLY`) are optional **derived UI** labels, not storage fields. An `OHLCV_MISMATCH` must be represented as `OVERLAP_MISMATCH`, not hidden in a benign category.
+
+- Native `first_seen_utc` requires validated (capture_id, response_received_ms, raw SHA256) evidence. For archive bars `first_seen_utc=null`, never derived from bar close, ZIP name or assumed release lag.
+- Exact feed is Binance USD-M *trade-price* BTCUSDT 5m; Spot, mark/index/premium or other symbols are excluded.
+- Source ZIP SHA256, named checksum and source URL receipt, B2 audit ID and native receipt are nullable if unsupported; distinguish verified integrity from trusted source acquisition.
+- **Aggregate provenance per metric window**, using exactly the bars that enter its return/observation computation. Do not label an entire dataset's bars as directly overlapped simply because they fall in the audited dates.
 
 ## 3. Three separate tracks with distinct status authority
 
