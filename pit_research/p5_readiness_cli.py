@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
         historical_replay_mode=False,
     )
     snapshot = load_shared_market_snapshot(request, evidence_root=root)
-    report = inspect_history_coverage(snapshot)
+    report = inspect_history_coverage(snapshot, horizon=args.horizon)
     print(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False))
     return 0
 
