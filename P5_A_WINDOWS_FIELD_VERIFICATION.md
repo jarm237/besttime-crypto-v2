@@ -54,6 +54,23 @@ The previous snapshot (2026-12-21T11:06:23Z) reported 2,922 closed 5m bars, 896 
 - \`per_bar_source_receipts_available=false\`: per-bar classification is **not proven by the P2 snapshot**. Any archive/mixed/unknown source must remain \`UNKNOWN_UNVERIFIED\` at this layer.
 - First/last closed timestamps must be strictly earlier than \`as_of_utc\`; \`snapshot_digest\` must be present; no future/incomplete bar accepted.
 
+### Snapshot watermarks and per-stream read timing
+
+**One snapshot object is reused by P5-A and P2, but its construction is not guaranteed to be one SQLite read transaction across all streams.** The kline reader and derivatives reader can open short-lived independent read-only connections. Never infer a common SQL transaction solely from identical \`snapshot_digest\` and \`as_of_utc\`.
+
+- Capture \`as_of_utc\`, \`snapshot_digest\`, \`last_bar_close_utc\` and the last native bar's \`bar_availability_utc\` from the same report. \`p2_actual_block_statuses\` comes from that same snapshot, so a separate P2 fetch is **not** needed and would introduce a second cutoff.
+- If a 5-minute candle boundary, the hourly collector capture, or a new derivatives capture happens while the CLI is building the snapshot, inspect the *source-specific* last \`response_received_ms\` watermarks in the **Native-PIT manifest only**, using a short-lived read-only SQLite query. Current P2 output does not expose a verified per-stream capture watermark for every source. Do not invent one by treating a kline close timestamp as a derivatives capture timestamp.
+- Repeat the CLI once **away from a 5-minute UTC close and from the collector's scheduled hourly capture slot**; compare as-of, retained bar count, last close, availability and stream freshness. Two runs have different as-of times by design; they need not have equal digests or the same count if the collector genuinely advanced.
+- A different derivative watermark from the latest kline does **not** inherently imply corruption. Record each stream's own cadence, latest observed receipt and any source-specific stale flag. Escalate only an impossible causal ordering, a mismatch within a single immutable bundle, or a database/reader error.
+
+### Meaning of \`UNKNOWN_UNVERIFIED\` and rejected bars
+
+\`UNKNOWN_UNVERIFIED\` / \`UNKNOWN_UNVERIFIED_MIXED_PER_BAR\` is a **snapshot-level provenance ceiling**, **not a per-bar population count**. P2's retained \`SharedMarketSnapshot\` intentionally omits rejected capture records and per-bar source receipts. It cannot report reliable counts of malformed, off-grid, pre-close or metadata-invalid raw candles.
+
+- A rejected bar **may** leave an internal gap, lower \`missing_bars_within_observed_span\` coverage or truncate \`last_contiguous_run\`; the gaps are indirect symptoms, **not proof of a specific rejection reason**. Invalid candles before the first retained bar, after the last retained bar, or outside the lookback can leave no visible gap in this diagnostic.
+- If an abnormal missing-data pattern or a claimed zero-rejection count arises, inspect \`captures\` source/endpoint/params, actual raw payloads, \`request_started_ms\`, \`response_received_ms\`, \`schema_drift_detected\` and capture-origin fields in a **separate, bounded, read-only Native-PIT audit**. Do not infer \`UNKNOWN_UNVERIFIED=0\` from a normal-looking snapshot.
+- Never label the entire capture population \`VALID_NATIVE_PIT\` solely because P5-A displayed \`data_provenance=NATIVE_PIT_OBSERVED\`; that is the provenance of the **retained series**, not a raw-capture error-free attestation.
+
 ## 3. WAL safety and governance verification
 
 Use the existing verified health commands and permitted blinded operational metadata; do not query HAR-RV outcomes.
