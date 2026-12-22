@@ -46,7 +46,7 @@ def native_fields(open_ms: int) -> dict:
 def test_c1_8640_vs_8641_trailing_bars_eligible_without_any_native_injection():
     bars = tuple(archive_bar(i) for i in range(EWMA_30D_REQUIRED_BARS))
     full = inspect_archive_only_window(bars, requested_as_of_ms=END)
-    assert full.status == "AVAILABLE"
+    assert full.status == "STRUCTURALLY_READY"
     assert full.reason_code == "NONE"
     assert full.bar_count == 8641
     assert full.trailing_contiguous_bar_count == 8641
@@ -102,9 +102,9 @@ def test_c1_per_bar_overlap_presence_and_audit_are_separate():
     )
     result = inspect_archive_only_window((in_b2, outside, paired),
                                          requested_as_of_ms=END, required_bars=3)
-    assert result.status == "AVAILABLE"
-    assert result.source_presence_counts == {"ARCHIVE_ONLY": 2, "BOTH": 1}
-    assert result.verification_status_counts == {
+    assert result.status == "STRUCTURALLY_READY"
+    assert dict(result.source_presence_counts) == {"ARCHIVE_ONLY": 2, "BOTH": 1}
+    assert dict(result.verification_status_counts) == {
         "AUDITED_WINDOW_NO_NATIVE": 1,
         "CHECKSUM_ONLY_OUTSIDE_AUDITED": 1,
         "OVERLAP_MATCH_VERIFIED": 1,
@@ -214,3 +214,15 @@ def test_c1_refuses_duplicate_keys_and_nonaligned_archive_asof():
         inspect_archive_only_window((a, a), requested_as_of_ms=END, required_bars=1)
     with pytest.raises(ValueError, match="aligned"):
         inspect_archive_only_window((a,), requested_as_of_ms=END + 1, required_bars=1)
+
+
+
+def test_c1_count_snapshots_are_immutable_tuples_and_not_metric_validity():
+    result = inspect_archive_only_window(
+        (archive_bar(0),), requested_as_of_ms=END, required_bars=1,
+    )
+    assert result.status == "STRUCTURALLY_READY"
+    assert isinstance(result.source_presence_counts, tuple)
+    with pytest.raises((AttributeError, TypeError)):
+        result.source_presence_counts[0] = ("ARCHIVE_ONLY", 999)
+    assert result.assessment_kind == "RETROSPECTIVE_DESCRIPTIVE_NOT_PIT"
