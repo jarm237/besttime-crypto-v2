@@ -24,7 +24,7 @@ Example PowerShell invocation (one line, stdout redirected outside the archive a
 ## Preserve original P2 math
 
 - RV: reuse `risk_geometry.compute_realized_volatility`, 24H or 72H. A retrospective descriptor that is `VALID` does not change Native-PIT operational status.
-- EWMA: reuse `risk_geometry.compute_ewma_reference`, with original 4H RV recursion and seed from **the earliest 4H RV block supplied**. Input 14,400 vs 8,641 bars may change the result; separate `warmup_bar_count` (additional pre-window data) from `metric_window_bar_count`. Output `BASELINE_ONLY`, never assert model calibration or live risk.
+- EWMA: reuse `risk_geometry.compute_ewma_reference`, with original 4H RV recursion and seed from **the earliest 4H RV block supplied**. Input 14,400 vs 8,641 bars may change the result. **5,759** pre-window bars are loaded, but 4H block alignment means only **5,712** are actually consumed as effective P2 warmup (299 complete 4H RV blocks vs 180 in 30D); the first 47 input bars do not participate. Report `pre_window_loaded_bar_count=5759`, `warmup_bar_count=5712` and `metric_window_bar_count=8641` separately. Output `BASELINE_ONLY`, never assert model calibration or live risk.
 - Excursion: reuse `risk_geometry.compute_excursion_distribution`, strictly matured **non-overlapping** UTC horizon windows. Perfect 50-day Nov01..Dec20 data at Dec21 cutoff yield **49 24H** and **16 72H** windows. At minimum N=20, 72H remains `INSUFFICIENT_DATA`. Never substitute sliding overlapping samples.
 - No direct native overlap receipts are read: `direct_overlap_match_count=null` and `source_presence_audit_status=NOT_EVALUATED_NO_NATIVE_RECEIPT_INPUT`. Source-included B2 dates are not direct-overlap matches absent per-bar native evidence.
 
