@@ -149,6 +149,8 @@ def calculate_archive_only_statistics(
         "source_archive_gap_count": audit.missing_bars_within_observed_span,
         "source_boundary_missing_bars": audit.missing_bars_across_file_boundaries,
         "source_input_provenance": "ARCHIVE_CHECKSUM_VERIFIED_RECONSTRUCTED",
+        "provenance_rollup": "ARCHIVE_CHECKSUM_ONLY_DIRECT_NATIVE_OVERLAP_UNASSESSED",
+        "archive_input_provenance_counts": {"CHECKSUM_VERIFIED_RECONSTRUCTED": len(bars)},
         "source_presence_audit_status": "NOT_EVALUATED_NO_NATIVE_RECEIPT_INPUT",
         "direct_overlap_match_count": None,
         "native_bar_count": None,
@@ -176,6 +178,13 @@ def load_historical_archive_periods(
     if type(archive_cutoff_ms) is not int or archive_cutoff_ms % BAR_MS:
         raise ValueError("Archive cutoff must be a 5m UTC boundary")
     root = Path(root).expanduser().resolve(strict=True)
+
+    def _contained_source(path: Path) -> Path:
+        resolved = path.resolve()
+        if not resolved.is_relative_to(root):
+            raise ValueError("Archive source ZIP/.CHECKSUM path escapes verified archive root")
+        return path
+
     first = datetime(*daily_start, tzinfo=timezone.utc)
     last = datetime(*daily_end, tzinfo=timezone.utc)
     month_start = datetime(monthly_year, monthly_month, 1, tzinfo=timezone.utc)
@@ -186,10 +195,11 @@ def load_historical_archive_periods(
         raise ValueError("Requested daily range must begin before archive cutoff")
 
     name = f"BTCUSDT-5m-{monthly_year:04d}-{monthly_month:02d}.zip"
-    monthly_file = root / "monthly" / name
+    monthly_file = _contained_source(root / "monthly" / name)
+    monthly_checksum = _contained_source(monthly_file.with_name(name + ".CHECKSUM"))
     periods = [
         load_verified_monthly_klines(
-            monthly_file, monthly_file.with_name(name + ".CHECKSUM"),
+            monthly_file, monthly_checksum,
             venue="binance_um", symbol="BTCUSDT", year=monthly_year, month=monthly_month,
         )
     ]
@@ -197,10 +207,11 @@ def load_historical_archive_periods(
     while t <= last:
         label = t.strftime("%Y-%m-%d")
         filename = f"BTCUSDT-5m-{label}.zip"
-        file = root / "daily" / filename
+        file = _contained_source(root / "daily" / filename)
+        checksum_file = _contained_source(file.with_name(filename + ".CHECKSUM"))
         periods.append(
             load_verified_daily_klines(
-                file, file.with_name(filename + ".CHECKSUM"),
+                file, checksum_file,
                 venue="binance_um", symbol="BTCUSDT",
                 year=t.year, month=t.month, day=t.day,
                 as_of_ms=archive_cutoff_ms,
