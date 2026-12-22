@@ -90,7 +90,9 @@ def test_p5_a2_mixed_data_requires_per_bar_lineage():
     result = inspect_history_coverage(snapshot_at(
         (0, 1, 2), data_provenance="NATIVE_PIT_WITH_HISTORICAL_NON_NATIVE_PIT_ARCHIVE",
     ))
-    assert result["per_bar_archive_vs_native_origin"] == "UNAVAILABLE_IN_SHARED_P2_SNAPSHOT"
+    assert result["per_bar_archive_vs_native_origin"] == "UNKNOWN_UNVERIFIED_MIXED_PER_BAR"
+    assert result["per_bar_source_receipts_available"] is False
+    assert result["native_price_source_claim"] == "MIXED_SOURCE_NOT_INDEPENDENTLY_ATTESTED"
     assert result["pit_first_seen_claim_for_archive"] == "NOT_ESTABLISHED"
     assert result["forecast_status"] == "NOT_AUTHORIZED"
     assert result["live_trading"] == "DISABLED"
@@ -152,3 +154,60 @@ def test_p5_a1_operator_cli_requires_manifest(tmp_path):
 
     with pytest.raises(SystemExit):
         cli.main(["--pit-root", str(tmp_path)])
+
+
+def test_p5_a1_recent_gap_prevents_rv_even_when_total_bars_exceed_289():
+    # 295 genuine closed bars, but a three-bar gap near the tail.
+    snap = snapshot_at(
+        tuple(range(292)) + tuple(range(295, 298)),
+        as_of=datetime(2026, 12, 22, 11, 22, tzinfo=timezone.utc),
+    )
+    result = inspect_history_coverage(snap, horizon="24H")
+    rv = result["rv_contiguity_diagnostic"]
+    assert result["closed_bars_loaded"] == 295
+    assert result["trailing_contiguous_bars"] == 3
+    assert result["last_contiguous_run"]["bar_count"] == 3
+    assert rv["required_bars"] == 289
+    assert rv["structural_precondition_met"] is False
+    assert rv["missing_trailing_bars_to_threshold"] == 286
+    assert "RECENT_INTERNAL_GAP_BREAKS_TRAILING_WINDOW" in rv["insufficient_reasons"]
+    assert "TOTAL_BARS_BELOW_HORIZON_MINIMUM" not in rv["insufficient_reasons"]
+
+
+def test_p5_a1_contiguous_history_reports_rv_24h_precondition_without_claiming_p2_valid():
+    snap = snapshot_at(
+        tuple(range(10, 299)),
+        as_of=datetime(2026, 12, 22, 11, 25, tzinfo=timezone.utc),
+    )
+    report = inspect_history_coverage(snap)
+    assert report["last_contiguous_run"]["bar_count"] == 289
+    assert report["rv_contiguity_diagnostic"]["required_bars"] == 289
+    assert report["rv_contiguity_diagnostic"]["structural_precondition_met"] is True
+    assert report["historical_stats_authority"] == "P2_BLOCK_STATUSES_ONLY"
+
+
+def test_p5_a1_ewma_warmup_8641_bars_and_instrument_authorization():
+    report = inspect_history_coverage(snapshot_at((5, 6, 7, 8, 9)))
+    ewma = report["ewma_warmup_diagnostic"]
+    assert ewma["authorized_instrument_and_horizon"] is True
+    assert ewma["required_bars"] == 8641
+    assert ewma["total_bars_below_threshold"] == 8636
+    assert ewma["trailing_bars_below_threshold"] == 8636
+    assert ewma["structural_precondition_met"] is False
+    not_authorized = inspect_history_coverage(snapshot_at((5, 6)), horizon="4H")
+    assert not_authorized["rv_contiguity_diagnostic"]["required_bars"] == 49
+    assert not_authorized["ewma_warmup_diagnostic"]["required_bars"] is None
+
+
+def test_p5_a2_unknown_archive_origin_never_attests_native_bars():
+    report = inspect_history_coverage(snapshot_at(
+        (5, 6, 7), data_provenance="HISTORICAL_NON_NATIVE_PIT_ARCHIVE",
+    ))
+    assert report["native_price_source_claim"] == "NOT_AVAILABLE"
+    assert report["per_bar_archive_vs_native_origin"] == "UNKNOWN_UNVERIFIED"
+    assert report["pit_first_seen_claim_for_archive"] == "NOT_ESTABLISHED"
+
+
+def test_p5_a1_reject_unknown_horizon():
+    with pytest.raises(ValueError, match="horizon"):
+        inspect_history_coverage(snapshot_at((5, 6)), horizon="1D")
