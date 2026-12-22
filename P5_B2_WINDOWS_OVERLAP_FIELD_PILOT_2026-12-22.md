@@ -89,4 +89,46 @@ python -B -m pit_research.p5_b2_overlap_audit `
   - `2026-12-19`: `805cb68252ff23c4afb0877bc77c332016adb52f7b442e5b84aab5a7c7fd2b5`
   - `2026-12-20`: `2d54edea3a75253ff43c281acb00cd5854471b7bee9562033f309d545de5bb7a`
 
-`HAR_RV_OUTCOMES_ACCESS=NONE`; `LIVE_TRADING=DISABLED`; `NO_VALIDATED_OPPORTUNITY`. No Native-PIT writer or HAR-RV protocol changes were made. PR #8 remains Draft pending final reviewer sign-off before closing `B2_REPRODUCIBLE_RELEASE_GATE`.
+`HAR_RV_OUTCOMES_ACCESS=NONE`; `LIVE_TRADING=DISABLED`; `NO_VALIDATED_OPPORTUNITY`. No Native-PIT writer or HAR-RV protocol changes were made. PR #8 remains Draft; the final pinned-as-of replay receipt and scoped gate decision are recorded in Section 6.
+
+## 6. Final pinned-as-of replay and B2 tested-window release decision (2026-12-22 UTC / 2026-12-23 ICT)
+
+**Final scoped verdict: `B2_REPRODUCIBLE_RELEASE_GATE=PASS_TESTED_WINDOW`.**
+
+This is a **scoped source-agreement/reproducibility gate**, not authorization to classify reconstructed archive history as Native-PIT, fill Native-PIT gaps, merge PR #8 or enable the P5-C UI/API consumer. The final field measurements below are **operator-reported**; their original Windows JSON bytes were not mounted in the reviewer environment. The operator furnished a SHA-256 fingerprint so the final result can be checked independently when the file is attached.
+
+### Pinned code, time and evidence fingerprint
+
+- **Audited HEAD:** `ba94eff02f8637f47a1651b4c5e0112b22ac87a9` (includes final reviewer path-containment, output-isolation and literal stream-match hardening).
+- **Pinned as-of:** `2026-12-22T18:13:37.320Z`; actual historical replay uses the already-downloaded 13 official Binance Vision USD-M BTCUSDT *trade-price* 5m daily ZIPs for `2026-12-08..2026-12-20`. The run does **not** need to query an exchange API or write Native-PIT.
+- **Operator's exact-head local tests:** `25/25 PASS` for B2 audit+contract; **CLI exit `0`**.
+- **Original output (operator-local only):** `%TEMP%\\besttime-p5-b2-reports\\p5_b2_final_head_replay.json`.
+- **Operator-reported SHA-256 of output JSON:** `78e7f78d44dcecef427ca9cda6c62cad65e71e3fcd710eaabe179ac2d2da795c`.
+- **GitHub CI on the identical pre-receipt code HEAD:** [#51134832523](https://github.com/jarm237/besttime-crypto-v2/actions/runs/51134832523), `completed/success`, Linux offline Python + Windows P4/P5-B2 + React `3/3`.
+- **Code review:** PR #8 review `6465980783` analyzed raw SQL `mode=ro`, byte-hash-verified zstd blobs, first-seen ordering, return comparison, output containment and the negative fixtures without disabling append-only capture triggers.
+
+### Replay result (same 13-day observed window)
+
+| Contract field | Final exact-HEAD outcome |
+|---|---|
+| `audit_verdict` | `B2_REPRODUCIBLE_OVERLAP_PASS_OBSERVED_WINDOW_ONLY` |
+| `tolerance_failures` | `[]` |
+| `min_overlap` / price / volume / boundary / revisions tolerances | 100 / 0.0 bps / 0.0 bps / 0.0 bps / 0 |
+| Archive ZIPs / bars / missing | 13/13 / 3,744/3,744 / 0 |
+| Native captured / closed observations | 262 / 3,290 |
+| Native unique first-seen / unclosed filtered / revised | 2,836 / 235 / 0 |
+| Native/archive overlap | **2,836** |
+| Archive-only / native-only | **908 / 0** |
+| All 9 OHLCV/volume/trade fields | **0 mismatches, 0.0 bps** |
+| Hypothetical source transitions | 16 (8 archive→native; 8 native→archive) |
+| Boundary and any-step return divergence | **0.0 bps / 0.0 bps** |
+| `PRAGMA quick_check` of operational stores | Native-PIT `ok` / HAR-RV `ok` (operator report) |
+
+### Explicit scope of PASS
+
+1. **Pass:** these checksum-verified 13 archive daily files match the read-only source-qualified Native-PIT captures at the 2,836 common timestamps, and the hardened audited CLI reproduces the original overlap result at the same pinned cutoff.
+2. **Not passed or authorized:** verifying prospective first-seen of the 908 archive-only candles, backfilling Native-PIT internal gaps, promoting `INSUFFICIENT_DATA` to `VALID`, reusing reconstructed history for HAR-RV forward outcomes, broad multi-asset/other-market equivalence or auto/live trading.
+3. **Evidence handling:** the committed source report and this receipt transcribe the operator-run result and SHA. The local JSON original is not attached to GitHub, so byte-level independent inspection remains a future archival task and **must not** be described as already independently verified.
+4. **PR state:** #8 remains **Draft / unmerged**. P5-C can be scoped separately only after explicitly approving a source-aware historical statistics integration contract. Current safe v1 policy retains archive strictly before first Native-PIT bar; **908 internal Native-PIT gaps remain unfilled**.
+
+`HAR_RV_OUTCOMES_ACCESS=NONE`; `LIVE_TRADING=DISABLED`; `NO_VALIDATED_OPPORTUNITY`.
