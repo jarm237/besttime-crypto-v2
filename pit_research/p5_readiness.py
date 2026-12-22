@@ -54,10 +54,15 @@ def inspect_history_coverage(
 
     for bar, available_at in zip(bars, snapshot.bar_availability_utc):
         open_ms = bar.open_time_ms
+        if step is None or open_ms % step or bar.close_time_ms != open_ms + step - 1:
+            raise ValueError("Snapshot contains an off-grid or malformed closed bar")
         if open_ms >= as_of_ms or bar.close_time_ms >= as_of_ms:
             raise ValueError("Snapshot contains a bar at or after as_of_utc")
-        if parse_utc_iso_to_ms(available_at) > as_of_ms:
+        available_ms = parse_utc_iso_to_ms(available_at)
+        if available_ms > as_of_ms:
             raise ValueError("Snapshot contains a bar received after as_of_utc")
+        if available_ms < bar.close_time_ms:
+            raise ValueError("Snapshot contains a bar available before its close time")
         if last_open is None:
             trailing_count = 1
             trailing_start_open = open_ms
