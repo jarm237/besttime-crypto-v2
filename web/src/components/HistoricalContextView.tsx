@@ -28,6 +28,7 @@ function reason(code: string): string {
     case "ARCHIVE_ROOT_MISSING": return "Chưa cấu hình hoặc không tìm thấy thư mục archive";
     case "MISSING_ARCHIVE_PERIOD": return "Thiếu một hoặc nhiều tệp ZIP/.CHECKSUM";
     case "ARCHIVE_CHANGED": return "File archive/checksum đã thay đổi sau khi xác minh";
+    case "ARCHIVE_CUTOFF_AFTER_REQUEST": return "Cutoff lịch sử nằm sau thời điểm yêu cầu; không dùng dữ liệu tương lai";
     case "CHECKSUM_MISMATCH": return "Checksum ZIP không hợp lệ";
     case "FEED_MISMATCH": return "Sai nguồn, loại thị trường hoặc instrument";
     case "UNSUPPORTED_HISTORICAL_INSTRUMENT_OR_HORIZON":
