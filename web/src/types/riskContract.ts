@@ -264,7 +264,9 @@ export interface HistoricalArchiveContext {
   readonly generation_id: string | null;
   readonly provenance_tier: string;
   readonly source_presence_counts: Readonly<Record<string, number>>;
+  readonly source_presence_unassessed_count: number;
   readonly verification_status_counts: Readonly<Record<string, number>>;
+  readonly archive_integrity_counts: Readonly<Record<string, number>>;
   readonly source_scope_counts: {
     readonly IN_B2_TESTED_DATES: number;
     readonly OUTSIDE_B2_TESTED_DATES: number;
@@ -438,7 +440,8 @@ export function parseRiskWebBundle(value: unknown): RiskWebBundle {
         c.historical_first_seen_utc !== null ||
         c.horizon !== bundle.horizon ||
         !isObject(c.source_presence_counts) ||
-        !isObject(c.verification_status_counts)) {
+        !isObject(c.verification_status_counts) ||
+        !isObject(c.archive_integrity_counts)) {
       throw new Error("Ngữ cảnh lịch sử không đúng contract provenance/cutoff P5-C2");
     }
     const available = c.status === "AVAILABLE" || c.status === "PARTIAL";
@@ -446,6 +449,10 @@ export function parseRiskWebBundle(value: unknown): RiskWebBundle {
       if (c.archive_as_of_ms !== c.archive_cutoff_ms ||
           c.source_count !== 21 || !isObject(c.metrics) ||
           c.metrics.archive_input_bar_count !== 14400 ||
+          Object.keys(c.source_presence_counts).length !== 0 ||
+          c.source_presence_unassessed_count !== 14400 ||
+          c.verification_status_counts.UNVERIFIED !== 14400 ||
+          c.archive_integrity_counts.CHECKSUM_VERIFIED !== 14400 ||
           c.metrics.metric_window_bar_count !== 8641 ||
           c.metrics.metric_window_missing_bars !== 0 ||
           !isObject(c.metrics.ewma) || c.metrics.ewma.status !== "BASELINE_ONLY" ||
