@@ -99,8 +99,12 @@ export function HistoricalContextView({ context }: { context: HistoricalArchiveC
             </div>
             <div className="info-card">
               <span>Historical Excursion {context.horizon}</span>
-              <strong>{excursion ? fmt(excursion.effective_non_overlapping_count, 0) + "/20" : "Chưa có"}</strong>
-              <small>{excursion?.status === "INSUFFICIENT_DATA" ? "Chưa đủ mẫu độc lập — không hiển thị percentile" :
+              <strong>{excursion ? (
+                excursion.status === "INSUFFICIENT_DATA"
+                  ? fmt(excursion.effective_non_overlapping_count, 0) + "/20 mẫu tối thiểu"
+                  : fmt(excursion.effective_non_overlapping_count, 0) + " mẫu độc lập"
+              ) : "Chưa có"}</strong>
+              <small>{excursion?.status === "INSUFFICIENT_DATA" ? "Chưa đủ 20 mẫu độc lập — không hiển thị percentile" :
                 excursion?.status === "VALID" ? "Đã đủ mẫu không chồng lấp" : "Không khả dụng"}</small>
             </div>
           </div>
