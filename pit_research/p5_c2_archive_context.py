@@ -214,7 +214,10 @@ class PinnedHistoricalCache:
             "native_last_closed_end_exclusive_ms": None,
             "lag_minutes_vs_native": None,
             "lag_minutes_vs_request": None,
-            "provenance_tier": "ARCHIVE_CHECKSUM_VERIFIED_RECONSTRUCTED",
+            "provenance_tier": (
+                "ARCHIVE_CHECKSUM_VERIFIED_RECONSTRUCTED"
+                if status in ("AVAILABLE", "PARTIAL") else "NO_VERIFIED_ARCHIVE"
+            ),
             "source_input_kind": "ARCHIVE_ONLY_RETROSPECTIVE",
             "source_presence_counts": (
                 {"NOT_EVALUATED_NO_NATIVE_RECEIPTS": 14_400}
