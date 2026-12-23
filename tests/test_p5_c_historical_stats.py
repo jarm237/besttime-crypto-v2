@@ -82,6 +82,27 @@ def test_c1b_full_50d_24h_reuses_p2_ewma_baseline_without_new_seeding():
     sensitivity = report["ewma_input_sensitivity"]
     assert sensitivity["full_input_bars"] == 14_400
     assert sensitivity["short_input_bars"] == 8_641
+    assert sensitivity["full_total_5m_return_count"] == 14_399
+    assert sensitivity["short_total_5m_return_count"] == 8_640
+    assert sensitivity["full_complete_4h_return_count"] == 299 * 48
+    assert sensitivity["short_complete_4h_return_count"] == 180 * 48
+    assert sensitivity["full_unused_initial_5m_return_count"] == 47
+    assert sensitivity["short_unused_initial_5m_return_count"] == 0
+    assert sensitivity["full_unused_prefix_first_open_ms"] == NOV_START
+    assert sensitivity["full_unused_prefix_last_open_ms"] == NOV_START + 46 * BAR_MS
+    assert sensitivity["full_input_seed_anchor_open_ms"] == NOV_START + 47 * BAR_MS
+    assert sensitivity["full_seed_first_block_end_open_ms"] == NOV_START + 95 * BAR_MS
+    assert sensitivity["short_input_seed_anchor_open_ms"] == AS_OF - 8_641 * BAR_MS
+    assert sensitivity["short_seed_first_block_end_open_ms"] == AS_OF - (8_641 - 48) * BAR_MS
+    assert sensitivity["full_seed_first_block_rv_4h"] >= 0.0
+    assert sensitivity["short_seed_first_block_rv_4h"] >= 0.0
+    assert sensitivity["full_seed_first_block_rv_4h"] != sensitivity["short_seed_first_block_rv_4h"]
+    assert sensitivity["full_initial_seed_retention_to_last_block"] == pytest.approx(
+        (.94 ** (4 / 24)) ** 298
+    )
+    assert sensitivity["short_initial_seed_retention_to_last_block"] == pytest.approx(
+        (.94 ** (4 / 24)) ** 179
+    )
     assert sensitivity["extra_complete_4h_blocks"] == 119
     assert 0.989 < sensitivity["lambda_4h"] < 0.991
     assert sensitivity["lambda_extra_block_retention"] == pytest.approx(0.293113460689)
