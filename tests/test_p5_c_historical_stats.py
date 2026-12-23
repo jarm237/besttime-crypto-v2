@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 
 import pytest
 
@@ -17,6 +18,7 @@ from pit_research.p5_c_historical_stats import (
 from pit_research.risk_contract import Horizon
 from pit_research.risk_geometry import OhlcBar, compute_ewma_reference
 from pit_research.p5_c_historical_stats import EXACT_INSTRUMENT
+from pit_research.p5_c1_archive_stats_cli import _assess_pinned_50d_pilot, _rehash_source_receipts
 
 AS_OF = int(datetime(2026, 12, 21, tzinfo=timezone.utc).timestamp() * 1000)
 NOV_START = int(datetime(2026, 11, 1, tzinfo=timezone.utc).timestamp() * 1000)
@@ -77,11 +79,27 @@ def test_c1b_full_50d_24h_reuses_p2_ewma_baseline_without_new_seeding():
     assert report["ewma_actual_contiguous_4h_blocks"] == 299
     assert report["ewma_effective_used_bar_count"] == 299 * 48 + 1
     assert report["warmup_bar_count"] == (299 - 180) * 48
+    sensitivity = report["ewma_input_sensitivity"]
+    assert sensitivity["full_input_bars"] == 14_400
+    assert sensitivity["short_input_bars"] == 8_641
+    assert sensitivity["extra_complete_4h_blocks"] == 119
+    assert 0.989 < sensitivity["lambda_4h"] < 0.991
+    assert sensitivity["lambda_extra_block_retention"] == pytest.approx(0.293113460689)
+    assert sensitivity["full_input_ann_vol_pct"] == report["ewma"][
+        "ewma_annualized_vol_pct_reference"
+    ]["value"]
     assert report["source_archive_gap_count"] == 0
     assert report["source_boundary_missing_bars"] == 0
     assert report["source_periods"][0] == "2026-11"
     assert report["source_periods"][1] == "2026-12-01"
     assert report["source_periods"][-1] == "2026-12-20"
+    assert report["archive_first_open_ms"] == NOV_START
+    assert report["archive_last_closed_open_ms"] == AS_OF - BAR_MS
+    assert report["archive_last_closed_close_ms"] == AS_OF - 1
+    assert report["source_period_diagnostics"][0]["header_present"] is True
+    assert report["source_period_diagnostics"][0]["timestamp_unit"] == "ms"
+    assert report["source_period_diagnostics"][0]["zero_volume_bar_count"] == 8_640
+    assert report["source_period_diagnostics"][-1]["last_close_ms"] == AS_OF - 1
     assert report["archive_as_of_ms"] == AS_OF
     assert report["rv"]["status"] == "VALID"
     assert report["ewma"]["status"] == "BASELINE_ONLY"
@@ -212,3 +230,52 @@ def test_c1b_rejects_source_zip_or_checksum_symlink_escaping_root(tmp_path):
             daily_start=(2026, 12, 1), daily_end=(2026, 12, 20),
             archive_cutoff_ms=AS_OF,
         )
+
+
+
+def test_c1b_pin_gate_recognizes_exact_50d_and_does_not_promote_72h_excursion():
+    periods = _periods()
+    results = {
+        h.value: calculate_archive_only_statistics(
+            periods, archive_cutoff_ms=AS_OF, horizon=h,
+        ) for h in (Horizon.H24, Horizon.H72)
+    }
+    gate = _assess_pinned_50d_pilot(periods, results)
+    assert gate["verdict"] == "PASS_PINNED_50D_SOURCE_WINDOW"
+    assert gate["failures"] == []
+    assert gate["expected_last_close_ms"] == AS_OF - 1
+    assert results["72H"]["historical_excursion"]["status"] == "INSUFFICIENT_DATA"
+    missing_bridge = _periods(missing_days=(1,))
+    faulty = {
+        h.value: calculate_archive_only_statistics(
+            missing_bridge, archive_cutoff_ms=AS_OF, horizon=h,
+        ) for h in (Horizon.H24, Horizon.H72)
+    }
+    failed = _assess_pinned_50d_pilot(missing_bridge, faulty)
+    assert failed["verdict"] == "FAIL_PINNED_50D_SOURCE_WINDOW"
+    assert failed["failures"]
+
+
+def test_c1b_offline_receipts_include_both_zip_and_checksum_file_sha(tmp_path):
+    root = tmp_path / "archives"
+    (root / "monthly").mkdir(parents=True)
+    blob = b"synthetic ZIP receipt bytes, NOT A VALID BINANCE ARCHIVE"
+    digest = sha256(blob).hexdigest()
+    name = "BTCUSDT-5m-2026-11.zip"
+    (root / "monthly" / name).write_bytes(blob)
+    checksum_bytes = f"{digest}  {name}\r\n".encode("utf-8")
+    (root / "monthly" / (name + ".CHECKSUM")).write_bytes(checksum_bytes)
+    source = replace(_periods()[0], zip_sha256=digest)
+    receipts = _rehash_source_receipts(root, (source,))
+    assert len(receipts) == 1
+    receipt = receipts[0]
+    assert receipt["zip_sha256_rehashed"] == digest
+    assert receipt["checksum_sha256"] == sha256(checksum_bytes).hexdigest()
+    assert receipt["checksum_declared_name"] == name
+    assert receipt["actual_download_url_and_timestamp_receipt"] == "OPERATOR_SEPARATE_RECEIPT_REQUIRED"
+    assert receipt["official_download_url_expected"].endswith("/monthly/klines/BTCUSDT/5m/" + name)
+    (root / "monthly" / (name + ".CHECKSUM")).write_text(
+        f"{'0'*64}  {name}\n", encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="changed after verified load"):
+        _rehash_source_receipts(root, (source,))
