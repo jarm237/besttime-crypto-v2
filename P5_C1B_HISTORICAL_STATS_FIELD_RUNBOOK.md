@@ -77,3 +77,23 @@ The original P2 public metric uses `clean_float(..., digits=4)` for the annualiz
 For seed attenuation P2 actually performs **N−1** recursion updates after the first complete 4H block, so `lambda_4h^179` and `lambda_4h^298` are the precise original-initialization retention factors for 180 and 299 blocks, respectively; `lambda_4h^180=0.94^30` and `lambda_4h^300=0.94^50` are convenient calendar approximations, not the exact P2 step counts.
 
 Native-PIT is not read by this CLI. No archive bar may be described as `DIRECT_NATIVE_ARCHIVE_MATCH` merely because it falls inside the B2 dates.
+
+
+### Exact seed RV values and the 47-return prefix (2026-12-23 refinement)
+
+Read `ewma_input_sensitivity` for each horizon. New scalar fields include
+`full_seed_first_block_rv_4h` and `short_seed_first_block_rv_4h`, plus
+`full_seed_first_block_end_open_ms` and `short_seed_first_block_end_open_ms`.
+These are the **unrounded 4H realized-variance sums of 48 close-to-close
+5m squared log returns** that P2 seeds into its recursive variance; they
+are **not** annualized volatility percentages or calibrated risks.
+
+At pinned cutoff `2026-12-21T00:00:00Z`:
+
+- Full Nov01–Dec20 input: **14,400 bars, 14,399 available returns**, **299 complete 4H blocks = 14,352 used returns**, **47 unused initial returns**. The source bars from `2026-11-01T00:00:00Z` through `03:50:00Z` precede P2's first *used* anchor open at `03:55:00Z`; its seed block ends at the `07:55:00Z` bar open.
+- Exact trailing 30D input: **8,641 bars, 8,640 returns**, **180 blocks = 8,640 used returns**, **zero unused prefix returns**, with seed anchor at `2026-11-20T23:55:00Z` and seed block ending at the `2026-11-21T03:55:00Z` bar open.
+- The 47 unused returns are **not missing exchange candles**, a source gap, or an error at the November→December file boundary. The loader still must verify **14,400/14,400** candles with zero gaps.
+- Compare the actual unrounded 4H RV values of these two seed blocks and the actual unrounded final annualized-vol references. Their difference is a descriptive observation, not a hard pass/fail economic threshold. Code integrity requires the 180 shared trailing blocks to match exactly and both unrounded diagnostics to round to P2's original 4-decimal outputs.
+- Exact retention of the original seed after `N` complete blocks is `lambda_4h^(N-1)`: **~15.7875% for 180 blocks**, **~4.6275% for 299 blocks**. These weights are coefficients on the seed *variance state*, **not** percentages of final annualized-vol output or proof of convergence.
+
+The single-source facts to check in real JSON are `full_total_5m_return_count=14399`, `full_complete_4h_return_count=14352`, `full_unused_initial_5m_return_count=47` and `short_unused_initial_5m_return_count=0`. Use `full_unused_prefix_first_open_ms` / `full_unused_prefix_last_open_ms` to distinguish a natural block remainder from missing archive days. Do not describe these unused 47 returns as 47 rejected/missing candles.
