@@ -99,7 +99,8 @@ export function ReportView({ bundle, rawText, source }: Props) {
     <div className="report">
       <section className="report-hero card" aria-label="Thông tin giá và nguồn dữ liệu">
         <div className="report-headline">
-          <div><span className="eyebrow">BẢN TỔNG QUAN</span><h2>{bundle.instrument.symbol}</h2>
+          <div><span className="eyebrow">{bundle.historical_context ?
+              "TRẠNG THÁI NATIVE-PIT TẠI THỜI ĐIỂM BÁO CÁO" : "BẢN TỔNG QUAN"}</span><h2>{bundle.instrument.symbol}</h2>
             <p>{marketTypeLabel(bundle.instrument.instrument_type)} · {bundle.horizon === "4H" ? "4 giờ" : bundle.horizon === "24H" ? "24 giờ" : "72 giờ"}</p>
           </div>
           <span className={`state-pill state-${state.tone}`}>{state.title}</span>
