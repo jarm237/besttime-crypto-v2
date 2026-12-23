@@ -359,6 +359,8 @@ describe("P5-C2: lịch sử archive phải tách khỏi Native-PIT hiện tại
     expect(html).toContain("90,69%");
     expect(html).toContain("-11,47 điểm %");
     expect(html).toContain("BASELINE_ONLY");
+    expect(html).toContain("49 mẫu độc lập");
+    expect(html).not.toContain("49/20");
     expect(html).toContain("3.744");
     expect(html).toContain("10.656");
     expect(html).toContain("908 nến archive-only");
