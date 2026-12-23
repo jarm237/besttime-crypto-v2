@@ -260,6 +260,13 @@ class PinnedHistoricalCache:
             result = self._base("UNAVAILABLE", "UNSUPPORTED_HISTORICAL_INSTRUMENT_OR_HORIZON")
             result["horizon"] = horizon
             return result
+        if request_as_of_ms < PINNED_CUTOFF_MS:
+            # A fixed retrospective cache must never be served to an earlier
+            # operational request clock as though future bars were available.
+            result = self._base("UNAVAILABLE", "ARCHIVE_CUTOFF_AFTER_REQUEST")
+            result["horizon"] = horizon
+            result["native_snapshot_as_of_ms"] = request_as_of_ms
+            return result
 
         with self._lock:
             generation = self._generation
