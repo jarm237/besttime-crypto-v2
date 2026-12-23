@@ -247,8 +247,7 @@ def _report(root: Path, at: str, params: dict[str, Any], *, position: bool,
     if historical_cache is not None:
         bundle["historical_context"] = historical_cache.context(
             request_as_of_ms=parse_utc_iso_to_ms(at),
-            native_last_closed_utc=brief.snapshot_summary.get("last_closed_bar_utc")
-                if isinstance(brief.snapshot_summary, dict) else None,
+            native_last_closed_utc=bundle["market_brief"]["snapshot_summary"].get("last_closed_bar_utc"),
             horizon=horizon,
             instrument=(instrument.venue, instrument.instrument_type, instrument.symbol),
         )
