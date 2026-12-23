@@ -426,6 +426,7 @@ export function parseRiskWebBundle(value: unknown): RiskWebBundle {
   // operational fields. Its 50D source counts are *not* Native overlap counts.
   if (bundle.historical_context !== undefined) {
     const c = bundle.historical_context;
+    const hasVerifiedArchive = isObject(c) && (c.status === "AVAILABLE" || c.status === "PARTIAL");
     if (!isObject(c) || c.schema_version !== "besttime-p5-c2-historical-context-v1" ||
         !["AVAILABLE", "PARTIAL", "UNAVAILABLE", "INVALID_ARCHIVE"].includes(String(c.status)) ||
         c.assessment_kind !== "RETROSPECTIVE_DESCRIPTIVE_NOT_PIT" ||
@@ -434,8 +435,13 @@ export function parseRiskWebBundle(value: unknown): RiskWebBundle {
         c.window_start_ms !== Date.UTC(2026, 10, 1) ||
         c.window_end_ms !== Date.UTC(2026, 11, 21) - 1 ||
         !isObject(c.source_scope_counts) ||
-        c.source_scope_counts.IN_B2_TESTED_DATES !== 3744 ||
-        c.source_scope_counts.OUTSIDE_B2_TESTED_DATES !== 10656 ||
+        (hasVerifiedArchive ? (
+          c.source_scope_counts.IN_B2_TESTED_DATES !== 3744 ||
+          c.source_scope_counts.OUTSIDE_B2_TESTED_DATES !== 10656
+        ) : (
+          c.source_scope_counts.IN_B2_TESTED_DATES !== 0 ||
+          c.source_scope_counts.OUTSIDE_B2_TESTED_DATES !== 0
+        )) ||
         c.b2_per_bar_direct_match_count !== null ||
         c.historical_first_seen_utc !== null ||
         c.horizon !== bundle.horizon ||
@@ -444,7 +450,7 @@ export function parseRiskWebBundle(value: unknown): RiskWebBundle {
         !isObject(c.archive_integrity_counts)) {
       throw new Error("Ngữ cảnh lịch sử không đúng contract provenance/cutoff P5-C2");
     }
-    const available = c.status === "AVAILABLE" || c.status === "PARTIAL";
+    const available = hasVerifiedArchive;
     if (available) {
       if (c.archive_as_of_ms !== c.archive_cutoff_ms ||
           c.source_count !== 21 || !isObject(c.metrics) ||
