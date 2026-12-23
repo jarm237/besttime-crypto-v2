@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from hashlib import sha256
+import http.client
 import json
 from pathlib import Path
 import threading
@@ -215,3 +216,80 @@ def test_c2_symlink_protected_source_detection(tmp_path):
         pytest.skip("Symlink fixture not permitted by OS")
     with pytest.raises(ValueError, match="ARCHIVE_PATH_ESCAPE"):
         c2._bounded_sources(root)
+
+
+
+def test_c2_p4_http_get_post_add_sibling_without_changing_native_baseline(
+    tmp_path, monkeypatch,
+):
+    """Real loopback GET+POST paths, but deterministic synthetic archive/P2 fixture."""
+    pit = tmp_path / "pit"
+    root = tmp_path / "archive"
+    pit.mkdir()
+    root.mkdir()
+    source = root / "fixture.zip"
+    checksum = root / "fixture.zip.CHECKSUM"
+    source.write_bytes(b"dummy ZIP, not actual Binance source")
+    checksum.write_bytes(b"dummy checksum, not actual Binance receipt")
+
+    monkeypatch.setattr(c2, "_load_generation", lambda r: stub_generation(r, source, checksum))
+    def native_snapshot(req, *, evidence_root):
+        assert evidence_root == pit
+        assert req.historical_replay_mode is False
+        return build_shared_market_snapshot(req)
+    monkeypatch.setattr(api, "load_shared_market_snapshot", native_snapshot)
+    fixed = datetime(2026, 12, 23, 18, 2, tzinfo=timezone.utc)
+    server = api.LocalROHTTPServer(
+        pit, port=0, clock_fn=lambda: fixed,
+        historical_archive_root=root,
+    )
+    worker = threading.Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    port = server.server_address[1]
+    headers = {"Host": f"127.0.0.1:{port}", "Origin": "http://127.0.0.1:5173"}
+    try:
+        def request(method: str, path: str, data=None):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=8)
+            payload = json.dumps(data).encode() if data is not None else None
+            hh = {**headers, **({"Content-Type": "application/json"} if payload is not None else {})}
+            conn.request(method, path, body=payload, headers=hh)
+            response = conn.getresponse()
+            content = response.read()
+            code = response.status
+            conn.close()
+            return code, json.loads(content)
+        query = ("?venue=binance_um&instrument_type=usd_m_perpetual"
+                 "&symbol=BTCUSDT&horizon=24H&max_age_seconds=900")
+        code, get_result = request("GET", "/api/v1/market-risk" + query)
+        assert code == 200
+        assert get_result["market_brief"]["snapshot_summary"]["reference_price"] is None
+        assert get_result["market_brief"]["snapshot_summary"]["freshness_status"] == "MISSING"
+        assert get_result["historical_context"]["status"] == "AVAILABLE"
+        assert get_result["historical_context"]["lag_minutes_vs_request"] == 3962
+        assert get_result["historical_context"]["metrics"]["ewma"]["status"] == "BASELINE_ONLY"
+        assert get_result["historical_context"]["metrics"]["ewma_input_sensitivity"][
+            "unrounded_difference_percentage_points"
+        ] == pytest.approx(-11.471336029168057)
+
+        payload = {
+            "venue": "binance_um", "instrument_type": "usd_m_perpetual",
+            "symbol": "BTCUSDT", "horizon": "24H",
+            "decision_origin": "HYPOTHETICAL_USER_PLAN",
+            "position": {"side": "LONG", "entry_price": 60000, "quantity_base": 0.1},
+        }
+        code, post_result = request("POST", "/api/v1/position-review", payload)
+        assert code == 200
+        assert post_result["position_review"] is not None
+        assert post_result["market_brief"] == get_result["market_brief"]
+        assert post_result["historical_context"] == get_result["historical_context"]
+
+        source.write_bytes(b"source changed after cache startup")
+        code, invalidated = request("GET", "/api/v1/market-risk" + query)
+        assert code == 200
+        assert invalidated["historical_context"]["status"] == "INVALID_ARCHIVE"
+        assert invalidated["historical_context"]["metrics"] is None
+        assert invalidated["market_brief"] == get_result["market_brief"]
+    finally:
+        server.shutdown()
+        server.server_close()
+        worker.join(timeout=5)
