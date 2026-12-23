@@ -35,3 +35,32 @@ Example PowerShell invocation (one line, stdout redirected outside the archive a
 Future P4 cache key must bind **both** ZIP and .CHECKSUM metadata and SHA256 (including checksum declared filename), exact period/feed and source receipt. Load/verify once per immutable generation; HTTP requests must not repeatedly rehash archives. File metadata alone is not cryptographic integrity verification.
 
 No Native-PIT gap filling, no HAR-RV outcomes read, `LIVE_TRADING=DISABLED`.
+
+
+## Exact JSON replay acceptance checks (do not infer from fixture CI)
+
+The offline CLI now produces `pinned_field_gate.verdict` and `source_receipts` after checksum-first parsing. For the **pinned** Nov2026 + Dec01..20 window, require:
+
+| Field | Expected |
+|---|---|
+| `pinned_field_gate.verdict` | `PASS_PINNED_50D_SOURCE_WINDOW`, failures=[] |
+| `source_receipts` | **21 entries**: one Nov monthly and 20 Dec daily; every source ZIP **rehashed against parsed SHA** and every named `.CHECKSUM` also SHA-256 fingerprinted |
+| `horizons["24H"].archive_input_bar_count` | **14,400**; zero source period, source-boundary or within-span missing bars |
+| `archive_first_open_ms` / `archive_last_closed_open_ms` | **2026-11-01T00:00:00Z** / **2026-12-20T23:55:00Z** |
+| `archive_last_closed_close_ms` | **2026-12-20T23:59:59.999Z** (exactly `archive_cutoff_ms - 1`) |
+| `metric_window_bar_count` / `metric_window_missing_bars` | **8,641** / **0**, cutoff pinned at Dec21 00:00Z |
+| `source_period_diagnostics` | For **each source**: `header_present`, `timestamp_unit=ms`, `zero_volume_bar_count`, `zero_trade_bar_count`, first/last open & last close, duplicate/missing count. **Zero-volume valid candles are counted, not rejected.** |
+| Historical excursion | **49** non-overlapping matured 24H (valid) and **16** 72H (`INSUFFICIENT_DATA` at min 20) |
+| EWMA | Both horizons keep **`BASELINE_ONLY`**; show input lengths, seed anchors, 4H blocks and actual numeric difference between 50D and exactly 30D input. |
+
+The `.CHECKSUM` SHA-256 hashes in `source_receipts` refer to **checksum-file bytes**, not ZIP digests. Each receipt has the expected official Binance Vision URL, **which is not itself proof of the operator's actual download source/time**. Retain a separate download receipt containing observed URL, HTTP status, UTC download time and bytes/hash, then publish the locally generated JSON's original SHA-256. Do not store source or derived files under the Native-PIT or HAR-RV roots.
+
+### Important EWMA lambda correction
+
+Existing P2 uses `EWMA_LAMBDA_1D=0.94` and **`EWMA_LAMBDA_4H=0.94^(4/24)=0.9897404249`**. Thus for the 119 *extra complete* 4H RV blocks (299 vs 180), `lambda_4h^119 ≈ 0.29311346` (**29.31%**), **not** `0.94^119 ≈ 0.000634` (**0.0634%**). This retention factor does **not** by itself equal the final forecast's measured seed contribution; use `ewma_input_sensitivity` for the actual comparison of the P2 numerical reference on *50D vs exactly 30D*. The report records both annualized-vol percentages, difference in percentage points, relative percentage, 4H lambda and the precise effective input lengths. No changes to P2 seeding are permitted.
+
+### Later display / scope (not part of PR #11)
+
+React/P4 must label every historical metric by its **own** `archive_as_of_ms`, not "current RV". An archive cutoff at **2026-12-21T00:00:00Z** is **2026-12-21 07:00 ICT**; the displayed lag from Native-PIT/request must be calculated dynamically, not hardcoded as 2.3 days. Show `BASELINE_ONLY` and **16/20** for 72H, plus a clear contrast of **within B2 overlap scope (Dec08–20)** versus **Nov01–Dec07 checksum-only outside B2**; the offline PR #11 explicitly has **not** loaded native receipts and cannot label all bars in B2 dates as directly matched.
+
+If 72H matured-window coverage is later a product priority, a **separate** optional October 2026 monthly verified source could extend complete history to 81 days. With P2's UTC anchoring that would mathematically yield **80 non-overlap 24H and 26 non-overlap 72H windows** (subject to real source continuity), clearing min 20 for 72H. **Do not add October to the current 21-file PR #11 pilot.**
