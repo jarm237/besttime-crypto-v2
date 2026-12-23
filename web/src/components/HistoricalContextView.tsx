@@ -106,7 +106,7 @@ export function HistoricalContextView({ context }: { context: HistoricalArchiveC
           <p className="section-note">
             Provenance: {fmt(context.source_scope_counts.IN_B2_TESTED_DATES, 0)} nến nằm trong
             {" "}ngày B2 (08–20/12); {fmt(context.source_scope_counts.OUTSIDE_B2_TESTED_DATES, 0)}
-            {" "}nến nằm ngoài B2 (01/11–07/12). Tất cả là **đầu vào archive** được kiểm checksum.
+            {" "}nến nằm ngoài B2 (01/11–07/12). Tất cả là đầu vào archive được kiểm checksum.
             Báo cáo này không đối chiếu receipt Native-PIT theo từng nến và không khẳng định
             mọi nến trong ngày B2 đều đã matched. Biên bản B2 trước đây ghi nhận 908 nến archive-only.
           </p>
