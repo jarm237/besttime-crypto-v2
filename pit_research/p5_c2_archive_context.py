@@ -81,7 +81,10 @@ def _error_status(error: Exception) -> tuple[str, str]:
 
 
 def _check_root(root: Path, pit_root: Path, har_rv_root: Path | None) -> Path:
-    source = root.expanduser().resolve(strict=True)
+    raw_source = root.expanduser()
+    if not raw_source.exists():
+        raise FileNotFoundError("ARCHIVE_ROOT_MISSING")
+    source = raw_source.resolve(strict=True)
     pit = pit_root.expanduser().resolve()
     if source == pit or source.is_relative_to(pit) or pit.is_relative_to(source):
         raise ValueError("ARCHIVE_OVERLAPS_NATIVE_PIT")
@@ -96,7 +99,6 @@ def _check_root(root: Path, pit_root: Path, har_rv_root: Path | None) -> Path:
 
 def _bounded_sources(root: Path) -> tuple[Path, ...]:
     paths: list[Path] = []
-    names = ["2026-11"]
     for index, period in enumerate(
         ["2026-11"] + [f"2026-12-{day:02d}" for day in range(1, 21)]
     ):
@@ -188,7 +190,7 @@ class PinnedHistoricalCache:
             self._root = root
             self._generation = _load_generation(root)
             self._status, self._reason = "AVAILABLE", "NONE"
-        except Exception as exc:
+        except (FileNotFoundError, OSError, ValueError, TypeError) as exc:
             # No absolute paths, secret source rows or ZIP contents in API.
             self._status, self._reason = _error_status(exc)
             if "ARCHIVE_OVERLAPS" in str(exc):
