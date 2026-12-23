@@ -117,6 +117,9 @@ def test_c2_startup_only_generation_and_stat_invalidation(tmp_path, monkeypatch)
     assert invalid["reason_code"] == "ARCHIVE_CHANGED"
     assert invalid["metrics"] is None
     assert invalid["archive_as_of_ms"] is None
+    assert invalid["source_presence_counts"] == {}
+    assert invalid["verification_status_counts"] == {}
+    assert invalid["archive_integrity"] == "NOT_VERIFIED"
     # Invalidation is sticky even if file is later restored to its original metadata.
     assert len(calls) == 1
 
