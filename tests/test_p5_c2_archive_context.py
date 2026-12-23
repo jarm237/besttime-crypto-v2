@@ -94,6 +94,10 @@ def test_c2_startup_only_generation_and_stat_invalidation(tmp_path, monkeypatch)
         "IN_B2_TESTED_DATES": 3_744, "OUTSIDE_B2_TESTED_DATES": 10_656
     }
     assert first["b2_per_bar_direct_match_count"] is None
+    assert first["source_presence_counts"] == {}
+    assert first["source_presence_unassessed_count"] == 14_400
+    assert first["verification_status_counts"] == {"UNVERIFIED": 14_400}
+    assert first["archive_integrity_counts"] == {"CHECKSUM_VERIFIED": 14_400}
     assert len(calls) == 1  # no new ZIP open/re-hash/reload on requests
 
     earlier_native_close = datetime.fromtimestamp(
@@ -120,6 +124,8 @@ def test_c2_startup_only_generation_and_stat_invalidation(tmp_path, monkeypatch)
     assert invalid["archive_as_of_ms"] is None
     assert invalid["source_presence_counts"] == {}
     assert invalid["verification_status_counts"] == {}
+    assert invalid["archive_integrity_counts"] == {}
+    assert invalid["source_presence_unassessed_count"] == 0
     assert invalid["archive_integrity"] == "NOT_VERIFIED"
     # Invalidation is sticky even if file is later restored to its original metadata.
     assert len(calls) == 1
