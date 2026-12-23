@@ -88,6 +88,27 @@ def test_c1b_full_50d_24h_reuses_p2_ewma_baseline_without_new_seeding():
     assert sensitivity["full_input_ann_vol_pct"] == report["ewma"][
         "ewma_annualized_vol_pct_reference"
     ]["value"]
+    assert sensitivity["p2_4h_block_alignment"] == "BACKWARD_FROM_LAST_CLOSED_BAR"
+    assert sensitivity["shared_trailing_4h_block_count"] == 180
+    assert sensitivity["shared_trailing_4h_block_mismatch_count"] == 0
+    assert sensitivity["shared_trailing_4h_blocks_exactly_aligned"] is True
+    assert sensitivity["full_seed_anchor_phase_ms"] == 4 * 3_600_000 - BAR_MS
+    assert sensitivity["short_seed_anchor_phase_ms"] == 4 * 3_600_000 - BAR_MS
+    assert sensitivity["full_seed_first_block_end_phase_ms"] == 4 * 3_600_000 - BAR_MS
+    assert sensitivity["short_seed_first_block_end_phase_ms"] == 4 * 3_600_000 - BAR_MS
+    assert sensitivity["latest_4h_block_end_open_ms"] == AS_OF - BAR_MS
+    assert sensitivity["precision_diagnostic_parity"] == "MATCHES_P2_ROUNDED_4DP"
+    assert sensitivity["p2_formatted_vol_pct_digits"] == 4
+    assert round(sensitivity["full_input_unrounded_ann_vol_pct"], 4) == (
+        sensitivity["full_input_ann_vol_pct"]
+    )
+    assert round(sensitivity["short_input_unrounded_ann_vol_pct"], 4) == (
+        sensitivity["short_input_ann_vol_pct"]
+    )
+    assert sensitivity["unrounded_difference_percentage_points"] == pytest.approx(
+        sensitivity["full_input_unrounded_ann_vol_pct"] -
+        sensitivity["short_input_unrounded_ann_vol_pct"]
+    )
     assert report["source_archive_gap_count"] == 0
     assert report["source_boundary_missing_bars"] == 0
     assert report["source_periods"][0] == "2026-11"
