@@ -105,8 +105,11 @@ def _bounded_sources(root: Path) -> tuple[Path, ...]:
         kind = "monthly" if index == 0 else "daily"
         name = f"BTCUSDT-5m-{period}.zip"
         for suffix, limit in (("", MAX_ARCHIVE_ZIP_BYTES), (".CHECKSUM", MAX_ARCHIVE_CHECKSUM_BYTES)):
-            file = (root / kind / (name + suffix)).resolve(strict=True)
-            if not file.is_relative_to(root) or not file.is_file():
+            logical = root / kind / (name + suffix)
+            file = logical.resolve(strict=True)
+            # Reject even in-root symlinks: after startup a retargeted
+            # logical name must never bypass the cached fingerprint.
+            if file != logical or not file.is_relative_to(root) or not file.is_file():
                 raise ValueError("ARCHIVE_PATH_ESCAPE_OR_NON_FILE")
             if file.stat().st_size > limit:
                 raise ValueError("ARCHIVE_SIZE_LIMIT")
