@@ -7,6 +7,7 @@ This adapter deliberately does not infer native overlap or first-seen evidence.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import math
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,8 @@ from .archive_verified import (
 )
 from .risk_contract import Horizon, InstrumentIdentity
 from .risk_geometry import (
-    EWMA_LAMBDA_4H, OhlcBar, compute_ewma_reference,
+    EWMA_LAMBDA_4H, EWMA_MIN_WARMUP_4H_STEPS, FOUR_H_MS,
+    HOURS_PER_YEAR, QLIKE_FLOOR, OhlcBar, compute_ewma_reference,
     compute_excursion_distribution, compute_realized_volatility,
 )
 
@@ -45,6 +47,52 @@ def _trailing_contiguous_count(bars: tuple[OhlcBar, ...]) -> int:
             break
         n += 1
     return n
+
+
+
+def _diagnose_unrounded_p2_ewma(
+    bars: tuple[OhlcBar, ...], horizon: Horizon,
+) -> dict[str, Any]:
+    """Mirror P2's *existing* backward 48-return block boundaries and recursion.
+
+    Diagnostic only. compute_ewma_reference remains the authoritative output.
+    Each block is identified by its anchor bar and last 5m bar opening times.
+    """
+    bars_per_4h = FOUR_H_MS // BAR_MS
+    end_idx = len(bars) - 1
+    reverse_blocks: list[tuple[float, int, int]] = []
+    while end_idx - bars_per_4h >= 0:
+        start_idx = end_idx - bars_per_4h
+        rv_block = 0.0
+        for i in range(start_idx + 1, end_idx + 1):
+            if bars[i].open_time_ms - bars[i - 1].open_time_ms != BAR_MS:
+                raise ValueError("P2 EWMA diagnostic requires contiguous 4H inputs")
+            r = math.log(bars[i].close / bars[i - 1].close)
+            rv_block += r * r
+        reverse_blocks.append((
+            rv_block, bars[start_idx].open_time_ms, bars[end_idx].open_time_ms
+        ))
+        end_idx = start_idx
+    blocks = tuple(reversed(reverse_blocks))
+    if len(blocks) < EWMA_MIN_WARMUP_4H_STEPS:
+        raise ValueError("P2 EWMA diagnostic requires 180 complete 4H blocks")
+    variance = blocks[0][0]
+    for rv_block, _, _ in blocks[1:]:
+        variance = EWMA_LAMBDA_4H * variance + (1.0 - EWMA_LAMBDA_4H) * rv_block
+    horizon_variance = max(horizon.four_h_blocks * variance, QLIKE_FLOOR)
+    annualized_vol_pct = math.sqrt(
+        horizon_variance * (HOURS_PER_YEAR / horizon.hours)
+    ) * 100.0
+    return {
+        "blocks": blocks,
+        "unrounded_ann_vol_pct": annualized_vol_pct,
+        "unrounded_variance_per_horizon": horizon_variance,
+        "seed_anchor_open_ms": blocks[0][1],
+        "seed_first_block_end_open_ms": blocks[0][2],
+        "latest_block_end_open_ms": blocks[-1][2],
+        "first_block_anchor_phase_ms": blocks[0][1] % FOUR_H_MS,
+        "first_block_end_phase_ms": blocks[0][2] % FOUR_H_MS,
+    }
 
 
 def calculate_archive_only_statistics(
@@ -135,7 +183,27 @@ def calculate_archive_only_statistics(
         short_pct = short_30d_ewma["ewma_annualized_vol_pct_reference"]["value"]
         if not isinstance(full_pct, (int, float)) or not isinstance(short_pct, (int, float)):
             raise ValueError("P2 EWMA annualized-vol reference is not numeric")
-        extra_blocks = n_4h_blocks - 180
+        full_precision = _diagnose_unrounded_p2_ewma(bars, horizon)
+        short_precision = _diagnose_unrounded_p2_ewma(
+            bars[-EWMA_30D_BARS:], horizon,
+        )
+        full_blocks = full_precision["blocks"]
+        short_blocks = short_precision["blocks"]
+        shared_block_disagreements = sum(
+            full != short
+            for full, short in zip(full_blocks[-len(short_blocks):], short_blocks)
+        )
+        if (
+            len(full_blocks) != n_4h_blocks
+            or len(short_blocks) != EWMA_MIN_WARMUP_4H_STEPS
+            or shared_block_disagreements
+            or round(full_precision["unrounded_ann_vol_pct"], 4) != full_pct
+            or round(short_precision["unrounded_ann_vol_pct"], 4) != short_pct
+        ):
+            raise ValueError("P2 EWMA full/30D 4H block phase or precision parity failed")
+        extra_blocks = n_4h_blocks - len(short_blocks)
+        full_raw = full_precision["unrounded_ann_vol_pct"]
+        short_raw = short_precision["unrounded_ann_vol_pct"]
         seed_sensitivity = {
             "comparison": "P2_IDENTICAL_FORMULA_50D_VS_EXACT_30D_INPUT",
             "full_input_bars": len(bars),
@@ -151,6 +219,24 @@ def calculate_archive_only_statistics(
             ),
             "full_input_seed_anchor_open_ms": seed_open,
             "short_input_seed_anchor_open_ms": bars[-EWMA_30D_BARS].open_time_ms,
+            "p2_4h_block_alignment": "BACKWARD_FROM_LAST_CLOSED_BAR",
+            "shared_trailing_4h_block_count": len(short_blocks),
+            "shared_trailing_4h_block_mismatch_count": shared_block_disagreements,
+            "shared_trailing_4h_blocks_exactly_aligned": True,
+            "full_seed_anchor_phase_ms": full_precision["first_block_anchor_phase_ms"],
+            "short_seed_anchor_phase_ms": short_precision["first_block_anchor_phase_ms"],
+            "full_seed_first_block_end_phase_ms": full_precision["first_block_end_phase_ms"],
+            "short_seed_first_block_end_phase_ms": short_precision["first_block_end_phase_ms"],
+            "latest_4h_block_end_open_ms": full_precision["latest_block_end_open_ms"],
+            "p2_formatted_vol_pct_digits": 4,
+            "full_input_unrounded_ann_vol_pct": full_raw,
+            "short_input_unrounded_ann_vol_pct": short_raw,
+            "unrounded_difference_percentage_points": full_raw - short_raw,
+            "unrounded_relative_difference_pct": (
+                None if short_raw == 0 else (full_raw - short_raw) * 100.0 / abs(short_raw)
+            ),
+            "precision_diagnostic_parity": "MATCHES_P2_ROUNDED_4DP",
+
             "status": "DESCRIPTIVE_SEED_SENSITIVITY_NOT_CALIBRATED",
         }
 
