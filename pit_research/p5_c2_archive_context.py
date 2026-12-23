@@ -219,12 +219,19 @@ class PinnedHistoricalCache:
                 if status in ("AVAILABLE", "PARTIAL") else "NO_VERIFIED_ARCHIVE"
             ),
             "source_input_kind": "ARCHIVE_ONLY_RETROSPECTIVE",
-            "source_presence_counts": (
-                {"NOT_EVALUATED_NO_NATIVE_RECEIPTS": 14_400}
-                if status in ("AVAILABLE", "PARTIAL") else {}
+            # Source presence and Native/Archive overlap status cannot be
+            # inferred from checksum-verified archive input. Explicitly keep
+            # these axes separate from archive file-integrity verification.
+            "source_presence_counts": {},
+            "source_presence_unassessed_count": (
+                14_400 if status in ("AVAILABLE", "PARTIAL") else 0
             ),
             "verification_status_counts": (
-                {"ARCHIVE_CHECKSUM_VERIFIED": 14_400}
+                {"UNVERIFIED": 14_400}
+                if status in ("AVAILABLE", "PARTIAL") else {}
+            ),
+            "archive_integrity_counts": (
+                {"CHECKSUM_VERIFIED": 14_400}
                 if status in ("AVAILABLE", "PARTIAL") else {}
             ),
             "archive_integrity": (
