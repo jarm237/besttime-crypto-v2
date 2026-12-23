@@ -126,6 +126,9 @@ def test_c2_startup_only_generation_and_stat_invalidation(tmp_path, monkeypatch)
     assert invalid["verification_status_counts"] == {}
     assert invalid["archive_integrity_counts"] == {}
     assert invalid["source_presence_unassessed_count"] == 0
+    assert invalid["source_scope_counts"] == {
+        "IN_B2_TESTED_DATES": 0, "OUTSIDE_B2_TESTED_DATES": 0
+    }
     assert invalid["archive_integrity"] == "NOT_VERIFIED"
     # Invalidation is sticky even if file is later restored to its original metadata.
     assert len(calls) == 1
