@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { ReportView } from "./ReportView";
 import { parseRiskWebBundle } from "../types/riskContract";
-import type { RiskWebBundle } from "../types/riskContract";
+import type { RiskWebBundle, HistoricalArchiveContext } from "../types/riskContract";
+import { HistoricalContextView } from "./HistoricalContextView";
 
 function makeBundle(): RiskWebBundle {
   const instrument = { venue: "binance_um", instrument_type: "usd_m_perpetual", symbol: "BTCUSDT" };
@@ -292,5 +293,112 @@ describe("P4 giá tham chiếu và Entry là hai giá trị độc lập", () =>
     expect(html).toContain("45.957,3");
     expect(html).toContain("45.101,10");
     expect(html).toContain("Entry giả định khác giá tham chiếu");
+  });
+});
+
+
+function withPinnedHistoricalContext() {
+  const b = makeBundle();
+  return {
+    ...b,
+    historical_context: {
+      schema_version: "besttime-p5-c2-historical-context-v1",
+      status: "AVAILABLE", reason_code: "NONE",
+      assessment_kind: "RETROSPECTIVE_DESCRIPTIVE_NOT_PIT",
+      archive_cutoff_ms: Date.UTC(2026, 11, 21),
+      window_start_ms: Date.UTC(2026, 10, 1),
+      window_end_ms: Date.UTC(2026, 11, 21) - 1,
+      archive_as_of_ms: Date.UTC(2026, 11, 21),
+      native_snapshot_as_of_ms: Date.UTC(2026, 11, 23, 18, 2),
+      native_last_closed_end_exclusive_ms: null,
+      lag_minutes_vs_native: null,
+      lag_minutes_vs_request: 3962,
+      source_count: 21,
+      generation_id: "fixture-seal",
+      provenance_tier: "ARCHIVE_CHECKSUM_VERIFIED_RECONSTRUCTED",
+      source_presence_counts: { NOT_EVALUATED_NO_NATIVE_RECEIPTS: 14400 },
+      verification_status_counts: { ARCHIVE_CHECKSUM_VERIFIED: 14400 },
+      source_scope_counts: { IN_B2_TESTED_DATES: 3744, OUTSIDE_B2_TESTED_DATES: 10656 },
+      b2_per_bar_direct_match_count: null,
+      historical_first_seen_utc: null,
+      horizon: "24H",
+      metrics: {
+        archive_input_bar_count: 14400,
+        metric_window_bar_count: 8641,
+        metric_window_missing_bars: 0,
+        trailing_contiguous_bars: 14400,
+        warmup_bar_count: 5712,
+        pre_window_loaded_bar_count: 5759,
+        unused_initial_5m_return_count: 47,
+        realized_volatility: { status: "VALID" },
+        ewma: { status: "BASELINE_ONLY" },
+        ewma_input_sensitivity: {
+          full_input_unrounded_ann_vol_pct: 79.22023876310014,
+          short_input_unrounded_ann_vol_pct: 90.6915747922682,
+          unrounded_difference_percentage_points: -11.471336029168057,
+          shared_trailing_4h_block_mismatch_count: 0,
+        },
+        historical_excursion: {
+          status: "VALID", effective_non_overlapping_count: 49,
+        },
+      },
+      live_trading: "DISABLED",
+    },
+  };
+}
+
+describe("P5-C2: lịch sử archive phải tách khỏi Native-PIT hiện tại", () => {
+  it("render 50D vs 30D, thời điểm archive, lag và provenance bảo thủ", () => {
+    const bundle = parseRiskWebBundle(withPinnedHistoricalContext());
+    const html = markup(bundle);
+    expect(html).toContain("Ngữ cảnh lịch sử");
+    expect(html).toContain("21/12/2026");
+    expect(html).toContain("79,22%");
+    expect(html).toContain("90,69%");
+    expect(html).toContain("-11,47 điểm %");
+    expect(html).toContain("BASELINE_ONLY");
+    expect(html).toContain("3.744");
+    expect(html).toContain("10.656");
+    expect(html).toContain("908 nến archive-only");
+    expect(html).toContain("không đối chiếu receipt Native-PIT");
+  });
+
+  it("không nâng 72H lịch sử từ 16 lên đủ mẫu", () => {
+    const base = withPinnedHistoricalContext();
+    const c = base.historical_context;
+    const report = {
+      ...c, status: "PARTIAL", reason_code: "INSUFFICIENT_MATURED_WINDOWS",
+      horizon: "72H",
+      metrics: {
+        ...c.metrics,
+        historical_excursion: { status: "INSUFFICIENT_DATA", effective_non_overlapping_count: 16 },
+      },
+    };
+    // Direct component test: the synthetic P3 bundle is fixed to 24H.
+    const html = renderToStaticMarkup(
+      createElement(HistoricalContextView, { context: report as unknown as HistoricalArchiveContext }),
+    );
+    expect(html).toContain("16/20");
+    expect(html).toContain("Chưa đủ mẫu độc lập");
+  });
+
+  it("từ chối archive không sẵn sàng nhưng vẫn chèn số và direct Native claim", () => {
+    const base = withPinnedHistoricalContext();
+    expect(() => parseRiskWebBundle({
+      ...base,
+      historical_context: {
+        ...base.historical_context, status: "INVALID_ARCHIVE",
+      },
+    })).toThrow();
+    expect(() => parseRiskWebBundle({
+      ...base, historical_context: {
+        ...base.historical_context, b2_per_bar_direct_match_count: 2836,
+      },
+    })).toThrow();
+    expect(() => parseRiskWebBundle({
+      ...base, historical_context: {
+        ...base.historical_context, archive_as_of_ms: Date.UTC(2026, 11, 23),
+      },
+    })).toThrow();
   });
 });
