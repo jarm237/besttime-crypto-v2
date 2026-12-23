@@ -478,10 +478,17 @@ class LocalROHandler(BaseHTTPRequestHandler):
                 payload = json.dumps(_read_health(self.server.pit_root, at),
                                      ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n"
             else:
-                payload = _report(
-                    self.server.pit_root, at, params, position=(wanted == "POST"),
-                    historical_cache=self.server.historical_cache,
-                )
+                if self.server.historical_cache is None:
+                    # Preserve exact pre-P5-C2 calling contract for opt-out,
+                    # including existing P4 monkeypatch/protocol consumers.
+                    payload = _report(
+                        self.server.pit_root, at, params, position=(wanted == "POST"),
+                    )
+                else:
+                    payload = _report(
+                        self.server.pit_root, at, params, position=(wanted == "POST"),
+                        historical_cache=self.server.historical_cache,
+                    )
             self._send(200, payload, origin=origin)
         except APIError as exc:
             allow = None
