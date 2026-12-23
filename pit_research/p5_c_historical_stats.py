@@ -76,6 +76,13 @@ def _diagnose_unrounded_p2_ewma(
     blocks = tuple(reversed(reverse_blocks))
     if len(blocks) < EWMA_MIN_WARMUP_4H_STEPS:
         raise ValueError("P2 EWMA diagnostic requires 180 complete 4H blocks")
+    # The backwards 48-return partition can leave an unused prefix. It is a
+    # boundary-alignment remainder, not evidence of missing source candles.
+    unused_initial_returns = (len(bars) - 1) - len(blocks) * bars_per_4h
+    if unused_initial_returns < 0 or unused_initial_returns >= bars_per_4h:
+        raise ValueError("Invalid P2 4H partition remainder")
+    if bars[unused_initial_returns].open_time_ms != blocks[0][1]:
+        raise ValueError("P2 4H first block anchor does not follow input prefix")
     variance = blocks[0][0]
     for rv_block, _, _ in blocks[1:]:
         variance = EWMA_LAMBDA_4H * variance + (1.0 - EWMA_LAMBDA_4H) * rv_block
@@ -88,7 +95,22 @@ def _diagnose_unrounded_p2_ewma(
         "unrounded_ann_vol_pct": annualized_vol_pct,
         "unrounded_variance_per_horizon": horizon_variance,
         "seed_anchor_open_ms": blocks[0][1],
+        "seed_first_block_rv_4h": blocks[0][0],
         "seed_first_block_end_open_ms": blocks[0][2],
+        "total_5m_return_count": len(bars) - 1,
+        "complete_4h_return_count": len(blocks) * bars_per_4h,
+        "unused_initial_5m_return_count": unused_initial_returns,
+        "unused_initial_5m_bar_count": unused_initial_returns,
+        "unused_prefix_first_open_ms": (
+            bars[0].open_time_ms if unused_initial_returns else None
+        ),
+        "unused_prefix_last_open_ms": (
+            bars[unused_initial_returns - 1].open_time_ms
+            if unused_initial_returns else None
+        ),
+        "initial_seed_retention_to_last_block": (
+            EWMA_LAMBDA_4H ** (len(blocks) - 1)
+        ),
         "latest_block_end_open_ms": blocks[-1][2],
         "first_block_anchor_phase_ms": blocks[0][1] % FOUR_H_MS,
         "first_block_end_phase_ms": blocks[0][2] % FOUR_H_MS,
@@ -219,6 +241,24 @@ def calculate_archive_only_statistics(
             ),
             "full_input_seed_anchor_open_ms": seed_open,
             "short_input_seed_anchor_open_ms": bars[-EWMA_30D_BARS].open_time_ms,
+            "full_seed_first_block_rv_4h": full_precision["seed_first_block_rv_4h"],
+            "short_seed_first_block_rv_4h": short_precision["seed_first_block_rv_4h"],
+            "full_seed_first_block_end_open_ms": full_precision["seed_first_block_end_open_ms"],
+            "short_seed_first_block_end_open_ms": short_precision["seed_first_block_end_open_ms"],
+            "full_total_5m_return_count": full_precision["total_5m_return_count"],
+            "short_total_5m_return_count": short_precision["total_5m_return_count"],
+            "full_complete_4h_return_count": full_precision["complete_4h_return_count"],
+            "short_complete_4h_return_count": short_precision["complete_4h_return_count"],
+            "full_unused_initial_5m_return_count": full_precision["unused_initial_5m_return_count"],
+            "short_unused_initial_5m_return_count": short_precision["unused_initial_5m_return_count"],
+            "full_unused_prefix_first_open_ms": full_precision["unused_prefix_first_open_ms"],
+            "full_unused_prefix_last_open_ms": full_precision["unused_prefix_last_open_ms"],
+            "full_initial_seed_retention_to_last_block": (
+                full_precision["initial_seed_retention_to_last_block"]
+            ),
+            "short_initial_seed_retention_to_last_block": (
+                short_precision["initial_seed_retention_to_last_block"]
+            ),
             "p2_4h_block_alignment": "BACKWARD_FROM_LAST_CLOSED_BAR",
             "shared_trailing_4h_block_count": len(short_blocks),
             "shared_trailing_4h_block_mismatch_count": shared_block_disagreements,
