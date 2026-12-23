@@ -16,8 +16,8 @@ from .archive_verified import (
 )
 from .risk_contract import Horizon, InstrumentIdentity
 from .risk_geometry import (
-    OhlcBar, compute_ewma_reference, compute_excursion_distribution,
-    compute_realized_volatility,
+    EWMA_LAMBDA_4H, OhlcBar, compute_ewma_reference,
+    compute_excursion_distribution, compute_realized_volatility,
 )
 
 EXACT_INSTRUMENT = InstrumentIdentity("binance_um", "usd_m_perpetual", "BTCUSDT")
@@ -95,9 +95,14 @@ def calculate_archive_only_statistics(
     )
     if ewma_eligible:
         ewma = compute_ewma_reference(EXACT_INSTRUMENT, horizon, bars, BAR_MS)
-        if ewma.get("status") != "BASELINE_ONLY":
+        short_30d_ewma = compute_ewma_reference(
+            EXACT_INSTRUMENT, horizon, bars[-EWMA_30D_BARS:], BAR_MS,
+        )
+        if (ewma.get("status") != "BASELINE_ONLY"
+            or short_30d_ewma.get("status") != "BASELINE_ONLY"):
             raise ValueError("P2 EWMA status changed; historical adapter must be reviewed")
     else:
+        short_30d_ewma = None
         ewma = {
             "status": "INSUFFICIENT_DATA",
             "reason_code": (
@@ -124,6 +129,49 @@ def calculate_archive_only_statistics(
     else:
         n_4h_blocks, seed_open, ewma_used_bars, effective_warmup_bars = 0, None, 0, 0
 
+    seed_sensitivity = None
+    if ewma_eligible and short_30d_ewma is not None:
+        full_pct = ewma["ewma_annualized_vol_pct_reference"]["value"]
+        short_pct = short_30d_ewma["ewma_annualized_vol_pct_reference"]["value"]
+        if not isinstance(full_pct, (int, float)) or not isinstance(short_pct, (int, float)):
+            raise ValueError("P2 EWMA annualized-vol reference is not numeric")
+        extra_blocks = n_4h_blocks - 180
+        seed_sensitivity = {
+            "comparison": "P2_IDENTICAL_FORMULA_50D_VS_EXACT_30D_INPUT",
+            "full_input_bars": len(bars),
+            "short_input_bars": EWMA_30D_BARS,
+            "extra_complete_4h_blocks": extra_blocks,
+            "lambda_4h": EWMA_LAMBDA_4H,
+            "lambda_extra_block_retention": EWMA_LAMBDA_4H ** extra_blocks,
+            "full_input_ann_vol_pct": full_pct,
+            "short_input_ann_vol_pct": short_pct,
+            "difference_percentage_points": full_pct - short_pct,
+            "relative_difference_pct": (
+                None if short_pct == 0 else (full_pct - short_pct) * 100.0 / abs(short_pct)
+            ),
+            "full_input_seed_anchor_open_ms": seed_open,
+            "short_input_seed_anchor_open_ms": bars[-EWMA_30D_BARS].open_time_ms,
+            "status": "DESCRIPTIVE_SEED_SENSITIVITY_NOT_CALIBRATED",
+        }
+
+    period_diagnostics = tuple({
+        "period": (f"{p.year:04d}-{p.month:02d}" if p.day is None
+                   else f"{p.year:04d}-{p.month:02d}-{p.day:02d}"),
+        "period_type": "monthly" if p.day is None else "daily",
+        "zip_sha256": p.zip_sha256,
+        "timestamp_unit": p.timestamp_unit,
+        "header_present": p.header_present,
+        "bar_count": len(p.bars),
+        "expected_bar_count": p.expected_bar_count,
+        "missing_bar_count": p.missing_bar_count,
+        "duplicate_exact_count": p.duplicate_exact_count,
+        "zero_volume_bar_count": sum(b.volume == 0 for b in p.bars),
+        "zero_trade_bar_count": sum(b.trade_count == 0 for b in p.bars),
+        "first_open_ms": p.bars[0].open_time_ms if p.bars else None,
+        "last_open_ms": p.bars[-1].open_time_ms if p.bars else None,
+        "last_close_ms": p.bars[-1].close_time_ms if p.bars else None,
+    } for p in periods)
+
     return {
         "schema_version": "besttime-p5-c1b-archive-statistics-v1",
         "assessment_kind": "RETROSPECTIVE_DESCRIPTIVE_NOT_PIT",
@@ -138,7 +186,9 @@ def calculate_archive_only_statistics(
         "horizon": horizon.value,
         "requested_archive_cutoff_ms": archive_cutoff_ms,
         "archive_as_of_ms": latest_end_exclusive,
+        "archive_first_open_ms": bars[0].open_time_ms,
         "archive_last_closed_open_ms": bars[-1].open_time_ms,
+        "archive_last_closed_close_ms": bars[-1].close_time_ms,
         "archive_input_bar_count": len(bars),
         "metric_window_bar_count": observed_30d,
         "metric_window_required_bars": EWMA_30D_BARS,
@@ -152,8 +202,10 @@ def calculate_archive_only_statistics(
         "ewma_seed_policy": "P2_EARLIEST_COMPLETE_4H_RV_BLOCK_IN_CONTIGUOUS_TAIL",
         "ewma_actual_contiguous_4h_blocks": n_4h_blocks,
         "ewma_seed_anchor_open_ms": seed_open,
+        "ewma_input_sensitivity": seed_sensitivity,
         "source_periods": audit.source_periods,
         "source_zip_sha256": audit.zip_sha256,
+        "source_period_diagnostics": period_diagnostics,
         "source_archive_gap_count": audit.missing_bars_within_observed_span,
         "source_boundary_missing_bars": audit.missing_bars_across_file_boundaries,
         "source_input_provenance": "ARCHIVE_CHECKSUM_VERIFIED_RECONSTRUCTED",
