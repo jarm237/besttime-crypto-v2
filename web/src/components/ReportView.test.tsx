@@ -383,7 +383,7 @@ describe("P5-C2: lịch sử archive phải tách khỏi Native-PIT hiện tại
       createElement(HistoricalContextView, { context: report as unknown as HistoricalArchiveContext }),
     );
     expect(html).toContain("16/20");
-    expect(html).toContain("Chưa đủ mẫu độc lập");
+    expect(html).toContain("Chưa đủ 20 mẫu độc lập");
   });
 
   it("từ chối archive không sẵn sàng nhưng vẫn chèn số và direct Native claim", () => {
