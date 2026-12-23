@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import type { MetricValue, RiskWebBundle } from "../types/riskContract";
+import { HistoricalContextView } from "./HistoricalContextView";
 import {
   blockValid, describeDataState, formatDate, formatFraction, formatNumber,
   formatPrice, formatShock, humanReason, marketTypeLabel, summaryReasons, usable,
@@ -115,6 +116,8 @@ export function ReportView({ bundle, rawText, source }: Props) {
         {reasons.length > 0 && <div className="data-reasons"><strong>Một số lưu ý về dữ liệu</strong>
           {reasons.map(message => <p key={message}>• {message}</p>)}</div>}
       </section>
+
+      {bundle.historical_context && <HistoricalContextView context={bundle.historical_context} />}
 
       <section className="section-block" aria-labelledby="vol-section">
         <SectionHeading index="01" title="Biến động thị trường" subtitle="So sánh những gì đã xảy ra với các giai đoạn trước." />
