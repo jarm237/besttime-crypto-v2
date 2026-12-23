@@ -87,6 +87,16 @@ def test_c2_startup_only_generation_and_stat_invalidation(tmp_path, monkeypatch)
                           horizon="24H", instrument=instrument)
     assert first["status"] == "AVAILABLE"
     assert first["metrics"]["ewma"]["status"] == "BASELINE_ONLY"
+    before_cutoff = cache.context(
+        request_as_of_ms=c2.PINNED_CUTOFF_MS - 60_000,
+        native_last_closed_utc=None, horizon="24H", instrument=instrument,
+    )
+    assert before_cutoff["status"] == "UNAVAILABLE"
+    assert before_cutoff["reason_code"] == "ARCHIVE_CUTOFF_AFTER_REQUEST"
+    assert before_cutoff["metrics"] is None
+    assert before_cutoff["source_scope_counts"] == {
+        "IN_B2_TESTED_DATES": 0, "OUTSIDE_B2_TESTED_DATES": 0
+    }
     assert first["source_count"] == 21
     assert first["lag_minutes_vs_request"] == 60
     assert first["lag_minutes_vs_native"] is None
