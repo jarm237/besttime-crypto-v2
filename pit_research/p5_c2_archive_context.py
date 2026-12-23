@@ -216,9 +216,17 @@ class PinnedHistoricalCache:
             "lag_minutes_vs_request": None,
             "provenance_tier": "ARCHIVE_CHECKSUM_VERIFIED_RECONSTRUCTED",
             "source_input_kind": "ARCHIVE_ONLY_RETROSPECTIVE",
-            "source_presence_counts": {"NOT_EVALUATED_NO_NATIVE_RECEIPTS": 14_400},
-            "verification_status_counts": {"ARCHIVE_CHECKSUM_VERIFIED": 14_400},
-            "archive_integrity": "CHECKSUM_VERIFIED" if status in ("AVAILABLE", "PARTIAL") else "UNAVAILABLE",
+            "source_presence_counts": (
+                {"NOT_EVALUATED_NO_NATIVE_RECEIPTS": 14_400}
+                if status in ("AVAILABLE", "PARTIAL") else {}
+            ),
+            "verification_status_counts": (
+                {"ARCHIVE_CHECKSUM_VERIFIED": 14_400}
+                if status in ("AVAILABLE", "PARTIAL") else {}
+            ),
+            "archive_integrity": (
+                "CHECKSUM_VERIFIED" if status in ("AVAILABLE", "PARTIAL") else "NOT_VERIFIED"
+            ),
             "source_scope_counts": {"IN_B2_TESTED_DATES": 3_744, "OUTSIDE_B2_TESTED_DATES": 10_656},
             "b2_per_bar_direct_match_count": None,
             "b2_per_bar_native_only_count": None,
