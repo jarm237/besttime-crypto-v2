@@ -237,7 +237,11 @@ class PinnedHistoricalCache:
             "archive_integrity": (
                 "CHECKSUM_VERIFIED" if status in ("AVAILABLE", "PARTIAL") else "NOT_VERIFIED"
             ),
-            "source_scope_counts": {"IN_B2_TESTED_DATES": 3_744, "OUTSIDE_B2_TESTED_DATES": 10_656},
+            "source_scope_counts": (
+                {"IN_B2_TESTED_DATES": 3_744, "OUTSIDE_B2_TESTED_DATES": 10_656}
+                if status in ("AVAILABLE", "PARTIAL")
+                else {"IN_B2_TESTED_DATES": 0, "OUTSIDE_B2_TESTED_DATES": 0}
+            ),
             "b2_per_bar_direct_match_count": None,
             "b2_per_bar_native_only_count": None,
             "historical_first_seen_utc": None,
