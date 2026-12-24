@@ -50,7 +50,7 @@ For `p=1..287`, the general omitted ranges are `1..p-1` and `p+49*288..14399` (e
 
 The D0 phase-sensitivity audit MUST report both:
 1. **Full 49-window ECDF/quantiles** for each phase (what D1 would serve).
-2. **Common central-cohort control** using window start `s=p+288*j` for the same **`j=1..47` across all 288 phases** (47 windows/phase). This explicitly controls early/late cohort turnover; it is an *analysis-only* sensitivity control, not a D1 production reference and must never be mislabeled n=49. Compare full-vs-core shifts, especially the discontinuity near `p=0 ↔ p=1`, to distinguish edge-day heterogeneity from cut-boundary effects. Use only archived historical values; no HAR-RV or forward data.
+2. **Central-cohort control** using 47 windows/phase: for `p=1..287`, starts `s=p+288*j`, `j=1..47`. At the circular boundary `p=287 -> p=0 -> p=1`, **there is no single p=0 cohort continuous with both neighbors**: report both `p=0,j=0..46` (smooth against `p=1`) **and** `p=0,j=1..47` (smooth against `p=287`). Report both seam contrasts and the 49-window full-series contrast, and explicitly attribute the dropped/gained edge day instead of calling it intraday phase sensitivity. The 47-core series is an *analysis-only* control, never D1 production reference or independent/OOS claim. Use only archive history; no HAR-RV or forward data.
 
 ### Strict reference coverage and synthetic one-missing-bar probes
 
@@ -170,6 +170,14 @@ For 72H: leave P5-C2 historical excursion at `INSUFFICIENT_DATA (16/20)` with no
 8. **Evidence report:** explicit `P5_D0_COMPATIBILITY_AUDIT=PASS/FAIL/BLOCKED`, selected boundary policy, sample counts per phase, audit code HEAD and local original receipt SHA (operator-reported unless independently materialized). A CI green fixture test is not a substitute for real 21-ZIP parity.
 
 **Only when D0 PASS:** authorize separate D1 incremental cache/API/React work. D1 must be opt-in additive, bounded in-memory lookup (`bisect_right`), zero per-request ZIP/hash, parity of all existing Native-PIT fields, and D2 Windows field latency/invalidation regression coverage. **HAR_RV_FORWARD_EVAL_V1 remains locked/blinded. LIVE_TRADING=DISABLED.**
+
+
+### Operator script guardrails (pre-field audit)
+
+- Reuse `p5_c_historical_stats.load_historical_archive_periods` and the strict `archive_verified` checksum-first parser; re-hash ZIP plus companion `.CHECKSUM` and list source-period receipts. File read only; no silent duplicate-collapse: require `duplicate_exact_count=0` and exact 21-period identity.
+- Assert exactly `14,400` strictly monotone distinct opens, each increment exactly `300000` ms; `close_time_ms=open_time_ms+299999` inclusive, and normalized exclusive end = `close_time_ms+1`. Reject non-finite/non-positive OHLC, broken OHLC bounds, negative/non-finite volumes. Report zero-volume bar count and confirm they are *retained* where fully valid and contiguous (no silent zero-volume drop).
+- The audit script is **stdout JSON only**; the Windows operator redirects receipt to an output directory outside Native-PIT/HAR-RV/archive roots and records `$LASTEXITCODE`, Git HEAD, JSON and script SHA256. It must not claim `D0_PASS` without real verified Native source/capture parity; an archive-only run should emit an explicit `ARCHIVE_PRECHECK_PASS / OVERALL_D0_BLOCKED_NATIVE_PARITY` style verdict. No writes/downloads into protected roots.
+- Time the direct-computation and prefix-diagnostic phases separately and record observed startup cost on the operator machine. Estimates from 4.06 million additions are **not** performance receipts; D2 measures API p95 separately.
 
 ## 8. Explicit out-of-scope
 
