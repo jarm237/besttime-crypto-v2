@@ -90,3 +90,6 @@ jobs:
 
       - name: Test P5-C1-B archive-only P2 statistics and source-boundary gates on Windows
         run: python -m pytest -q tests/test_p5_c_historical_stats.py
+
+      - name: Test P5-C2 immutable pinned archive cache and additive P4 contract on Windows
+        run: python -m pytest -q tests/test_p5_c2_archive_context.py

@@ -21,6 +21,7 @@ from typing import Any, Callable
 from urllib.parse import parse_qsl, urlsplit
 
 from .native_pit_bars import load_native_pit_bars
+from .p5_c2_archive_context import PinnedHistoricalCache
 from .p2_contracts import (
     DecisionOrigin, MarketRiskBriefRequest, PositionRiskReviewRequest,
     StressGridRequest, resolve_code_version,
@@ -189,7 +190,8 @@ def _read_health(root: Path, at: str) -> dict[str, Any]:
     }
 
 
-def _report(root: Path, at: str, params: dict[str, Any], *, position: bool) -> str:
+def _report(root: Path, at: str, params: dict[str, Any], *, position: bool,
+            historical_cache: PinnedHistoricalCache | None = None) -> str:
     instrument, horizon, max_age = _instrument(params)
     req = MarketRiskBriefRequest(
         instrument=instrument, as_of_utc=at, horizon=horizon,
@@ -240,7 +242,16 @@ def _report(root: Path, at: str, params: dict[str, Any], *, position: bool) -> s
         except (TypeError, ValueError) as exc:
             raise APIError(422, "INVALID_INPUT") from exc
         review = build_position_risk_review(review_req, snapshot, market_brief=brief)
-    return serialize_web_bundle(build_web_bundle(brief, stress, review))
+    bundle = build_web_bundle(brief, stress, review)
+    # Additive opt-in: no field in the existing P2/P3 report is replaced.
+    if historical_cache is not None:
+        bundle["historical_context"] = historical_cache.context(
+            request_as_of_ms=parse_utc_iso_to_ms(at),
+            native_last_closed_utc=bundle["market_brief"]["snapshot_summary"].get("last_closed_bar_utc"),
+            horizon=horizon,
+            instrument=(instrument.venue, instrument.instrument_type, instrument.symbol),
+        )
+    return serialize_web_bundle(bundle)
 
 
 class LocalROHTTPServer(ThreadingHTTPServer):
@@ -253,8 +264,15 @@ class LocalROHTTPServer(ThreadingHTTPServer):
         self, pit_root: Path, *, port: int = 8765,
         origins: frozenset[str] = DEFAULT_ORIGINS,
         clock_fn: Callable[[], datetime] | None = None,
+        historical_archive_root: Path | None = None,
+        har_rv_root: Path | None = None,
     ) -> None:
         self.pit_root = Path(pit_root).resolve()
+        # Startup-only validation and cache generation, *never* request-path ZIP IO.
+        self.historical_cache = (
+            PinnedHistoricalCache(historical_archive_root, self.pit_root, har_rv_root=har_rv_root)
+            if historical_archive_root is not None else None
+        )
         self.origins = frozenset(origins)
         if any(not (x.startswith("http://localhost:") or
                     x.startswith("http://127.0.0.1:")) for x in self.origins):
@@ -460,7 +478,17 @@ class LocalROHandler(BaseHTTPRequestHandler):
                 payload = json.dumps(_read_health(self.server.pit_root, at),
                                      ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n"
             else:
-                payload = _report(self.server.pit_root, at, params, position=(wanted == "POST"))
+                if self.server.historical_cache is None:
+                    # Preserve exact pre-P5-C2 calling contract for opt-out,
+                    # including existing P4 monkeypatch/protocol consumers.
+                    payload = _report(
+                        self.server.pit_root, at, params, position=(wanted == "POST"),
+                    )
+                else:
+                    payload = _report(
+                        self.server.pit_root, at, params, position=(wanted == "POST"),
+                        historical_cache=self.server.historical_cache,
+                    )
             self._send(200, payload, origin=origin)
         except APIError as exc:
             allow = None
@@ -505,10 +533,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Local-only P4 read-only risk API")
     parser.add_argument("--pit-root", type=Path, required=True)
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--historical-archive-root", type=Path, default=None,
+                        help="Optional local 21-ZIP pinned Nov01-Dec20 archive tree; startup-only")
+    parser.add_argument("--har-rv-root", type=Path, default=None,
+                        help="Optional protected HAR-RV root exclusion check; never read")
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error("--port must be in 1..65535 (0 reserved for offline tests)")
-    server = LocalROHTTPServer(args.pit_root, port=args.port)
+    server = LocalROHTTPServer(
+        args.pit_root, port=args.port,
+        historical_archive_root=args.historical_archive_root,
+        har_rv_root=args.har_rv_root,
+    )
     try:
         print(f"Besttime P4 local read-only API: http://127.0.0.1:{server.server_address[1]}")
         server.serve_forever(poll_interval=0.25)

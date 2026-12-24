@@ -247,6 +247,63 @@ export interface PositionReviewReport extends P2ReportBase {
   readonly p1_scenario_geometry_block: AssessmentBlock;
 }
 
+/** P5-C2 opt-in separate historical assessment. Never a Native-PIT current price. */
+export interface HistoricalArchiveContext {
+  readonly schema_version: "besttime-p5-c2-historical-context-v1";
+  readonly status: "AVAILABLE" | "PARTIAL" | "UNAVAILABLE" | "INVALID_ARCHIVE";
+  readonly reason_code: string;
+  readonly assessment_kind: "RETROSPECTIVE_DESCRIPTIVE_NOT_PIT";
+  readonly archive_cutoff_ms: number;
+  readonly archive_as_of_ms: number | null;
+  readonly window_start_ms: number;
+  readonly window_end_ms: number;
+  readonly native_snapshot_as_of_ms: number | null;
+  readonly lag_minutes_vs_native: number | null;
+  readonly lag_minutes_vs_request: number | null;
+  readonly source_count: number;
+  readonly generation_id: string | null;
+  readonly provenance_tier: string;
+  readonly source_presence_counts: Readonly<Record<string, number>>;
+  readonly source_presence_unassessed_count: number;
+  readonly verification_status_counts: Readonly<Record<string, number>>;
+  readonly archive_integrity_counts: Readonly<Record<string, number>>;
+  readonly source_scope_counts: {
+    readonly IN_B2_TESTED_DATES: number;
+    readonly OUTSIDE_B2_TESTED_DATES: number;
+  };
+  readonly b2_per_bar_direct_match_count: number | null;
+  readonly historical_first_seen_utc: null;
+  readonly horizon: Horizon | null;
+  readonly metrics: null | {
+    readonly archive_input_bar_count: number;
+    readonly metric_window_bar_count: number;
+    readonly metric_window_missing_bars: number;
+    readonly trailing_contiguous_bars: number;
+    readonly warmup_bar_count: number;
+    readonly pre_window_loaded_bar_count: number;
+    readonly unused_initial_5m_return_count: number;
+    readonly realized_volatility: { readonly status: string; readonly [key: string]: unknown };
+    readonly ewma: {
+      readonly status: "BASELINE_ONLY" | "INSUFFICIENT_DATA";
+      readonly ewma_annualized_vol_pct_reference?: { readonly value: number | null };
+      readonly [key: string]: unknown;
+    };
+    readonly ewma_input_sensitivity: null | {
+      readonly full_input_unrounded_ann_vol_pct: number;
+      readonly short_input_unrounded_ann_vol_pct: number;
+      readonly unrounded_difference_percentage_points: number;
+      readonly shared_trailing_4h_block_mismatch_count: number;
+      readonly [key: string]: unknown;
+    };
+    readonly historical_excursion: {
+      readonly status: "VALID" | "INSUFFICIENT_DATA";
+      readonly effective_non_overlapping_count: number;
+      readonly [key: string]: unknown;
+    };
+  };
+  readonly live_trading: "DISABLED";
+}
+
 /** All P2 reports are kept verbatim, not flattened into invented numeric keys. */
 export interface RiskWebBundle {
   readonly bundle_schema_version: "besttime-p3-web-bundle-v1";
@@ -266,6 +323,7 @@ export interface RiskWebBundle {
   readonly market_brief: MarketBriefReport;
   readonly stress_grid: StressGridReport;
   readonly position_review: PositionReviewReport | null;
+  readonly historical_context?: HistoricalArchiveContext;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -363,6 +421,55 @@ export function parseRiskWebBundle(value: unknown): RiskWebBundle {
   if (digests.market_brief !== brief.request_digest || digests.stress_grid !== stress.request_digest ||
       (review !== null && digests.position_review !== (review as Record<string, unknown>).request_digest)) {
     throw new Error("Mã yêu cầu báo cáo không khớp");
+  }
+  // The archive sibling is strictly additive and must never change P2/P3
+  // operational fields. Its 50D source counts are *not* Native overlap counts.
+  if (bundle.historical_context !== undefined) {
+    const c = bundle.historical_context;
+    const hasVerifiedArchive = isObject(c) && (c.status === "AVAILABLE" || c.status === "PARTIAL");
+    if (!isObject(c) || c.schema_version !== "besttime-p5-c2-historical-context-v1" ||
+        !["AVAILABLE", "PARTIAL", "UNAVAILABLE", "INVALID_ARCHIVE"].includes(String(c.status)) ||
+        c.assessment_kind !== "RETROSPECTIVE_DESCRIPTIVE_NOT_PIT" ||
+        c.live_trading !== "DISABLED" ||
+        c.archive_cutoff_ms !== Date.UTC(2026, 11, 21) ||
+        c.window_start_ms !== Date.UTC(2026, 10, 1) ||
+        c.window_end_ms !== Date.UTC(2026, 11, 21) - 1 ||
+        !isObject(c.source_scope_counts) ||
+        (hasVerifiedArchive ? (
+          c.source_scope_counts.IN_B2_TESTED_DATES !== 3744 ||
+          c.source_scope_counts.OUTSIDE_B2_TESTED_DATES !== 10656
+        ) : (
+          c.source_scope_counts.IN_B2_TESTED_DATES !== 0 ||
+          c.source_scope_counts.OUTSIDE_B2_TESTED_DATES !== 0
+        )) ||
+        c.b2_per_bar_direct_match_count !== null ||
+        c.historical_first_seen_utc !== null ||
+        c.horizon !== bundle.horizon ||
+        !isObject(c.source_presence_counts) ||
+        !isObject(c.verification_status_counts) ||
+        !isObject(c.archive_integrity_counts)) {
+      throw new Error("Ngữ cảnh lịch sử không đúng contract provenance/cutoff P5-C2");
+    }
+    const available = hasVerifiedArchive;
+    if (available) {
+      if (c.archive_as_of_ms !== c.archive_cutoff_ms ||
+          c.source_count !== 21 || !isObject(c.metrics) ||
+          c.metrics.archive_input_bar_count !== 14400 ||
+          Object.keys(c.source_presence_counts).length !== 0 ||
+          c.source_presence_unassessed_count !== 14400 ||
+          c.verification_status_counts.UNVERIFIED !== 14400 ||
+          c.archive_integrity_counts.CHECKSUM_VERIFIED !== 14400 ||
+          c.metrics.metric_window_bar_count !== 8641 ||
+          c.metrics.metric_window_missing_bars !== 0 ||
+          !isObject(c.metrics.ewma) || c.metrics.ewma.status !== "BASELINE_ONLY" ||
+          !isObject(c.metrics.ewma_input_sensitivity) ||
+          c.metrics.ewma_input_sensitivity.shared_trailing_4h_block_mismatch_count !== 0 ||
+          !isObject(c.metrics.historical_excursion)) {
+        throw new Error("Ngữ cảnh lịch sử chưa đạt cửa sổ 50 ngày cố định");
+      }
+    } else if (c.metrics !== null || c.archive_as_of_ms !== null) {
+      throw new Error("Archive không sẵn sàng không được đưa ra số liệu lịch sử");
+    }
   }
   // No financial calculations are performed by the browser.
   return bundle as unknown as RiskWebBundle;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import type { MetricValue, RiskWebBundle } from "../types/riskContract";
+import { HistoricalContextView } from "./HistoricalContextView";
 import {
   blockValid, describeDataState, formatDate, formatFraction, formatNumber,
   formatPrice, formatShock, humanReason, marketTypeLabel, summaryReasons, usable,
@@ -98,7 +99,8 @@ export function ReportView({ bundle, rawText, source }: Props) {
     <div className="report">
       <section className="report-hero card" aria-label="Thông tin giá và nguồn dữ liệu">
         <div className="report-headline">
-          <div><span className="eyebrow">BẢN TỔNG QUAN</span><h2>{bundle.instrument.symbol}</h2>
+          <div><span className="eyebrow">{bundle.historical_context ?
+              "TRẠNG THÁI NATIVE-PIT TẠI THỜI ĐIỂM BÁO CÁO" : "BẢN TỔNG QUAN"}</span><h2>{bundle.instrument.symbol}</h2>
             <p>{marketTypeLabel(bundle.instrument.instrument_type)} · {bundle.horizon === "4H" ? "4 giờ" : bundle.horizon === "24H" ? "24 giờ" : "72 giờ"}</p>
           </div>
           <span className={`state-pill state-${state.tone}`}>{state.title}</span>
@@ -115,6 +117,8 @@ export function ReportView({ bundle, rawText, source }: Props) {
         {reasons.length > 0 && <div className="data-reasons"><strong>Một số lưu ý về dữ liệu</strong>
           {reasons.map(message => <p key={message}>• {message}</p>)}</div>}
       </section>
+
+      {bundle.historical_context && <HistoricalContextView context={bundle.historical_context} />}
 
       <section className="section-block" aria-labelledby="vol-section">
         <SectionHeading index="01" title="Biến động thị trường" subtitle="So sánh những gì đã xảy ra với các giai đoạn trước." />
