@@ -8,6 +8,8 @@ from __future__ import annotations
 import argparse
 from bisect import bisect_right
 from collections import Counter
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -25,10 +27,447 @@ from .risk_contract import Horizon
 from .risk_geometry import _contiguous_trailing_rv
 
 D = 288
+DAY_MS = D * BAR_MS
 N = 14_400
 START = int(datetime(2026, 11, 1, tzinfo=timezone.utc).timestamp() * 1000)
 CUTOFF = int(datetime(2026, 12, 21, tzinfo=timezone.utc).timestamp() * 1000)
 SCRIPT_VERSION = "p5-d0-phase-rv-audit-v1"
+POLICY_C_BOUNDARY = "UTC_PHASE_MATCHED_5M"
+PLACEHOLDER_BOUNDARY = "TO_BE_SELECTED_BY_D0"
+CANONICAL_SERIES_IDENTITY = (
+    "binance_um",
+    "usd_m_perpetual",
+    "BTCUSDT",
+    "TRADE_PRICE_KLINES",
+    "5m",
+    "/fapi/v1/klines",
+    "24H",
+)
+
+
+def build_metric_descriptor(boundary_policy: str = POLICY_C_BOUNDARY) -> dict[str, Any]:
+    """Return the exact 19-key canonical D0 semantic descriptor."""
+    return {
+        "version": "rv24h-comparability-v1",
+        "venue": "binance_um",
+        "instrument_type": "usd_m_perpetual",
+        "symbol": "BTCUSDT",
+        "feed": "TRADE_PRICE_KLINES",
+        "source_endpoint": "/fapi/v1/klines",
+        "bar_interval_ms": BAR_MS,
+        "time_semantics": "UTC_5M_OPEN_AND_EXCLUSIVE_END_FULLY_CLOSED",
+        "return": "LOG_CLOSE_OVER_PREVIOUS_CLOSE",
+        "statistic": "SUM_288_SQUARED_LOG_RETURNS_RAW_VARIANCE",
+        "sample_bars": D + 1,
+        "return_count": D,
+        "normalization": "NONE",
+        "annualization": "NONE",
+        "sqrt": False,
+        "zero_volume_bars": "ALLOW_IF_VALID_CLOSED_POSITIVE_OHLC_AND_CONTIGUOUS",
+        "missing_bars": "REJECT_NO_INTERPOLATION",
+        "boundary_policy": boundary_policy,
+        "ranking": "RIGHT_CONTINUOUS_ECDF_LE",
+    }
+
+
+def compute_metric_fingerprint(descriptor: Mapping[str, Any]) -> str:
+    """Compute canonical sorted-key compact UTF-8 SHA-256 metric fingerprint."""
+    canonical = json.dumps(
+        dict(descriptor),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+    return sha256(canonical.encode("utf-8")).hexdigest()
+
+
+POLICY_C_METRIC_FINGERPRINT_SHA256 = compute_metric_fingerprint(
+    build_metric_descriptor(POLICY_C_BOUNDARY)
+)
+PLACEHOLDER_METRIC_FINGERPRINT_SHA256 = compute_metric_fingerprint(
+    build_metric_descriptor(PLACEHOLDER_BOUNDARY)
+)
+
+
+@dataclass(frozen=True)
+class NativeObservedBar:
+    """Minimal research-only Native-PIT 5m bar observation for D0 contract checks."""
+
+    open_time_ms: int
+    close_time_ms: int
+    close: float
+    first_seen_ms: int
+    provenance: str = "NATIVE_PIT_OBSERVED"
+    request_started_ms: int | None = None
+
+
+class ResearchArchiveReferenceStore:
+    """Research-only immutable 288-phase reference holder with sticky invalidation.
+
+    Simulates the D0 contract's archive-reference invariants without modifying
+    P5-C2, P4, or authorizing D1 runtime cache implementation.
+    """
+
+    def __init__(
+        self,
+        *,
+        generation_id: str | None,
+        metric_fingerprint: str,
+        phase_tables: Mapping[int, Sequence[float]] | None,
+        cutoff_exclusive_ms: int = CUTOFF,
+        initial_state: str = "AVAILABLE",
+        initial_reason: str | None = None,
+        integrity_probe: Callable[[], bool] | None = None,
+    ) -> None:
+        if initial_state not in ("AVAILABLE", "UNAVAILABLE", "INVALID_ARCHIVE"):
+            raise ValueError(f"Unsupported archive state: {initial_state}")
+        self.generation_id = generation_id
+        self.metric_fingerprint = metric_fingerprint
+        self.cutoff_exclusive_ms = cutoff_exclusive_ms
+        self._state = initial_state
+        self._reason = initial_reason
+        self._sticky_invalidated = initial_state == "INVALID_ARCHIVE"
+        self._integrity_probe = integrity_probe
+        self._phase_tables: dict[int, tuple[float, ...]] | None = (
+            {int(p): tuple(float(v) for v in vals) for p, vals in phase_tables.items()}
+            if phase_tables is not None else None
+        )
+
+    def check_state(self) -> tuple[str, str | None]:
+        """Re-check archive integrity with sticky invalidation; never un-invalidate."""
+        if self._state == "UNAVAILABLE":
+            return "UNAVAILABLE", self._reason or "ARCHIVE_UNAVAILABLE"
+        if self._sticky_invalidated or self._state == "INVALID_ARCHIVE":
+            return "INVALID_ARCHIVE", self._reason or "ARCHIVE_CHANGED"
+        if self._integrity_probe is not None:
+            try:
+                ok = bool(self._integrity_probe())
+            except Exception:
+                ok = False
+            if not ok:
+                self._sticky_invalidated = True
+                self._state = "INVALID_ARCHIVE"
+                self._reason = "ARCHIVE_CHANGED"
+                return "INVALID_ARCHIVE", "ARCHIVE_CHANGED"
+        return "AVAILABLE", None
+
+    def get_phase_references(self, phase_id: int) -> tuple[float, ...] | None:
+        state, _ = self.check_state()
+        if state != "AVAILABLE" or self._phase_tables is None:
+            return None
+        return self._phase_tables.get(phase_id)
+
+    def validate_all_288_phases(self) -> tuple[bool, str | None]:
+        if self._phase_tables is None or len(self._phase_tables) != D:
+            return False, "REFERENCE_WINDOW_COVERAGE_FAILED"
+        for p in range(D):
+            refs = self._phase_tables.get(p)
+            if refs is None or len(refs) != 49:
+                return False, "REFERENCE_WINDOW_COVERAGE_FAILED"
+            for val in refs:
+                if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val) or val < 0.0:
+                    return False, "INVALID_REFERENCE_RV"
+        return True, None
+
+
+def _d0_fail_payload(
+    status: str,
+    reason_code: str,
+    *,
+    metric_fingerprint: str | None,
+    generation_id: str | None,
+    phase_id: int | None = None,
+    window_end_exclusive_ms: int | None = None,
+) -> dict[str, Any]:
+    return {
+        "status": status,
+        "reason_code": reason_code,
+        "percentile": None,
+        "percentile_unrounded": None,
+        "rank_count": None,
+        "effective_n": None,
+        "raw_rv": None,
+        "formula": "RIGHT_CONTINUOUS_ECDF_LE_V1",
+        "boundary_policy": POLICY_C_BOUNDARY,
+        "phase_id": phase_id,
+        "metric_fingerprint": metric_fingerprint,
+        "generation_id": generation_id,
+        "observation_window_end_exclusive_ms": window_end_exclusive_ms,
+        "semantic_label": "HISTORICAL_DESCRIPTIVE_NOT_PREDICTIVE",
+        "evaluation_scope": "RESEARCH_CONTRACT_ONLY_NOT_D1_RUNTIME",
+        "d1_authorized": False,
+        "live_trading": "DISABLED",
+        "har_rv_outcomes_access": "NONE",
+    }
+
+
+def evaluate_d0_native_rv_percentile(
+    *,
+    archive_store: ResearchArchiveReferenceStore,
+    native_bars: Sequence[NativeObservedBar],
+    as_of_ms: int,
+    max_age_seconds: int = 900,
+    venue: str = "binance_um",
+    instrument_type: str = "usd_m_perpetual",
+    symbol: str = "BTCUSDT",
+    feed: str = "TRADE_PRICE_KLINES",
+    interval: str = "5m",
+    source_endpoint: str = "/fapi/v1/klines",
+    horizon: str = "24H",
+    boundary_policy: str = POLICY_C_BOUNDARY,
+    expected_metric_fingerprint: str = POLICY_C_METRIC_FINGERPRINT_SHA256,
+    opt_in: bool = True,
+    override_current_raw_rv: float | None = None,
+) -> dict[str, Any]:
+    """Pure research-only D0 fail-closed evaluator for §2, §5, §6, and §7.5/§7.6.
+
+    Evaluates P5-C2 preconditions (opt-in, unsupported instrument/horizon,
+    ARCHIVE_CUTOFF_AFTER_REQUEST, UNAVAILABLE archive) and then the exact 6-level
+    D0 priority order:
+      1. INVALID_ARCHIVE
+      2. INCOMPATIBLE_SERIES
+      3. STALE_NATIVE
+      4. DISCONTINUOUS
+      5. OVERLAPPING_REFERENCE
+      6. VALID
+
+    Direct 288-term accumulation (`rv += r * r`) only; zero prefix-sum, zero
+    disk/DB/network access, and NOT a D1 runtime implementation.
+    """
+    if not opt_in:
+        return _d0_fail_payload(
+            "UNAVAILABLE",
+            "HISTORICAL_OPT_IN_DISABLED",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=None,
+        )
+    if type(as_of_ms) is not int or as_of_ms < archive_store.cutoff_exclusive_ms:
+        return _d0_fail_payload(
+            "UNAVAILABLE",
+            "ARCHIVE_CUTOFF_AFTER_REQUEST",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=None,
+        )
+
+    # Check archive store state (triggers sticky invalidation probe if configured).
+    arch_state, arch_reason = archive_store.check_state()
+    if arch_state == "UNAVAILABLE":
+        return _d0_fail_payload(
+            "UNAVAILABLE",
+            arch_reason or "ARCHIVE_UNAVAILABLE",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=None,
+        )
+
+    # Priority 1: INVALID_ARCHIVE (sticky-invalidated, corrupt, fingerprint mismatch,
+    # missing phase / n != 49, or non-finite/negative reference RV).
+    if arch_state == "INVALID_ARCHIVE":
+        return _d0_fail_payload(
+            "INVALID_ARCHIVE",
+            arch_reason or "ARCHIVE_CHANGED",
+            metric_fingerprint=archive_store.metric_fingerprint,
+            generation_id=None,
+        )
+    if archive_store.metric_fingerprint != POLICY_C_METRIC_FINGERPRINT_SHA256:
+        return _d0_fail_payload(
+            "INVALID_ARCHIVE",
+            "ARCHIVE_FINGERPRINT_MISMATCH",
+            metric_fingerprint=archive_store.metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
+    phases_ok, phases_reason = archive_store.validate_all_288_phases()
+    if not phases_ok:
+        return _d0_fail_payload(
+            "INVALID_ARCHIVE",
+            phases_reason or "REFERENCE_WINDOW_COVERAGE_FAILED",
+            metric_fingerprint=archive_store.metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
+
+    # Priority 2: INCOMPATIBLE_SERIES (source identity, horizon, policy, fingerprint,
+    # or non-Native provenance on any bar in the Native series including T1 anchor).
+    actual_identity = (
+        venue, instrument_type, symbol, feed, interval, source_endpoint, horizon
+    )
+    if actual_identity != CANONICAL_SERIES_IDENTITY:
+        return _d0_fail_payload(
+            "INCOMPATIBLE_SERIES",
+            "SERIES_IDENTITY_OR_HORIZON_MISMATCH",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
+    if boundary_policy != POLICY_C_BOUNDARY:
+        return _d0_fail_payload(
+            "INCOMPATIBLE_SERIES",
+            "BOUNDARY_POLICY_MISMATCH",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
+    if expected_metric_fingerprint != POLICY_C_METRIC_FINGERPRINT_SHA256:
+        return _d0_fail_payload(
+            "INCOMPATIBLE_SERIES",
+            "METRIC_FINGERPRINT_MISMATCH",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
+    if any(b.provenance != "NATIVE_PIT_OBSERVED" for b in native_bars):
+        return _d0_fail_payload(
+            "INCOMPATIBLE_SERIES",
+            "NON_NATIVE_PROVENANCE_SUBSTITUTION",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
+
+    # Priority 3: STALE_NATIVE (no causally closed bar, forming/future bar,
+    # invalid max_age_seconds, or latest closed bar exceeds freshness threshold).
+    if isinstance(max_age_seconds, bool) or type(max_age_seconds) is not int or not (1 <= max_age_seconds <= 900):
+        return _d0_fail_payload(
+            "STALE_NATIVE",
+            "INVALID_MAX_AGE_SECONDS",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
+    if not native_bars:
+        return _d0_fail_payload(
+            "STALE_NATIVE",
+            "NO_NATIVE_BARS_AVAILABLE",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
+    ordered = sorted(native_bars, key=lambda b: b.open_time_ms)
+    latest = ordered[-1]
+    if (
+        type(latest.open_time_ms) is not int
+        or type(latest.close_time_ms) is not int
+        or type(latest.first_seen_ms) is not int
+        or latest.close_time_ms != latest.open_time_ms + BAR_MS - 1
+        or latest.close_time_ms >= as_of_ms
+        or latest.first_seen_ms > as_of_ms
+        or latest.first_seen_ms < latest.close_time_ms
+    ):
+        return _d0_fail_payload(
+            "STALE_NATIVE",
+            "LATEST_NATIVE_BAR_NOT_CAUSALLY_CLOSED",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
+    if (as_of_ms - latest.close_time_ms) > max_age_seconds * 1000:
+        return _d0_fail_payload(
+            "STALE_NATIVE",
+            "LATEST_NATIVE_BAR_STALE",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
+
+    # Priority 4: DISCONTINUOUS (need 289 strictly consecutive closed 5m bars,
+    # causal first_seen on every bar, finite positive closes, finite >= 0 raw RV).
+    if len(ordered) < D + 1:
+        return _d0_fail_payload(
+            "DISCONTINUOUS",
+            "INSUFFICIENT_NATIVE_BARS_FOR_289_WINDOW",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
+    tail = ordered[-(D + 1):]
+    for idx, bar in enumerate(tail):
+        if (
+            type(bar.open_time_ms) is not int
+            or type(bar.close_time_ms) is not int
+            or type(bar.first_seen_ms) is not int
+            or bar.open_time_ms % BAR_MS != 0
+            or bar.close_time_ms != bar.open_time_ms + BAR_MS - 1
+            or bar.close_time_ms >= as_of_ms
+            or bar.first_seen_ms < bar.close_time_ms
+            or bar.first_seen_ms > as_of_ms
+        ):
+            return _d0_fail_payload(
+                "DISCONTINUOUS",
+                "INVALID_BAR_GRID_OR_CAUSALITY",
+                metric_fingerprint=expected_metric_fingerprint,
+                generation_id=archive_store.generation_id,
+            )
+        if idx > 0 and bar.open_time_ms - tail[idx - 1].open_time_ms != BAR_MS:
+            return _d0_fail_payload(
+                "DISCONTINUOUS",
+                "NON_CONTIGUOUS_5M_WINDOW",
+                metric_fingerprint=expected_metric_fingerprint,
+                generation_id=archive_store.generation_id,
+            )
+        if isinstance(bar.close, bool) or not isinstance(bar.close, (int, float)) or not math.isfinite(bar.close) or bar.close <= 0.0:
+            return _d0_fail_payload(
+                "DISCONTINUOUS",
+                "INVALID_CLOSE_PRICE",
+                metric_fingerprint=expected_metric_fingerprint,
+                generation_id=archive_store.generation_id,
+            )
+
+    if override_current_raw_rv is not None:
+        raw_rv = override_current_raw_rv
+    else:
+        raw_rv = 0.0
+        for i in range(1, D + 1):
+            r = math.log(tail[i].close / tail[i - 1].close)
+            raw_rv += r * r
+
+    if isinstance(raw_rv, bool) or not isinstance(raw_rv, (int, float)) or not math.isfinite(raw_rv) or raw_rv < 0.0:
+        return _d0_fail_payload(
+            "DISCONTINUOUS",
+            "NONFINITE_OR_NEGATIVE_CURRENT_RV",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
+
+    # Priority 5: OVERLAPPING_REFERENCE (first return interval starts before T1).
+    window_start_ms = tail[1].open_time_ms
+    window_end_exclusive_ms = tail[-1].close_time_ms + 1
+    phase_id = (window_end_exclusive_ms % DAY_MS) // BAR_MS
+    if window_start_ms < archive_store.cutoff_exclusive_ms:
+        return _d0_fail_payload(
+            "OVERLAPPING_REFERENCE",
+            "FIRST_RETURN_BEFORE_ARCHIVE_CUTOFF_T1",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=archive_store.generation_id,
+            phase_id=phase_id,
+            window_end_exclusive_ms=window_end_exclusive_ms,
+        )
+
+    # Priority 6: VALID — compute exact right-continuous ECDF with oracle cross-check.
+    refs = archive_store.get_phase_references(phase_id)
+    if refs is None or len(refs) != 49:
+        return _d0_fail_payload(
+            "INVALID_ARCHIVE",
+            "REFERENCE_WINDOW_COVERAGE_FAILED",
+            metric_fingerprint=archive_store.metric_fingerprint,
+            generation_id=None,
+            phase_id=phase_id,
+            window_end_exclusive_ms=window_end_exclusive_ms,
+        )
+    sorted_refs = sorted(refs)
+    rank_count = bisect_right(sorted_refs, raw_rv)
+    oracle = sum(x <= raw_rv for x in sorted_refs)
+    if rank_count != oracle:
+        raise AssertionError("RIGHT_ECDF_ORACLE_MISMATCH")
+    pct_unrounded = 100.0 * rank_count / len(sorted_refs)
+    return {
+        "status": "VALID",
+        "reason_code": None,
+        "percentile": round(pct_unrounded),
+        "percentile_unrounded": pct_unrounded,
+        "rank_count": rank_count,
+        "effective_n": len(sorted_refs),
+        "raw_rv": raw_rv,
+        "formula": "RIGHT_CONTINUOUS_ECDF_LE_V1",
+        "boundary_policy": POLICY_C_BOUNDARY,
+        "phase_id": phase_id,
+        "metric_fingerprint": POLICY_C_METRIC_FINGERPRINT_SHA256,
+        "generation_id": archive_store.generation_id,
+        "observation_window_end_exclusive_ms": window_end_exclusive_ms,
+        "semantic_label": "HISTORICAL_DESCRIPTIVE_NOT_PREDICTIVE",
+        "evaluation_scope": "RESEARCH_CONTRACT_ONLY_NOT_D1_RUNTIME",
+        "d1_authorized": False,
+        "live_trading": "DISABLED",
+        "har_rv_outcomes_access": "NONE",
+    }
 GAP_EXPECTED = {
     0: {49: 287, 48: 1},
     287: {48: 288},
