@@ -259,12 +259,24 @@ def evaluate_d0_native_rv_percentile(
             generation_id=None,
         )
 
-    # Priority 1: INVALID_ARCHIVE (sticky-invalidated, corrupt, fingerprint mismatch,
-    # missing phase / n != 49, or non-finite/negative reference RV).
+    # Priority 1: INVALID_ARCHIVE (sticky-invalidated, corrupt, missing/invalid
+    # generation_id, fingerprint mismatch, missing phase / n != 49, or bad ref RV).
     if arch_state == "INVALID_ARCHIVE":
         return _d0_fail_payload(
             "INVALID_ARCHIVE",
             arch_reason or "ARCHIVE_CHANGED",
+            metric_fingerprint=archive_store.metric_fingerprint,
+            generation_id=None,
+        )
+    gid = archive_store.generation_id
+    if (
+        not isinstance(gid, str)
+        or len(gid) != 64
+        or any(ch not in "0123456789abcdefABCDEF" for ch in gid)
+    ):
+        return _d0_fail_payload(
+            "INVALID_ARCHIVE",
+            "INVALID_ARCHIVE_GENERATION_ID",
             metric_fingerprint=archive_store.metric_fingerprint,
             generation_id=None,
         )
@@ -351,6 +363,17 @@ def evaluate_d0_native_rv_percentile(
             metric_fingerprint=expected_metric_fingerprint,
             generation_id=archive_store.generation_id,
         )
+    if (
+        type(latest.request_started_ms) is not int
+        or latest.request_started_ms <= latest.close_time_ms
+        or latest.request_started_ms > latest.first_seen_ms
+    ):
+        return _d0_fail_payload(
+            "STALE_NATIVE",
+            "LATEST_NATIVE_BAR_UNFINALIZED_CAPTURE",
+            metric_fingerprint=expected_metric_fingerprint,
+            generation_id=archive_store.generation_id,
+        )
     if (as_of_ms - latest.close_time_ms) > max_age_seconds * 1000:
         return _d0_fail_payload(
             "STALE_NATIVE",
@@ -386,6 +409,17 @@ def evaluate_d0_native_rv_percentile(
                 metric_fingerprint=expected_metric_fingerprint,
                 generation_id=archive_store.generation_id,
             )
+        if (
+            type(bar.request_started_ms) is not int
+            or bar.request_started_ms <= bar.close_time_ms
+            or bar.request_started_ms > bar.first_seen_ms
+        ):
+            return _d0_fail_payload(
+                "DISCONTINUOUS",
+                "UNFINALIZED_NATIVE_CAPTURE",
+                metric_fingerprint=expected_metric_fingerprint,
+                generation_id=archive_store.generation_id,
+            )
         if idx > 0 and bar.open_time_ms - tail[idx - 1].open_time_ms != BAR_MS:
             return _d0_fail_payload(
                 "DISCONTINUOUS",
@@ -405,9 +439,17 @@ def evaluate_d0_native_rv_percentile(
         raw_rv = override_current_raw_rv
     else:
         raw_rv = 0.0
-        for i in range(1, D + 1):
-            r = math.log(tail[i].close / tail[i - 1].close)
-            raw_rv += r * r
+        try:
+            for i in range(1, D + 1):
+                r = math.log(tail[i].close / tail[i - 1].close)
+                raw_rv += r * r
+        except (ValueError, ZeroDivisionError, OverflowError):
+            return _d0_fail_payload(
+                "DISCONTINUOUS",
+                "NUMERIC_DOMAIN_OR_OVERFLOW_ERROR",
+                metric_fingerprint=expected_metric_fingerprint,
+                generation_id=archive_store.generation_id,
+            )
 
     if isinstance(raw_rv, bool) or not isinstance(raw_rv, (int, float)) or not math.isfinite(raw_rv) or raw_rv < 0.0:
         return _d0_fail_payload(

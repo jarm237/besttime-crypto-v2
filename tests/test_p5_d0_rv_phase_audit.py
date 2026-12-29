@@ -169,7 +169,7 @@ def _make_native_window(
                 close=close_px,
                 first_seen_ms=ct + first_seen_delay_ms,
                 provenance=anchor_provenance if i == 0 else "NATIVE_PIT_OBSERVED",
-                request_started_ms=ct + first_seen_delay_ms - 50,
+                request_started_ms=max(ct + 1, ct + first_seen_delay_ms - 50),
             )
         )
     return bars
@@ -549,3 +549,107 @@ def test_gate6_invalid_close_price_and_ecdf_ties_and_extremes():
     assert r_max["status"] == "VALID"
     assert r_max["rank_count"] == 49
     assert r_max["percentile"] == 100
+
+
+def test_gate6_native_capture_finality_request_started_ms_enforced():
+    """P1 fix: request_started_ms must be int with close_time_ms < request_started_ms <= first_seen_ms."""
+    end_t1 = d0.CUTOFF + d0.DAY_MS
+    as_of = end_t1 + 5000
+    store = _make_store()
+    base_bars = _make_native_window(end_t1)
+
+    # Latest bar unfinalized: request_started_ms == close_time_ms, None, or > first_seen_ms
+    last = base_bars[-1]
+    for bad_started in (last.close_time_ms, last.close_time_ms - 10, None, last.first_seen_ms + 1):
+        mutated = list(base_bars[:-1]) + [
+            d0.NativeObservedBar(
+                open_time_ms=last.open_time_ms,
+                close_time_ms=last.close_time_ms,
+                close=last.close,
+                first_seen_ms=last.first_seen_ms,
+                provenance=last.provenance,
+                request_started_ms=bad_started,
+            )
+        ]
+        res = d0.evaluate_d0_native_rv_percentile(
+            archive_store=store, native_bars=mutated, as_of_ms=as_of
+        )
+        assert res["status"] == "STALE_NATIVE"
+        assert res["reason_code"] == "LATEST_NATIVE_BAR_UNFINALIZED_CAPTURE"
+        assert res["percentile"] is None
+        assert res["rank_count"] is None
+
+    # Interior bar (and anchor bar 0) unfinalized while latest bar is finalized -> DISCONTINUOUS
+    for idx in (0, 120):
+        target = base_bars[idx]
+        for bad_started in (target.close_time_ms, None, target.first_seen_ms + 1):
+            mutated = list(base_bars)
+            mutated[idx] = d0.NativeObservedBar(
+                open_time_ms=target.open_time_ms,
+                close_time_ms=target.close_time_ms,
+                close=target.close,
+                first_seen_ms=target.first_seen_ms,
+                provenance=target.provenance,
+                request_started_ms=bad_started,
+            )
+            res = d0.evaluate_d0_native_rv_percentile(
+                archive_store=store, native_bars=mutated, as_of_ms=as_of
+            )
+            assert res["status"] == "DISCONTINUOUS"
+            assert res["reason_code"] == "UNFINALIZED_NATIVE_CAPTURE"
+            assert res["percentile"] is None
+            assert res["rank_count"] is None
+
+
+@pytest.mark.parametrize("bad_gid", [None, "", "   ", "not-a-sha256", "g" * 64, "a" * 63])
+def test_gate6_missing_or_invalid_archive_generation_id_fails_closed(bad_gid):
+    """P2 fix: AVAILABLE store with missing or malformed generation_id must fail INVALID_ARCHIVE."""
+    end_t1 = d0.CUTOFF + d0.DAY_MS
+    bars = _make_native_window(end_t1)
+    store = _make_store(generation_id=bad_gid)
+    res = d0.evaluate_d0_native_rv_percentile(
+        archive_store=store, native_bars=bars, as_of_ms=end_t1 + 5000
+    )
+    assert res["status"] == "INVALID_ARCHIVE"
+    assert res["reason_code"] == "INVALID_ARCHIVE_GENERATION_ID"
+    assert res["generation_id"] is None
+    assert res["percentile"] is None
+    assert res["rank_count"] is None
+
+
+def test_gate6_extreme_close_ratio_underflow_and_overflow_fail_closed():
+    """P2 fix: extreme valid positive closes causing division underflow/overflow return DISCONTINUOUS."""
+    end_t1 = d0.CUTOFF + d0.DAY_MS
+    as_of = end_t1 + 5000
+    store = _make_store()
+
+    # Exact underflow counterexample: 5e-324 / 60000.0 -> 0.0 -> math.log(0.0) ValueError
+    bars_underflow = _make_native_window(end_t1, corrupt_close=(100, 5e-324))
+    res_under = d0.evaluate_d0_native_rv_percentile(
+        archive_store=store, native_bars=bars_underflow, as_of_ms=as_of
+    )
+    assert res_under["status"] == "DISCONTINUOUS"
+    assert res_under["reason_code"] == "NUMERIC_DOMAIN_OR_OVERFLOW_ERROR"
+    assert res_under["percentile"] is None
+    assert res_under["rank_count"] is None
+
+    # Extreme overflow: 1e308 / 1e-308 -> inf -> non-finite log return / RV
+    bars_overflow = _make_native_window(end_t1, corrupt_close=(99, 1e-308))
+    bars_overflow[100] = d0.NativeObservedBar(
+        open_time_ms=bars_overflow[100].open_time_ms,
+        close_time_ms=bars_overflow[100].close_time_ms,
+        close=1e308,
+        first_seen_ms=bars_overflow[100].first_seen_ms,
+        provenance=bars_overflow[100].provenance,
+        request_started_ms=bars_overflow[100].request_started_ms,
+    )
+    res_over = d0.evaluate_d0_native_rv_percentile(
+        archive_store=store, native_bars=bars_overflow, as_of_ms=as_of
+    )
+    assert res_over["status"] == "DISCONTINUOUS"
+    assert res_over["reason_code"] in (
+        "NUMERIC_DOMAIN_OR_OVERFLOW_ERROR",
+        "NONFINITE_OR_NEGATIVE_CURRENT_RV",
+    )
+    assert res_over["percentile"] is None
+    assert res_over["rank_count"] is None
