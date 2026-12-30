@@ -128,8 +128,8 @@ class ResearchArchiveReferenceStore:
         self._reason = initial_reason
         self._sticky_invalidated = initial_state == "INVALID_ARCHIVE"
         self._integrity_probe = integrity_probe
-        self._phase_tables: dict[int, tuple[float, ...]] | None = (
-            {int(p): tuple(float(v) for v in vals) for p, vals in phase_tables.items()}
+        self._phase_tables: dict[Any, tuple[Any, ...]] | None = (
+            {p: tuple(vals) for p, vals in phase_tables.items()}
             if phase_tables is not None else None
         )
 
@@ -155,11 +155,23 @@ class ResearchArchiveReferenceStore:
         state, _ = self.check_state()
         if state != "AVAILABLE" or self._phase_tables is None:
             return None
-        return self._phase_tables.get(phase_id)
+        if type(phase_id) is not int:
+            return None
+        refs = self._phase_tables.get(phase_id)
+        if refs is None:
+            return None
+        validated: list[float] = []
+        for val in refs:
+            if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val) or val < 0.0:
+                return None
+            validated.append(float(val))
+        return tuple(validated)
 
     def validate_all_288_phases(self) -> tuple[bool, str | None]:
         if self._phase_tables is None or len(self._phase_tables) != D:
             return False, "REFERENCE_WINDOW_COVERAGE_FAILED"
+        if any(type(k) is not int for k in self._phase_tables):
+            return False, "INVALID_REFERENCE_RV"
         for p in range(D):
             refs = self._phase_tables.get(p)
             if refs is None or len(refs) != 49:

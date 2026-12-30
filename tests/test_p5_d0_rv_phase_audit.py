@@ -98,15 +98,15 @@ def _make_phase_tables(
     *,
     bad_phase: int | None = None,
     bad_count: int = 48,
-    corrupt_ref: tuple[int, int, float] | None = None,
-) -> dict[int, tuple[float, ...]]:
+    corrupt_ref: tuple[int, int, object] | None = None,
+) -> dict[int, tuple[object, ...]]:
     """Build deterministic 288 x 49 positive finite reference RV tables."""
-    tables: dict[int, tuple[float, ...]] = {}
+    tables: dict[int, tuple[object, ...]] = {}
     for p in range(d0.D):
         count = bad_count if p == bad_phase else 49
         # Distinct gentle phase offset so phase routing is actually verified.
         base = 0.0001 + p * 1e-7
-        vals = [base + k * 0.0001 for k in range(count)]
+        vals: list[object] = [base + k * 0.0001 for k in range(count)]
         if corrupt_ref is not None and corrupt_ref[0] == p:
             vals[corrupt_ref[1]] = corrupt_ref[2]
         tables[p] = tuple(vals)
@@ -653,3 +653,21 @@ def test_gate6_extreme_close_ratio_underflow_and_overflow_fail_closed():
     )
     assert res_over["percentile"] is None
     assert res_over["rank_count"] is None
+
+
+@pytest.mark.parametrize("bad_ref_val", [True, False, "0.001", "1", None])
+def test_gate6_bool_and_string_archive_reference_rejected_without_coercion(bad_ref_val):
+    """P2 fix: bool/str/None phase references must NOT be coerced by float() in store init."""
+    end_t1 = d0.CUTOFF + d0.DAY_MS
+    bars = _make_native_window(end_t1)
+    bad_store = _make_store(corrupt_ref=(0, 5, bad_ref_val))
+    res = d0.evaluate_d0_native_rv_percentile(
+        archive_store=bad_store,
+        native_bars=bars,
+        as_of_ms=end_t1 + 5000,
+    )
+    assert res["status"] == "INVALID_ARCHIVE"
+    assert res["reason_code"] == "INVALID_REFERENCE_RV"
+    assert res["percentile"] is None
+    assert res["rank_count"] is None
+    assert bad_store.get_phase_references(0) is None
